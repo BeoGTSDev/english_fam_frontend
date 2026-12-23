@@ -24,14 +24,21 @@ const invalid = () =>
   new AppError('unknown', 'The server response could not be verified.')
 const authorization = (token: string) => ({ Authorization: `Bearer ${token}` })
 
+/** The free server needs up to a minute to start after a quiet period. */
+const wakingServerMs = 90_000
+
 export const authApi = {
   async login(email: string, password: string): Promise<BackendSession> {
     const result = data(
-      await apiRequest<unknown>('auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
-      }),
+      await apiRequest<unknown>(
+        'auth/login',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+        },
+        wakingServerMs,
+      ),
     )
     const expiresAt =
       typeof result.expires_at === 'string'

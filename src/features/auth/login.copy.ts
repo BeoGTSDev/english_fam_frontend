@@ -10,6 +10,7 @@ export interface LoginCopy {
   hidePassword: string
   submit: string
   submitting: string
+  waking: string
   usernameRequired: string
   passwordRequired: string
   invalidCredentials: string
@@ -29,6 +30,8 @@ export const englishLoginCopy: LoginCopy = {
   hidePassword: 'Hide password',
   submit: 'Sign in',
   submitting: 'Signing in…',
+  waking:
+    'The server is waking up. The first sign-in of the day can take up to a minute.',
   usernameRequired: 'Enter your username.',
   passwordRequired: 'Enter your password.',
   invalidCredentials: 'Invalid login credentials.',
@@ -48,6 +51,8 @@ export const vietnameseLoginCopy: LoginCopy = {
   hidePassword: 'Ẩn mật khẩu',
   submit: 'Đăng nhập',
   submitting: 'Đang đăng nhập…',
+  waking:
+    'Máy chủ đang khởi động. Lần đăng nhập đầu tiên trong ngày có thể mất tới một phút.',
   usernameRequired: 'Vui lòng nhập tên đăng nhập.',
   passwordRequired: 'Vui lòng nhập mật khẩu.',
   invalidCredentials: 'Thông tin đăng nhập không chính xác.',

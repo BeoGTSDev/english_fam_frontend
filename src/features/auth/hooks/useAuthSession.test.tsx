@@ -87,7 +87,7 @@ describe('in-memory backend session lifecycle', () => {
       await logout
     })
     expect(result.current.profile).toEqual(profile)
-    expect(result.current.notice).toBe('')
+    expect(result.current.notice).toBeNull()
   })
   it.each(['unauthenticated', 'forbidden'] as const)(
     'clears identity after server %s on visibility revalidation',
@@ -106,7 +106,7 @@ describe('in-memory backend session lifecycle', () => {
         document.dispatchEvent(new Event('visibilitychange'))
       })
       expect(result.current.profile).toBeNull()
-      expect(result.current.notice).toContain('no longer available')
+      expect(result.current.notice).toBe('ended')
     },
   )
   it('requires verified server profile before authentication and never persists credentials', async () => {
@@ -153,7 +153,7 @@ describe('in-memory backend session lifecycle', () => {
       vi.advanceTimersByTime(60001)
     })
     expect(result.current.profile).toBeNull()
-    expect(result.current.notice).toContain('expired')
+    expect(result.current.notice).toBe('expired')
   })
   it('clears local identity even when server logout fails', async () => {
     const backend = api()
@@ -168,7 +168,7 @@ describe('in-memory backend session lifecycle', () => {
       await result.current.signOut()
     })
     expect(result.current.profile).toBeNull()
-    expect(result.current.notice).toContain('could not be confirmed')
+    expect(result.current.notice).toBe('sign-out-unconfirmed')
   })
   it('ignores late login after sign-out and revokes the late session', async () => {
     const backend = api()

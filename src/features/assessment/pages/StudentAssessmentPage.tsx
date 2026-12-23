@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
-import { Button } from '../../../shared/ui/ui'
+import { Button, focusRing } from '../../../shared/ui/ui'
 import { assessmentCopy } from '../assessment.copy'
 import { ErrorNotice, ResultSummary } from '../components/AssessmentParts'
 import { useAssessmentController } from '../hooks/useAssessmentController'
@@ -134,7 +134,15 @@ export function StudentAssessmentPage({
           </form>
         </>
       ) : state.current.excused ? (
-        <p className="mt-5">{c.excused}</p>
+        <>
+          <p className="mt-5">{c.excused}</p>
+          <a
+            href="#/path"
+            className={`mt-4 inline-flex min-h-11 items-center rounded-lg font-semibold text-action hover:underline ${focusRing}`}
+          >
+            {c.toPath}
+          </a>
+        </>
       ) : (
         <div className="mt-5 space-y-5">
           <p>{c.intro}</p>

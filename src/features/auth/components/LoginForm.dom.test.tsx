@@ -1,12 +1,24 @@
 // @vitest-environment jsdom
 
-import { render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { SignInHandler, SignInResult } from '../auth.types'
 import { englishLoginCopy } from '../login.copy'
 import { LoginForm } from './LoginForm'
+
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
 
 describe('LoginForm DOM loading and duplicate submit prevention', () => {
   it('handles loading state, prevents duplicate submissions while pending, and recovers on rejection', async () => {
@@ -87,4 +99,23 @@ describe('LoginForm DOM loading and duplicate submit prevention', () => {
     // Handler vẫn chỉ được gọi đúng 1 lần trong suốt vòng đời
     expect(onSignIn).toHaveBeenCalledTimes(1)
   })
+})
+
+it('explains a long wait while the free server starts', async () => {
+  vi.useFakeTimers()
+  render(
+    <LoginForm
+      onSignIn={() => new Promise(() => {})}
+      copy={englishLoginCopy}
+    />,
+  )
+  for (const [label, value] of [
+    [englishLoginCopy.usernameLabel, 'learner'],
+    [englishLoginCopy.passwordLabel, 'valid-password'],
+  ] as const)
+    fireEvent.change(screen.getByLabelText(label), { target: { value } })
+  fireEvent.click(screen.getByRole('button', { name: englishLoginCopy.submit }))
+  expect(screen.queryByText(englishLoginCopy.waking)).toBeNull()
+  await act(() => vi.advanceTimersByTimeAsync(5000))
+  expect(screen.getByRole('status').textContent).toBe(englishLoginCopy.waking)
 })

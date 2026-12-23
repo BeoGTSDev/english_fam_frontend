@@ -18,6 +18,7 @@ import { OperationsPage } from '../../features/operations'
 import {
   GuardianStudentPage,
   GuardianStudentsPage,
+  StudentProfilePage,
   StudentProgressPage,
 } from '../../features/progress'
 import type { AppRole, AppRouteDefinition } from './route.types'
@@ -133,6 +134,13 @@ export const routes: readonly AppRouteDefinition[] = [
     icon: 'clipboard',
     label: { en: 'Placement test', vi: 'Bài đánh giá đầu vào' },
     render: (context) => <StudentAssessmentPage {...context} />,
+  },
+  {
+    path: '/profile',
+    role: 'STUDENT',
+    icon: 'user',
+    label: { en: 'My profile', vi: 'Hồ sơ của tôi' },
+    render: (context) => <StudentProfilePage {...context} />,
   },
   {
     path: '/students',

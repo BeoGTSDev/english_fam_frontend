@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 
 import type { SignInCredentials, SignInHandler } from '../auth.types'
 import type { LoginCopy } from '../login.copy'
@@ -73,8 +73,18 @@ export function useLoginController({
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isSlow, setIsSlow] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({})
   const [formError, setFormError] = useState<string>()
+
+  useEffect(() => {
+    if (!isSubmitting) return
+    const timer = setTimeout(() => setIsSlow(true), 5000)
+    return () => {
+      clearTimeout(timer)
+      setIsSlow(false)
+    }
+  }, [isSubmitting])
 
   function updateUsername(value: string) {
     setUsername(value)
@@ -121,6 +131,7 @@ export function useLoginController({
   return {
     fieldErrors,
     formError,
+    isSlow,
     isSubmitting,
     password,
     setShowPassword,

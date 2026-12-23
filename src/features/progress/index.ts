@@ -1,3 +1,4 @@
+export { StudentProfilePage } from './pages/StudentProfilePage'
 export { StudentProgressPage } from './pages/StudentProgressPage'
 export { GuardianStudentPage } from './pages/GuardianStudentPage'
 export { GuardianStudentsPage } from './pages/GuardianStudentsPage'

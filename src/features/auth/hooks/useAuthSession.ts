@@ -10,14 +10,15 @@ import {
   type SessionProfile,
 } from '../api/auth-api'
 import type { SignInHandler } from '../auth.types'
+import type { SessionNoticeCode } from '../components/SessionNotice'
 
 export function useAuthSession(api = authApi) {
   const [profile, setProfile] = useState<SessionProfile | null>(null)
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState<SessionNoticeCode | null>(null)
   const session = useRef<BackendSession | null>(null)
   const generation = useRef(0)
   const pending = useRef(false)
-  const clear = useCallback((message = '') => {
+  const clear = useCallback((message: SessionNoticeCode | null = null) => {
     generation.current++
     session.current = null
     setProfile(null)
@@ -38,7 +39,7 @@ export function useAuthSession(api = authApi) {
       }
       session.current = issued
       setProfile(verified)
-      setNotice('')
+      setNotice(null)
       return { ok: true }
     } catch (error) {
       if (issued) void api.logout(issued.accessToken).catch(() => {})
@@ -69,9 +70,7 @@ export function useAuthSession(api = authApi) {
           ['unauthenticated', 'forbidden'].includes(error.kind)
         )
       )
-        setNotice(
-          'Signed out on this device. Server sign-out could not be confirmed; please retry signing in if needed.',
-        )
+        setNotice('sign-out-unconfirmed')
     }
   }
   const request: AuthorizedApiRequest = useCallback(
@@ -85,7 +84,7 @@ export function useAuthSession(api = authApi) {
       const active = session.current,
         revision = generation.current
       if (!active || active.expiresAt <= Date.now()) {
-        clear('Your session has expired. Please sign in again.')
+        clear('expired')
         throw new AppError('unauthenticated', 'Authentication is required.')
       }
       const headers = new Headers(init.headers)
@@ -101,7 +100,7 @@ export function useAuthSession(api = authApi) {
           error instanceof AppError &&
           error.kind === 'unauthenticated'
         )
-          clear('Your session is no longer available. Please sign in again.')
+          clear('ended')
         throw error
       }
     },
@@ -113,8 +112,7 @@ export function useAuthSession(api = authApi) {
     if (!active || !profile) return
     const revision = generation.current
     const expire = () => {
-      if (generation.current === revision)
-        clear('Your session has expired. Please sign in again.')
+      if (generation.current === revision) clear('expired')
     }
     const timer = window.setTimeout(
       expire,
@@ -134,7 +132,7 @@ export function useAuthSession(api = authApi) {
               ? previous
               : current,
           )
-          setNotice('')
+          setNotice(null)
         }
       } catch (error) {
         if (generation.current !== revision) return
@@ -142,11 +140,8 @@ export function useAuthSession(api = authApi) {
           error instanceof AppError &&
           ['unauthenticated', 'forbidden'].includes(error.kind)
         )
-          clear('Your session is no longer available. Please sign in again.')
-        else
-          setNotice(
-            'Session verification is temporarily unavailable. Please try again.',
-          )
+          clear('ended')
+        else setNotice('unverified')
       }
     }
     document.addEventListener('visibilitychange', revalidate)
