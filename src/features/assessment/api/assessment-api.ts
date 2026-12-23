@@ -1,3 +1,4 @@
+import { listeningScript } from '../../../shared/api/parse'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { AppError } from '../../../shared/errors/app-error'
 import type {
@@ -142,7 +143,10 @@ export function createAssessmentApi(
         exam_question_id: uuid(r.exam_question_id),
         sequence_no: num(r.sequence_no),
         question_type: 'MULTIPLE_CHOICE',
-        prompt: { text: str(record(r.prompt).text) },
+        prompt: {
+          text: str(record(r.prompt).text),
+          listen: listeningScript(record(r.prompt)),
+        },
         options: r.options.map((v) => {
           const o = record(v)
           return {

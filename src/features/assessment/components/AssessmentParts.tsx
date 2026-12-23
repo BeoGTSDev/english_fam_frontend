@@ -69,7 +69,9 @@ export function ResultSummary({
                     ? c.grammar
                     : d.domain === 'READING'
                       ? c.reading
-                      : d.domain}
+                      : d.domain === 'LISTENING'
+                        ? c.listening
+                        : d.domain}
               </h3>
               <dl className="mt-3 space-y-2">
                 <div>

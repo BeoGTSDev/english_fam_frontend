@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import type { AppLanguage } from '../../../shared/i18n/language'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { Dialog } from '../../../shared/ui/Dialog'
+import { Listen } from '../../../shared/ui/Speak'
 import {
   Alert,
   Badge,
@@ -37,6 +38,9 @@ function Exercises({
             <p lang="en" className="font-medium whitespace-pre-line">
               {index + 1}. {item.text}
             </p>
+            {item.listen && (
+              <Listen script={item.listen} language={language} reveal />
+            )}
             <AnswerKey
               options={item.options}
               correct={item.correct}

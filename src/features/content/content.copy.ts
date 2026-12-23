@@ -27,6 +27,8 @@ const en = {
     VOCABULARY: 'Vocabulary',
     GRAMMAR: 'Grammar',
     READING: 'Reading',
+    LIS: 'Listening',
+    LISTENING: 'Listening',
   } as Record<string, string>,
   questions: {
     title: 'Placement questions',
@@ -125,6 +127,8 @@ const vi: ContentCopy = {
     VOCABULARY: 'Từ vựng',
     GRAMMAR: 'Ngữ pháp',
     READING: 'Đọc hiểu',
+    LIS: 'Nghe',
+    LISTENING: 'Nghe',
   },
   questions: {
     title: 'Câu hỏi đầu vào',

@@ -31,6 +31,7 @@ export interface Choice {
   /** The activity in a lesson, or the review item in the review queue. */
   id: string
   text: string
+  listen: { text: string; rate: number } | null
   options: { key: string; text: string }[]
 }
 export interface Feedback {

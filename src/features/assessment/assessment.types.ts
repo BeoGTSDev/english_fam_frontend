@@ -19,7 +19,10 @@ export type AssessmentItem = {
   exam_question_id: string
   sequence_no: number
   question_type: 'MULTIPLE_CHOICE'
-  prompt: { text: string }
+  prompt: {
+    text: string
+    listen: { text: string; rate: number } | null
+  }
   options: { option_key: string; text: string; display_order: number }[]
   expires_at: string
   server_time: string

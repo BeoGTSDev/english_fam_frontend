@@ -1,5 +1,6 @@
 import type { AppLanguage } from '../../../shared/i18n/language'
 import { Icon } from '../../../shared/ui/Icon'
+import { Listen } from '../../../shared/ui/Speak'
 import type { LearningCopy } from '../learning.copy'
 import type { Choice, Feedback } from '../learning.types'
 
@@ -36,6 +37,13 @@ export function ChoiceQuestion({
           {number !== undefined && `${number}. `}
           {question.text}
         </legend>
+        {question.listen && (
+          <Listen
+            script={question.listen}
+            language={language}
+            reveal={Boolean(feedback)}
+          />
+        )}
         <div className="grid gap-3 sm:grid-cols-2">
           {question.options.map((option) => {
             const right = feedback && option.key === feedback.correctKey
