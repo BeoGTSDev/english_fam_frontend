@@ -1,5 +1,25 @@
 @import 'tailwindcss';
 
+/* Approved EnglishFam tokens (docs/03-design/foundations/design-tokens.json). */
+@theme {
+  --color-action: #0b5cff;
+  --color-action-hover: #175cd3;
+  --color-brand-subtle: #eff6ff;
+  --color-cyan: #12cfe8;
+  --color-focus: #0e7490;
+  --color-navy: #07122b;
+  --color-ink: #0f172a;
+  --color-ink-soft: #475569;
+  --color-canvas: #f8fafc;
+  --color-line: #cbd5e1;
+  --color-line-soft: #e2e8f0;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-danger: #b42318;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 6%), 0 4px 12px rgb(15 23 42 / 5%);
+  --shadow-panel: 0 12px 32px rgb(15 23 42 / 12%);
+}
+
 :root {
   font-family:
     'Inter Variable',
@@ -33,4 +53,24 @@ input,
 textarea,
 select {
   font: inherit;
+}
+
+dialog {
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(7 18 43 / 45%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: dialog-in 160ms ease-out;
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+    }
+  }
 }

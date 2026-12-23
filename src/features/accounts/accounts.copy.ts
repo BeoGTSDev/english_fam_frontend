@@ -1,3 +1,4 @@
+import { languageOf } from '../../shared/i18n/language'
 import { AppError } from '../../shared/errors/app-error'
 
 const en = {
@@ -14,6 +15,14 @@ const en = {
   password: 'First password',
   passwordHint:
     'At least 12 characters. Write it down now, because it is not shown again.',
+  suggest: 'Suggest a password',
+  closeForm: 'Close form',
+  manage: 'Manage',
+  search: 'Search by name or email',
+  show: 'Show',
+  all: 'All',
+  noMatch: 'No account matches.',
+  noMatchHint: 'Try another name, or show all account types.',
   showPassword: 'Show password',
   language: 'App language',
   submitCreate: 'Create account',
@@ -96,6 +105,14 @@ const vi: AccountsCopy = {
   password: 'Mật khẩu đầu tiên',
   passwordHint:
     'Ít nhất 12 ký tự. Hãy ghi lại ngay, vì mật khẩu sẽ không hiện lại.',
+  suggest: 'Gợi ý mật khẩu',
+  closeForm: 'Đóng biểu mẫu',
+  manage: 'Quản lý',
+  search: 'Tìm theo tên hoặc email',
+  show: 'Hiển thị',
+  all: 'Tất cả',
+  noMatch: 'Không có tài khoản nào khớp.',
+  noMatchHint: 'Thử tên khác, hoặc hiện tất cả loại tài khoản.',
   showPassword: 'Hiện mật khẩu',
   language: 'Ngôn ngữ của ứng dụng',
   submitCreate: 'Tạo tài khoản',
@@ -164,7 +181,7 @@ const vi: AccountsCopy = {
 }
 
 export const accountsCopy = (locale: string): AccountsCopy =>
-  locale.startsWith('vi') ? vi : en
+  languageOf(locale) === 'vi' ? vi : en
 
 /** Server text is never shown; only known codes select a message. */
 export function errorMessage(error: unknown, c: AccountsCopy): string {

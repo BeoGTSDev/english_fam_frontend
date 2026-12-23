@@ -19,6 +19,7 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run architecture:check
       - run: npm run test:coverage
       - run: npm run build
       - run: npm run dependency:check

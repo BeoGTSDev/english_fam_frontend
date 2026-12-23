@@ -1,142 +1,31 @@
-import { useCallback, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
-import { accountsCopy, type AccountsCopy } from '../accounts.copy'
-import type { Account, AccountStatus, NewAccount } from '../accounts.types'
-import { createAccountsApi } from '../api/accounts-api'
+import { useCommand } from '../../../shared/hooks/useCommand'
+import { useLoad } from '../../../shared/hooks/useLoad'
+import { Icon } from '../../../shared/ui/Icon'
 import {
-  card,
-  Confirmation,
-  field,
-  LoadState,
-  Messages,
-  primary,
-  secondary,
-} from '../components/ui'
-import { useCommand } from '../hooks/useCommand'
-import { useLoad } from '../hooks/useLoad'
-
-const emptyAccount: NewAccount = {
-  role: 'STUDENT',
-  display_name: '',
-  email: '',
-  initial_password: '',
-  locale: 'vi-VN',
-}
-
-function CreateAccountForm({
-  busy,
-  onCreate,
-  c,
-}: {
-  busy: boolean
-  onCreate: (input: NewAccount) => Promise<boolean>
-  c: AccountsCopy
-}) {
-  const [values, setValues] = useState(emptyAccount)
-  const [visible, setVisible] = useState(false)
-  const change = (next: Partial<NewAccount>) =>
-    setValues((current) => ({ ...current, ...next }))
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
-    const created = await onCreate({
-      ...values,
-      display_name: values.display_name.trim(),
-      email: values.email.trim().toLowerCase(),
-    })
-    if (!created) return
-    setValues({ ...emptyAccount, role: values.role, locale: values.locale })
-    setVisible(false)
-  }
-  return (
-    <form className={card} onSubmit={(event) => void submit(event)}>
-      <h3 className="mb-4 text-lg font-semibold">{c.create}</h3>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label>
-          {c.role}
-          <select
-            className={field}
-            value={values.role}
-            onChange={(event) =>
-              change({ role: event.target.value as NewAccount['role'] })
-            }
-          >
-            <option value="STUDENT">{c.STUDENT}</option>
-            <option value="GUARDIAN">{c.GUARDIAN}</option>
-          </select>
-        </label>
-        <label>
-          {c.name}
-          <input
-            className={field}
-            required
-            pattern=".*\S.*"
-            maxLength={200}
-            autoComplete="off"
-            value={values.display_name}
-            onChange={(event) => change({ display_name: event.target.value })}
-          />
-        </label>
-        <label>
-          {c.email}
-          <input
-            className={field}
-            required
-            type="email"
-            maxLength={320}
-            autoComplete="off"
-            value={values.email}
-            onChange={(event) => change({ email: event.target.value })}
-          />
-        </label>
-        <label>
-          {c.language}
-          <select
-            className={field}
-            value={values.locale}
-            onChange={(event) =>
-              change({ locale: event.target.value as NewAccount['locale'] })
-            }
-          >
-            <option value="vi-VN">Tiếng Việt</option>
-            <option value="en-US">English</option>
-          </select>
-        </label>
-        <div className="sm:col-span-2">
-          <label>
-            {c.password}
-            <input
-              className={field}
-              required
-              type={visible ? 'text' : 'password'}
-              minLength={12}
-              maxLength={256}
-              autoComplete="new-password"
-              aria-describedby="password-hint"
-              value={values.initial_password}
-              onChange={(event) =>
-                change({ initial_password: event.target.value })
-              }
-            />
-          </label>
-          <p id="password-hint" className="mt-1 text-sm text-slate-600">
-            {c.passwordHint}
-          </p>
-          <label className="mt-2 inline-flex min-h-11 items-center gap-2">
-            <input
-              type="checkbox"
-              checked={visible}
-              onChange={(event) => setVisible(event.target.checked)}
-            />
-            {c.showPassword}
-          </label>
-        </div>
-      </div>
-      <button className={`${primary} mt-4`} disabled={busy}>
-        {busy ? c.working : c.submitCreate}
-      </button>
-    </form>
-  )
-}
+  Alert,
+  Avatar,
+  Badge,
+  Button,
+  EmptyState,
+  Field,
+  fieldClass,
+  LoadFailed,
+  Loading,
+  PageHeader,
+  type Tone,
+} from '../../../shared/ui/ui'
+import { accountsCopy, errorMessage, type AccountsCopy } from '../accounts.copy'
+import type {
+  Account,
+  AccountRole,
+  AccountStatus,
+  NewAccount,
+} from '../accounts.types'
+import { createAccountsApi } from '../api/accounts-api'
+import { Confirmation } from '../components/Confirmation'
+import { CreateAccountDialog } from '../components/CreateAccountDialog'
 
 function SkipPlacementForm({
   name,
@@ -155,16 +44,15 @@ function SkipPlacementForm({
   return (
     <form
       aria-label={`${c.skip}: ${name}`}
-      className="mt-3 w-full rounded-xl border border-[#B45309] p-4"
+      className="w-full rounded-xl bg-amber-50 p-4"
       onSubmit={(event) => {
         event.preventDefault()
         if (reason.trim()) onSkip(reason.trim())
       }}
     >
-      <label>
-        {c.skipReason}
+      <Field label={c.skipReason}>
         <textarea
-          className={field}
+          className={fieldClass}
           autoFocus
           required
           rows={2}
@@ -172,20 +60,15 @@ function SkipPlacementForm({
           value={reason}
           onChange={(event) => setReason(event.target.value)}
         />
-      </label>
-      <p className="mt-1 mb-3 text-sm text-slate-600">{c.skipHint}</p>
+      </Field>
+      <p className="mt-1 mb-3 text-sm text-ink-soft">{c.skipHint}</p>
       <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          className={secondary}
-          disabled={busy}
-          onClick={onCancel}
-        >
+        <Button kind="secondary" disabled={busy} onClick={onCancel}>
           {c.cancel}
-        </button>
-        <button className={primary} disabled={busy || !reason.trim()}>
+        </Button>
+        <Button type="submit" disabled={busy || !reason.trim()}>
           {c.skip}
-        </button>
+        </Button>
       </div>
     </form>
   )
@@ -205,6 +88,12 @@ const rowActions = (account: Account): RowAction[] => {
   return [...placement, 'pause', 'close']
 }
 
+const statusTone: Record<AccountStatus, Tone> = {
+  ACTIVE: 'success',
+  SUSPENDED: 'warning',
+  DISABLED: 'danger',
+}
+
 function AccountRow({
   account,
   busy,
@@ -220,9 +109,12 @@ function AccountRow({
   ) => Promise<boolean>
   c: AccountsCopy
 }) {
+  const [open, setOpen] = useState(false)
   const [asking, setAsking] = useState<RowAction | null>(null)
   const apply = async (action: RowAction, reason?: string) => {
-    if (await onAction(account, action, reason)) setAsking(null)
+    if (!(await onAction(account, action, reason))) return
+    setAsking(null)
+    setOpen(false)
   }
   const cancel = () => setAsking(null)
   const questions = {
@@ -230,59 +122,91 @@ function AccountRow({
     close: c.confirmClose,
     unskip: c.confirmUnskip,
   }
+  const actions = rowActions(account)
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4">
-      <div className="min-w-0">
-        <p className="font-semibold break-words">{account.display_name}</p>
-        <p className="text-sm break-all text-slate-600">{account.email}</p>
-        <p className="text-sm text-slate-600">
-          {c[account.role]} · {c[account.account_status]}
-        </p>
-        {account.placement_state && (
-          <p className="text-sm text-slate-600">
-            {c.placement[account.placement_state]}
-          </p>
+    <li className="rounded-2xl border border-line-soft bg-white p-4 shadow-card">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <Avatar name={account.display_name} />
+        <div className="min-w-0 grow basis-28">
+          <p className="font-semibold break-words">{account.display_name}</p>
+          <p className="text-sm break-all text-ink-soft">{account.email}</p>
+        </div>
+        <div className="order-1 flex w-full flex-wrap gap-2 sm:order-none sm:w-auto">
+          <Badge tone="info">{c[account.role]}</Badge>
+          <Badge tone={statusTone[account.account_status]}>
+            {c[account.account_status]}
+          </Badge>
+          {account.placement_state && (
+            <Badge>{c.placement[account.placement_state]}</Badge>
+          )}
+        </div>
+        {actions.length > 0 && (
+          <Button
+            kind="ghost"
+            aria-expanded={open}
+            aria-label={`${c.manage}: ${account.display_name}`}
+            onClick={() => {
+              setOpen(!open)
+              setAsking(null)
+            }}
+          >
+            {c.manage}
+            <Icon
+              name="down"
+              className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`}
+            />
+          </Button>
         )}
       </div>
-      {!asking && (
-        <div className="flex flex-wrap gap-2">
-          {rowActions(account).map((action) => (
-            <button
-              key={action}
-              type="button"
-              className={secondary}
-              disabled={busy}
-              aria-label={`${c[action]}: ${account.display_name}`}
-              onClick={() =>
-                action === 'reactivate' ? void apply(action) : setAsking(action)
-              }
-            >
-              {c[action]}
-            </button>
-          ))}
+      {open && (
+        <div className="mt-4 border-t border-line-soft pt-4">
+          {!asking && (
+            <div className="flex flex-wrap gap-2">
+              {actions.map((action) => (
+                <Button
+                  key={action}
+                  kind={action === 'close' ? 'danger' : 'secondary'}
+                  disabled={busy}
+                  aria-label={`${c[action]}: ${account.display_name}`}
+                  onClick={() =>
+                    action === 'reactivate'
+                      ? void apply(action)
+                      : setAsking(action)
+                  }
+                >
+                  {c[action]}
+                </Button>
+              ))}
+            </div>
+          )}
+          {asking === 'skip' && (
+            <SkipPlacementForm
+              c={c}
+              busy={busy}
+              name={account.display_name}
+              onSkip={(reason) => void apply('skip', reason)}
+              onCancel={cancel}
+            />
+          )}
+          {(asking === 'pause' ||
+            asking === 'close' ||
+            asking === 'unskip') && (
+            <Confirmation
+              c={c}
+              busy={busy}
+              question={`${questions[asking]}: ${account.display_name}?`}
+              onConfirm={() => void apply(asking)}
+              onCancel={cancel}
+            />
+          )}
         </div>
-      )}
-      {asking === 'skip' && (
-        <SkipPlacementForm
-          c={c}
-          busy={busy}
-          name={account.display_name}
-          onSkip={(reason) => void apply('skip', reason)}
-          onCancel={cancel}
-        />
-      )}
-      {(asking === 'pause' || asking === 'close' || asking === 'unskip') && (
-        <Confirmation
-          c={c}
-          busy={busy}
-          question={`${questions[asking]}: ${account.display_name}?`}
-          onConfirm={() => void apply(asking)}
-          onCancel={cancel}
-        />
       )}
     </li>
   )
 }
+
+const searchable = (text: string) =>
+  text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
 
 export function AccountsPage({
   request,
@@ -295,7 +219,17 @@ export function AccountsPage({
   const api = useMemo(() => createAccountsApi(request), [request])
   const load = useCallback((signal: AbortSignal) => api.list(signal), [api])
   const accounts = useLoad('accounts', load)
-  const command = useCommand(c)
+  const command = useCommand((error) => errorMessage(error, c))
+  const [creating, setCreating] = useState(false)
+  const [search, setSearch] = useState('')
+  const [role, setRole] = useState<AccountRole | 'ALL'>('ALL')
+  const shown = accounts.value?.filter(
+    (item) =>
+      (role === 'ALL' || item.role === role) &&
+      searchable(`${item.display_name} ${item.email ?? ''}`).includes(
+        searchable(search.trim()),
+      ),
+  )
 
   const create = async (input: NewAccount) => {
     const done = await command.run(
@@ -304,8 +238,9 @@ export function AccountsPage({
       (key) => api.create(input, key),
       `${c.created} ${input.display_name}.`,
     )
-    if (done) accounts.reload()
-    return done
+    if (!done) return
+    setCreating(false)
+    accounts.reload()
   }
   const act = async (account: Account, action: RowAction, reason = '') => {
     const id = account.profile_id
@@ -334,25 +269,93 @@ export function AccountsPage({
     return done
   }
   return (
-    <section aria-label={c.accounts} className="space-y-5">
-      <h2 className="text-2xl font-semibold">{c.accounts}</h2>
-      <p>{c.accountsIntro}</p>
-      <Messages error={command.error} notice={command.notice} />
-      <CreateAccountForm busy={command.busy} onCreate={create} c={c} />
-      {accounts.value ? (
-        <ul aria-label={c.accounts} className="space-y-3">
-          {accounts.value.map((account) => (
-            <AccountRow
-              key={account.profile_id}
-              account={account}
-              busy={command.busy}
-              onAction={act}
-              c={c}
-            />
-          ))}
-        </ul>
+    <section aria-label={c.accounts} className="space-y-6">
+      <PageHeader
+        title={c.accounts}
+        intro={c.accountsIntro}
+        action={
+          <Button
+            icon="plus"
+            onClick={() => {
+              command.clear()
+              setCreating(true)
+            }}
+          >
+            {c.create}
+          </Button>
+        }
+      />
+      <div className="sticky top-16 z-10 lg:top-4">
+        {command.notice && <Alert tone="success">{command.notice}</Alert>}
+        {command.error && !creating && (
+          <Alert tone="danger">{command.error}</Alert>
+        )}
+      </div>
+      {creating && (
+        <CreateAccountDialog
+          c={c}
+          busy={command.busy}
+          error={command.error}
+          onCreate={(input) => void create(input)}
+          onClose={() => {
+            if (command.busy) return
+            command.clear()
+            setCreating(false)
+          }}
+        />
+      )}
+      {shown ? (
+        <>
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_14rem]">
+            <Field label={c.search}>
+              <input
+                type="search"
+                className={fieldClass}
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </Field>
+            <Field label={c.show}>
+              <select
+                className={fieldClass}
+                value={role}
+                onChange={(event) =>
+                  setRole(event.target.value as AccountRole | 'ALL')
+                }
+              >
+                <option value="ALL">{c.all}</option>
+                <option value="STUDENT">{c.STUDENT}</option>
+                <option value="GUARDIAN">{c.GUARDIAN}</option>
+                <option value="ADMIN">{c.ADMIN}</option>
+              </select>
+            </Field>
+          </div>
+          {shown.length ? (
+            <ul aria-label={c.accounts} className="space-y-3">
+              {shown.map((account) => (
+                <AccountRow
+                  key={account.profile_id}
+                  account={account}
+                  busy={command.busy}
+                  onAction={act}
+                  c={c}
+                />
+              ))}
+            </ul>
+          ) : (
+            <EmptyState icon="search" title={c.noMatch}>
+              {c.noMatchHint}
+            </EmptyState>
+          )}
+        </>
+      ) : accounts.failed ? (
+        <LoadFailed
+          message={c.errors.load}
+          retry={c.retry}
+          onRetry={accounts.reload}
+        />
       ) : (
-        <LoadState failed={accounts.failed} onRetry={accounts.reload} c={c} />
+        <Loading label={c.loading} />
       )}
     </section>
   )

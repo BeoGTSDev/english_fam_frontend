@@ -1,0 +1,163 @@
+import { languageOf } from '../../shared/i18n/language'
+
+const copy = {
+  en: {
+    title: 'English placement',
+    intro:
+      'Find a suitable starting point. Answer one question at a time. Your time limit continues if the connection is interrupted.',
+    start: 'Start placement',
+    excused:
+      'You do not need to take the placement test. Your administrator has excused you.',
+    resume: 'Resume assessment',
+    retry: 'Recover current state',
+    answer: 'Submit answer',
+    retryAnswer: 'Retry the same answer',
+    choose: 'Choose one answer',
+    question: 'Question',
+    remaining: 'Time remaining',
+    working: 'Working…',
+    error:
+      'The assessment is unavailable. Retry or ask your administrator for help.',
+    conflict:
+      'The assessment changed on the server. Recover its current state to continue.',
+    permission: 'This action is not available for your account.',
+    pending:
+      'The response is uncertain. Retry the same answer or recover the current server state.',
+    result: 'Placement result',
+    verified: 'Verified',
+    review: 'Awaiting review',
+    invalid: 'Not verified',
+    retest: 'Retest authorized',
+    submitted: 'Processing result',
+    confidence: 'Confidence',
+    coverage: 'Not enough evidence',
+    unverified:
+      'These estimates are unverified and cannot unlock ability-based skipping.',
+    ready:
+      'Your result has been verified. Your learning plan will use approved evidence when available.',
+    timeout:
+      'The assessment time limit was reached. Accepted answers have been preserved.',
+    refresh: 'Refresh result',
+    domain: 'Domain',
+    level: 'Difficulty level',
+    score: 'Correct / answered',
+    reviewTitle: 'Assessment review',
+    empty: 'No assessments are waiting for review.',
+    open: 'Open review',
+    reason: 'Review reason',
+    verify: 'Verify result',
+    invalidate: 'Invalidate result',
+    authorize: 'Authorize retest',
+    more: 'Load more',
+    refreshQueue: 'Refresh queue',
+    saveRetry: 'Retry review decision',
+    reviewWarning:
+      'Review the evidence before making a decision. Previous scores and attempts are preserved.',
+    eventCount: 'Recorded integrity signals',
+    reference: 'Assessment reference',
+    excluded: 'Excluded or coalesced',
+    integrityScore: 'Integrity score',
+    history: 'Review history',
+    events: {
+      FULLSCREEN_EXIT: 'Exited fullscreen',
+      WINDOW_DEPARTURE: 'Left the assessment window',
+      CLIPBOARD_PASTE_ATTEMPT: 'Paste attempt',
+      CLIPBOARD_COPY_ATTEMPT: 'Copy attempt',
+      SESSION_REFRESH: 'Assessment page reloaded',
+    },
+    noDomain: 'No scored domain evidence is available.',
+    vocabulary: 'Vocabulary',
+    grammar: 'Grammar',
+    reading: 'Reading',
+    high: 'High',
+    medium: 'Medium',
+    low: 'Low',
+    standard: 'Result status',
+    closed: 'This assessment is closed.',
+    fullscreen: 'Enter fullscreen',
+    student: 'Learner',
+    retention:
+      'Only assessment events are recorded; there is no continuous camera or microphone recording.',
+  },
+  vi: {
+    title: 'Đánh giá đầu vào tiếng Anh',
+    intro:
+      'Tìm điểm bắt đầu phù hợp. Trả lời từng câu một. Thời gian thi vẫn tiếp tục khi mất kết nối.',
+    start: 'Bắt đầu đánh giá',
+    excused:
+      'Bạn không cần làm bài đánh giá đầu vào. Quản trị viên đã miễn cho bạn.',
+    resume: 'Tiếp tục bài đánh giá',
+    retry: 'Khôi phục trạng thái hiện tại',
+    answer: 'Gửi câu trả lời',
+    retryAnswer: 'Gửi lại cùng câu trả lời',
+    choose: 'Chọn một đáp án',
+    question: 'Câu hỏi',
+    remaining: 'Thời gian còn lại',
+    working: 'Đang xử lý…',
+    error:
+      'Bài đánh giá chưa sẵn sàng. Hãy thử lại hoặc liên hệ quản trị viên.',
+    conflict:
+      'Trạng thái bài đánh giá đã thay đổi. Khôi phục trạng thái hiện tại để tiếp tục.',
+    permission: 'Tài khoản của bạn không được thực hiện thao tác này.',
+    pending:
+      'Chưa xác nhận được phản hồi. Hãy gửi lại cùng đáp án hoặc khôi phục trạng thái trên máy chủ.',
+    result: 'Kết quả đánh giá đầu vào',
+    verified: 'Đã xác minh',
+    review: 'Đang chờ xem xét',
+    invalid: 'Chưa được xác minh',
+    retest: 'Đã được phép thi lại',
+    submitted: 'Đang xử lý kết quả',
+    confidence: 'Độ tin cậy',
+    coverage: 'Chưa đủ bằng chứng',
+    unverified:
+      'Ước lượng này chưa được xác minh và không cho phép bỏ qua nội dung theo năng lực.',
+    ready:
+      'Kết quả đã được xác minh. Kế hoạch học sẽ sử dụng bằng chứng được duyệt khi sẵn sàng.',
+    timeout:
+      'Đã hết thời gian đánh giá. Các câu trả lời đã nhận được giữ nguyên.',
+    refresh: 'Cập nhật kết quả',
+    domain: 'Kỹ năng',
+    level: 'Mức độ',
+    score: 'Số câu đúng / đã trả lời',
+    reviewTitle: 'Xem xét bài đánh giá',
+    empty: 'Không có bài đánh giá nào đang chờ xem xét.',
+    open: 'Mở bài đánh giá',
+    reason: 'Lý do quyết định',
+    verify: 'Xác minh kết quả',
+    invalidate: 'Không công nhận kết quả',
+    authorize: 'Cho phép thi lại',
+    more: 'Tải thêm',
+    refreshQueue: 'Cập nhật danh sách',
+    saveRetry: 'Gửi lại quyết định',
+    reviewWarning:
+      'Xem xét bằng chứng trước khi quyết định. Điểm và các lượt thi trước được giữ nguyên.',
+    eventCount: 'Tín hiệu được ghi nhận',
+    reference: 'Mã tham chiếu bài đánh giá',
+    excluded: 'Đã loại trừ hoặc gộp',
+    integrityScore: 'Điểm tính toàn vẹn',
+    history: 'Lịch sử xem xét',
+    events: {
+      FULLSCREEN_EXIT: 'Thoát toàn màn hình',
+      WINDOW_DEPARTURE: 'Rời cửa sổ đánh giá',
+      CLIPBOARD_PASTE_ATTEMPT: 'Thao tác dán',
+      CLIPBOARD_COPY_ATTEMPT: 'Thao tác sao chép',
+      SESSION_REFRESH: 'Tải lại trang đánh giá',
+    },
+    noDomain: 'Chưa có bằng chứng kỹ năng được chấm.',
+    vocabulary: 'Từ vựng',
+    grammar: 'Ngữ pháp',
+    reading: 'Đọc hiểu',
+    high: 'Cao',
+    medium: 'Trung bình',
+    low: 'Thấp',
+    standard: 'Trạng thái kết quả',
+    closed: 'Bài đánh giá này đã đóng.',
+    fullscreen: 'Mở toàn màn hình',
+    student: 'Người học',
+    retention:
+      'Chỉ ghi nhận sự kiện trong bài đánh giá; không ghi hình hoặc thu âm liên tục.',
+  },
+}
+export type AssessmentCopy = typeof copy.en
+export const assessmentCopy = (locale: string): AssessmentCopy =>
+  copy[languageOf(locale)]
