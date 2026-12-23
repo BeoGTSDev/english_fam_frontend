@@ -62,7 +62,7 @@ it('moves between Admin pages, marks the current one and moves focus', async () 
 })
 
 it.each([
-  ['STUDENT', ['#/home', '#/placement']],
+  ['STUDENT', ['#/home', '#/path', '#/review', '#/progress', '#/placement']],
   ['GUARDIAN', ['#/students']],
 ] as const)('shows %s only its own pages', (role, own) => {
   window.location.hash = '#/accounts'

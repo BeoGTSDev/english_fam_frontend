@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { AppError } from '../../../shared/errors/app-error'
@@ -9,29 +10,111 @@ import { StudentHomePage } from './StudentHomePage'
 afterEach(cleanup)
 const answer = (body: unknown) =>
   vi.fn().mockResolvedValue(body) as unknown as AuthorizedApiRequest
-const session = '00000000-0000-4000-8000-000000000001'
+const day = {
+  date: '2027-01-02',
+  lessons_completed: 1,
+  answers: 8,
+  correct_answers: 7,
+}
+const home = (extra: object) => ({
+  data: {
+    student_id: 's',
+    display_name: 'An',
+    school_grade: 'GRADE_3',
+    placement_state: 'REQUIRED',
+    next_step: 'PLACEMENT',
+    plan: { actions: [] },
+    activity: { today: day, streak_days: 0, days: [day], last_active_on: null },
+    lessons: { completed: 0, available: 3 },
+    mastery: { learning: 0, needs_review: 0, mastered: 0 },
+    ...extra,
+  },
+})
+const action = (id: string, extra: object) => ({
+  id,
+  action_type: 'LESSON',
+  reason_code: 'NEXT_STEP',
+  roadmap_item_id: 'item',
+  session_id: null,
+  title_en: `Lesson ${id}`,
+  title_vi: `Bài ${id}`,
+  level: 2,
+  due_count: null,
+  ...extra,
+})
+const showHome = (request: AuthorizedApiRequest) =>
+  render(<StudentHomePage request={request} locale="en" displayName="An" />)
 
 it.each([
-  [
-    { session_id: null, placement_state: 'REQUIRED' },
-    'Take the placement test',
-  ],
-  [
-    { session_id: null, placement_state: 'OVERRIDDEN' },
-    'Placement test skipped',
-  ],
-  [{ session_id: session, status: 'ACTIVE' }, 'Continue the placement test'],
-  [{ session_id: session, status: 'VERIFIED' }, 'See your placement result'],
-  [
-    { session_id: session, status: 'RETEST_REQUIRED' },
-    'Take the placement test again',
-  ],
-])('shows the student the right next step for %o', async (data, title) => {
-  render(
-    <StudentHomePage request={answer({ data })} locale="en" displayName="An" />,
-  )
+  [{}, 'Take the placement test'],
+  [{ placement_state: 'IN_PROGRESS' }, 'Continue the placement test'],
+  [{ next_step: 'WAITING_RESULT' }, 'See your placement result'],
+  [{ next_step: 'UNDER_REVIEW' }, 'See your placement result'],
+])('sends the student to the placement test for %o', async (data, title) => {
+  showHome(answer(home(data)))
   expect(await screen.findByText(title)).toBeDefined()
   expect(screen.getByRole('link').getAttribute('href')).toBe('#/placement')
+})
+
+it.each([
+  ['PLACEMENT_NOT_OPEN', 'The placement test is not open yet'],
+  ['NO_LESSONS', 'Your lessons are being prepared'],
+  ['LEARN', 'All done for today'],
+])('explains why there is nothing to open for %s', async (next_step, title) => {
+  showHome(answer(home({ next_step })))
+  expect(await screen.findByText(title)).toBeDefined()
+  expect(screen.queryByRole('link')).toBeNull()
+})
+
+it('opens each action of the daily plan at the right place', async () => {
+  const user = userEvent.setup()
+  const request = vi.fn(async (path: string) =>
+    path === 'student/home'
+      ? home({
+          next_step: 'LEARN',
+          plan: {
+            actions: [
+              action('one', {}),
+              action('two', { action_type: 'QUIZ', session_id: 'kept' }),
+              action('due', {
+                action_type: 'REVIEW',
+                title_en: null,
+                title_vi: null,
+                level: null,
+                due_count: 2,
+              }),
+            ],
+          },
+        })
+      : {
+          data: {
+            session_id: 'new',
+            status: 'IN_PROGRESS',
+            lesson: {
+              title_en: 'L',
+              title_vi: 'L',
+              summary_en: 'S',
+              summary_vi: 'S',
+              content_payload: { sections: [] },
+            },
+          },
+        },
+  )
+  showHome(request as unknown as AuthorizedApiRequest)
+  await user.click(
+    await screen.findByRole('button', { name: /Learn: Lesson one/ }),
+  )
+  await waitFor(() => expect(window.location.hash).toBe('#/lesson/new'))
+  await user.click(
+    screen.getByRole('button', { name: /Take the quiz: Lesson two/ }),
+  )
+  expect(window.location.hash).toBe('#/lesson/kept/quiz')
+  expect(
+    screen
+      .getByRole('link', { name: /2 questions are waiting/ })
+      .getAttribute('href'),
+  ).toBe('#/review')
+  window.location.hash = ''
 })
 
 it('counts active people and offers a retry when loading fails', async () => {

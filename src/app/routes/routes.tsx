@@ -13,6 +13,12 @@ import {
   GuardianHomePage,
   StudentHomePage,
 } from '../../features/home'
+import {
+  LearningPathPage,
+  LessonPage,
+  ReviewPage,
+} from '../../features/learning'
+import { StudentProgressPage } from '../../features/progress'
 import type { AppRole, AppRouteDefinition } from './route.types'
 
 const access = { en: 'Access management', vi: 'Quản lý truy cập' }
@@ -84,6 +90,35 @@ export const routes: readonly AppRouteDefinition[] = [
     render: (context) => <StudentHomePage {...context} />,
   },
   {
+    path: '/path',
+    role: 'STUDENT',
+    icon: 'book',
+    label: { en: 'Learning path', vi: 'Lộ trình học' },
+    render: (context) => <LearningPathPage {...context} />,
+  },
+  {
+    path: '/lesson',
+    parent: '/path',
+    role: 'STUDENT',
+    icon: 'book',
+    label: { en: 'Lesson', vi: 'Bài học' },
+    render: (context) => <LessonPage {...context} />,
+  },
+  {
+    path: '/review',
+    role: 'STUDENT',
+    icon: 'repeat',
+    label: { en: 'Review', vi: 'Ôn tập' },
+    render: (context) => <ReviewPage {...context} />,
+  },
+  {
+    path: '/progress',
+    role: 'STUDENT',
+    icon: 'chart',
+    label: { en: 'My progress', vi: 'Tiến bộ của tôi' },
+    render: (context) => <StudentProgressPage {...context} />,
+  },
+  {
     path: '/placement',
     role: 'STUDENT',
     icon: 'clipboard',
@@ -100,10 +135,15 @@ export const routes: readonly AppRouteDefinition[] = [
 ]
 
 export const routesFor = (role: AppRole) =>
-  routes.filter((route) => route.role === role)
+  routes.filter((route) => route.role === role && !route.parent)
 
 /** An unknown path, or one of another role, opens the role's entry page. */
 export const resolveRoute = (role: AppRole, path: string) => {
-  const allowed = routesFor(role)
-  return allowed.find((route) => route.path === path) ?? allowed[0]!
+  const allowed = routes.filter((route) => route.role === role)
+  const route =
+    allowed.find(
+      (item) =>
+        path === item.path || (item.parent && path.startsWith(`${item.path}/`)),
+    ) ?? allowed[0]!
+  return { route, param: path.slice(route.path.length + 1) }
 }

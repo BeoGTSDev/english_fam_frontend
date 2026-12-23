@@ -38,6 +38,11 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Keeps what is scrolled to clear of the fixed bar on phones. */
+html {
+  scroll-padding-top: 5rem;
+}
+
 * {
   box-sizing: border-box;
 }

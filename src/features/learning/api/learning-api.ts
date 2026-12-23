@@ -1,0 +1,215 @@
+import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
+import {
+  count,
+  invalid,
+  list,
+  nullable,
+  oneOf,
+  record,
+  text,
+} from '../../../shared/api/parse'
+import { AppError } from '../../../shared/errors/app-error'
+import { lessonSections } from '../../content'
+import type {
+  Both,
+  Choice,
+  Feedback,
+  LearningPath,
+  LessonSession,
+  PathLesson,
+  Quiz,
+  QuizResult,
+  QuizSummary,
+} from '../learning.types'
+
+const both = (row: Record<string, unknown>, name: string): Both => ({
+  en: text(row[`${name}_en`]),
+  vi: text(row[`${name}_vi`]),
+})
+const flag = (value: unknown): boolean =>
+  typeof value === 'boolean' ? value : invalid()
+const quizKind = (value: unknown) => oneOf(value, ['QUIZ', 'MASTERY_TEST'])
+const pathLesson = (value: unknown): PathLesson => {
+  const row = record(value)
+  return {
+    skillId: text(row.skill_id),
+    domain: text(row.domain),
+    level: nullable(row.level, count),
+    title: both(row, 'title'),
+    skill: both(row, 'skill_name'),
+    mastery: oneOf(row.mastery_state, [
+      'NOT_LEARNED',
+      'LEARNING',
+      'NEEDS_REVIEW',
+      'MASTERED',
+    ]),
+    sessionId: nullable(row.session_id, text),
+  }
+}
+const choice = (id: unknown, value: unknown): Choice => {
+  const row = record(value)
+  return {
+    id: text(id),
+    text: text(record(row.prompt).text),
+    options: list(row.options).map((item) => {
+      const option = record(item)
+      return { key: text(option.option_key), text: text(option.text) }
+    }),
+  }
+}
+const feedback = (value: unknown): Feedback => {
+  const row = record(value)
+  return {
+    correct: flag(row.correct),
+    correctKey: text(row.correct_option_key),
+    explanation: nullable(row.explanation, (item) => {
+      const words = record(item)
+      return { en: text(words.en), vi: text(words.vi) }
+    }),
+  }
+}
+const quizSummary = (value: unknown): QuizSummary => {
+  const row = record(value)
+  return {
+    questionCount: count(row.question_count),
+    correctCount: count(row.correct_count),
+    passed: flag(row.passed),
+  }
+}
+const lessonSession = (value: unknown): LessonSession => {
+  const row = record(value)
+  const lesson = record(row.lesson)
+  return {
+    id: text(row.session_id),
+    finished: oneOf(row.status, ['IN_PROGRESS', 'COMPLETED']) === 'COMPLETED',
+    title: both(lesson, 'title'),
+    summary: both(lesson, 'summary'),
+    sections: lessonSections(lesson.content_payload),
+  }
+}
+
+export function createLearningApi(
+  request: AuthorizedApiRequest,
+  signal?: AbortSignal,
+) {
+  const get = async (path: string) =>
+    record(await request(`student/${path}`, { signal })).data
+  const post = async (path: string, body: unknown) =>
+    record(
+      await request(`student/${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal,
+      }),
+    ).data
+  const session = (id: string) => `learning-sessions/${encodeURIComponent(id)}`
+  return {
+    /** Null while the Student has no path yet, for example before placement. */
+    path: async (): Promise<LearningPath | null> => {
+      try {
+        const row = record(await get('roadmap'))
+        return {
+          items: list(row.items).map((value) => {
+            const item = record(value)
+            return {
+              ...pathLesson(value),
+              id: text(item.id),
+              reason: text(item.reason_code),
+              locked: oneOf(item.status, ['READY', 'LOCKED']) === 'LOCKED',
+            }
+          }),
+          completed: list(row.completed).map(pathLesson),
+        }
+      } catch (error) {
+        if (error instanceof AppError && error.code === 'ROADMAP_NOT_AVAILABLE')
+          return null
+        throw error
+      }
+    },
+    start: async (roadmapItemId: string) =>
+      lessonSession(
+        await post('learning-sessions', { roadmap_item_id: roadmapItemId }),
+      ),
+    lesson: async (id: string) => lessonSession(await get(session(id))),
+    finishLesson: async (id: string) => {
+      await post(`${session(id)}/complete`, {})
+    },
+    practice: async (id: string): Promise<Choice[]> =>
+      list(record(await get(`${session(id)}/practice`)).activities).map(
+        (value) => {
+          const row = record(value)
+          return choice(row.activity_version_id, row.question)
+        },
+      ),
+    answerPractice: async (
+      id: string,
+      activityId: string,
+      attemptId: string,
+      option: string,
+    ) =>
+      feedback(
+        await post(
+          `${session(id)}/practice/${encodeURIComponent(activityId)}`,
+          { attempt_id: attemptId, option_key: option },
+        ),
+      ),
+    reviews: async (): Promise<Choice[]> =>
+      list(await get('review-queue?page_size=50')).map((value) => {
+        const row = record(value)
+        return choice(row.review_item_id, row.question)
+      }),
+    answerReview: async (reviewId: string, attemptId: string, option: string) =>
+      feedback(
+        await post(`review-queue/${encodeURIComponent(reviewId)}/complete`, {
+          attempt_id: attemptId,
+          option_key: option,
+        }),
+      ),
+    quiz: async (id: string): Promise<Quiz> => {
+      const row = record(await get(`${session(id)}/quiz`))
+      return {
+        kind: quizKind(row.kind),
+        opensAt: nullable(row.mastery_test_opens_at, text),
+        questions: list(row.questions).map((value) => {
+          const item = record(value)
+          return choice(item.activity_version_id, item.question)
+        }),
+        last: nullable(row.last_result, quizSummary),
+      }
+    },
+    submitQuiz: async (
+      id: string,
+      submissionId: string,
+      answers: Record<string, string>,
+    ): Promise<QuizResult> => {
+      const row = record(
+        await post(`${session(id)}/quiz`, {
+          submission_id: submissionId,
+          answers: Object.entries(answers).map(([activity, option]) => ({
+            activity_version_id: activity,
+            option_key: option,
+          })),
+        }),
+      )
+      return {
+        ...quizSummary(row),
+        kind: quizKind(row.kind),
+        opensAt: nullable(row.mastery_test_opens_at, text),
+        feedback: Object.fromEntries(
+          list(row.results).map((value) => {
+            const item = record(value)
+            return [
+              text(item.activity_version_id),
+              {
+                ...feedback(item),
+                selectedKey: text(item.selected_option_key),
+              },
+            ]
+          }),
+        ),
+      }
+    },
+  }
+}
+export type LearningApi = ReturnType<typeof createLearningApi>
