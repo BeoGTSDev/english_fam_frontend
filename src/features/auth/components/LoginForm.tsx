@@ -25,6 +25,7 @@ export function LoginForm({
   const {
     fieldErrors,
     formError,
+    isSlow,
     isSubmitting,
     password,
     setShowPassword,
@@ -81,6 +82,7 @@ export function LoginForm({
             id={usernameId}
             name="username"
             type="text"
+            inputMode="email"
             value={username}
             onChange={(event) => updateUsername(event.target.value)}
             placeholder={copy.usernamePlaceholder}
@@ -167,6 +169,9 @@ export function LoginForm({
         ) : null}
         {isSubmitting ? copy.submitting : copy.submit}
       </button>
+      <p role="status" className="auth-waiting">
+        {isSlow ? copy.waking : null}
+      </p>
     </form>
   )
 }

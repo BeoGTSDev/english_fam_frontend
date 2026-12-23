@@ -70,6 +70,12 @@ const en = {
   grade: (value: number) => `Grade ${value}`,
   gradeLabel: 'School grade',
   current: 'current grade',
+  profile: {
+    title: 'My profile',
+    intro: 'Who you are and how far you have come.',
+    change:
+      'To change your name, grade or password, ask the administrator of your family.',
+  },
   guardian: {
     hello: 'Hello',
     intro: 'Follow how your students are doing in English.',
@@ -206,6 +212,11 @@ const vi: typeof en = {
   grade: (value: number) => `Lớp ${value}`,
   gradeLabel: 'Lớp ở trường',
   current: 'lớp hiện tại',
+  profile: {
+    title: 'Hồ sơ của tôi',
+    intro: 'Bạn là ai và bạn đã đi được bao xa.',
+    change: 'Muốn đổi tên, lớp hoặc mật khẩu, hãy nhờ quản trị viên trong nhà.',
+  },
   guardian: {
     hello: 'Xin chào',
     intro: 'Theo dõi việc học tiếng Anh của các con.',

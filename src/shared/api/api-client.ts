@@ -73,6 +73,7 @@ async function readErrorEnvelope(
 export async function apiRequest<T>(
   path: string,
   init: RequestInit = {},
+  timeoutMs = 20_000,
 ): Promise<T> {
   const { apiBaseUrl } = readClientEnv()
 
@@ -93,7 +94,7 @@ export async function apiRequest<T>(
   const timeout = setTimeout(() => {
     timedOut = true
     controller.abort()
-  }, 20_000)
+  }, timeoutMs)
   if (callerSignal?.aborted) cancel()
   else callerSignal?.addEventListener('abort', cancel, { once: true })
 

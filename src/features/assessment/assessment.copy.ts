@@ -6,6 +6,7 @@ const copy = {
     intro:
       'Find a suitable starting point. Answer one question at a time. Your time limit continues if the connection is interrupted.',
     start: 'Start placement',
+    toPath: 'Open your learning path',
     excused:
       'You do not need to take the placement test. Your administrator has excused you.',
     resume: 'Resume assessment',
@@ -84,6 +85,7 @@ const copy = {
     intro:
       'Tìm điểm bắt đầu phù hợp. Trả lời từng câu một. Thời gian thi vẫn tiếp tục khi mất kết nối.',
     start: 'Bắt đầu đánh giá',
+    toPath: 'Mở lộ trình học',
     excused:
       'Bạn không cần làm bài đánh giá đầu vào. Quản trị viên đã miễn cho bạn.',
     resume: 'Tiếp tục bài đánh giá',

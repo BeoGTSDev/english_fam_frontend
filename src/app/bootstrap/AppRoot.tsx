@@ -1,4 +1,5 @@
-import { SignInPage, useAuthSession } from '../../features/auth'
+import { SessionNotice, SignInPage, useAuthSession } from '../../features/auth'
+import { languageOf } from '../../shared/i18n/language'
 import { AppShell } from '../layouts/AppShell'
 import { RoleLayout } from '../layouts/RoleLayout'
 
@@ -6,10 +7,8 @@ export function AppRoot() {
   const { profile, notice, signIn, signOut, request } = useAuthSession()
   return (
     <AppShell>
-      {notice && (
-        <p role="status" className="p-4 text-center">
-          {notice}
-        </p>
+      {notice && profile && (
+        <SessionNotice code={notice} language={languageOf(profile.locale)} />
       )}
       {profile ? (
         <RoleLayout
@@ -21,7 +20,7 @@ export function AppRoot() {
           onSignOut={() => void signOut()}
         />
       ) : (
-        <SignInPage onSignIn={signIn} />
+        <SignInPage onSignIn={signIn} notice={notice} />
       )}
     </AppShell>
   )
