@@ -23,7 +23,10 @@ export function speechLines(text: string) {
     })
 }
 
-/** Uses the device's own voice; the words are not sent anywhere. */
+/**
+ * Prefers a voice stored on the device. Some browsers only offer online voices;
+ * they receive the lesson text, never anything about the student.
+ */
 export function speak(
   { text, rate }: Script,
   events: { onEnd?: () => void; onError?: () => void } = {},
@@ -31,7 +34,10 @@ export function speak(
   const synth = engine()
   if (!synth) return events.onError?.()
   synth.cancel()
-  const english = synth.getVoices().filter(isEnglish)
+  const english = synth
+    .getVoices()
+    .filter(isEnglish)
+    .sort((a, b) => Number(b.localService) - Number(a.localService))
   const main = english.find((voice) => /^en[-_]US/i.test(voice.lang))
   const other = english.find((voice) => voice !== (main ?? english[0]))
   const lines = speechLines(text)

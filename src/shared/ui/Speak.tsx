@@ -16,7 +16,7 @@ const copy = {
     listen: 'Listen',
     again: 'Listen again',
     playing: 'Playing…',
-    words: 'What you heard',
+    words: 'Words read aloud',
     missing:
       'This device cannot read English aloud. Ask an adult to add an English voice in the device settings, or use another phone or computer.',
     failed: 'The sound did not play. Check the volume and try again.',
@@ -25,7 +25,7 @@ const copy = {
     listen: 'Nghe',
     again: 'Nghe lại',
     playing: 'Đang đọc…',
-    words: 'Nội dung vừa nghe',
+    words: 'Nội dung được đọc',
     missing:
       'Máy này chưa đọc được tiếng Anh. Hãy nhờ người lớn thêm giọng đọc tiếng Anh trong phần cài đặt của máy, hoặc dùng điện thoại hay máy tính khác.',
     failed: 'Chưa phát được âm thanh. Hãy kiểm tra âm lượng rồi thử lại.',

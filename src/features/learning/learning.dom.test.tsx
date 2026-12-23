@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AuthorizedApiRequest } from '../../shared/api/api-client'
 import { AppError } from '../../shared/errors/app-error'
+import { ChoiceQuestion } from './components/ChoiceQuestion'
+import { learningCopy } from './learning.copy'
 import { LearningPathPage, LessonPage, ReviewPage } from './index'
 
 beforeEach(() => {
@@ -253,4 +255,68 @@ it('reviews due questions and says when there are none', async () => {
   expect(screen.getByText('Excellent work!')).toBeDefined()
   await user.click(screen.getByRole('button', { name: 'More reviews' }))
   await screen.findByText('Nothing to review today')
+})
+
+describe('a listening question', () => {
+  const listening = {
+    ...question('Who is speaking?'),
+    prompt: {
+      text: 'Who is speaking?',
+      listen: { text: 'A: Hello, Mum.\nB: Hi, Ben.', rate: 0.8 },
+    },
+  }
+  const spoken: { text: string; rate: number; pitch: number }[] = []
+  const open = (voices: { lang: string }[]) => {
+    spoken.length = 0
+    vi.stubGlobal(
+      'SpeechSynthesisUtterance',
+      class {
+        rate = 1
+        pitch = 1
+        text: string
+        constructor(text: string) {
+          this.text = text
+        }
+      },
+    )
+    vi.stubGlobal('speechSynthesis', {
+      cancel: () => {},
+      getVoices: () => voices,
+      speak: (line: (typeof spoken)[number]) => spoken.push(line),
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })
+    render(
+      <ChoiceQuestion
+        question={{
+          id: 'a1',
+          text: listening.prompt.text,
+          listen: listening.prompt.listen,
+          options: [{ key: 'A', text: 'Ben' }],
+        }}
+        selected=""
+        onSelect={() => {}}
+        language="en"
+        c={learningCopy('en')}
+      />,
+    )
+  }
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('is read aloud by two speakers and never shows the words first', async () => {
+    open([{ lang: 'en-US' }])
+    expect(screen.queryByText(/Hello, Mum/)).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Listen' }))
+    expect(spoken.map((line) => [line.text, line.rate, line.pitch])).toEqual([
+      ['Hello, Mum.', 0.8, 1],
+      ['Hi, Ben.', 0.8, 1.4],
+    ])
+  })
+  it('explains what to do when the device has no English voice', () => {
+    open([{ lang: 'vi-VN' }])
+    expect(screen.getByRole('alert').textContent).toContain(
+      'cannot read English aloud',
+    )
+    expect(screen.queryByRole('button', { name: 'Listen' })).toBeNull()
+  })
 })
