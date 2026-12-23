@@ -10,15 +10,20 @@ import {
 } from '../../../shared/api/parse'
 import {
   actionTypes,
+  alertCodes,
   masteryStates,
   nextSteps,
+  placementStatuses,
   type Ability,
   type Activity,
+  type AssignedStudent,
   type Both,
   type Coverage,
+  type LearningAlert,
   type Overview,
   type PlanAction,
   type Progress,
+  type Results,
   type StudyDay,
 } from '../progress.types'
 
@@ -168,6 +173,60 @@ const ability = (value: unknown): Ability => {
   }
 }
 
+const assigned = (value: unknown): AssignedStudent => {
+  const row = record(value)
+  return {
+    id: text(row.student_id),
+    name: typeof row.display_name === 'string' ? row.display_name : invalid(),
+    grade: grade(row.school_grade),
+    nextStep: oneOf(row.next_step, nextSteps),
+    streak: count(row.streak_days),
+    lastActiveOn: nullable(row.last_active_on, text),
+    alertCount: count(row.alert_count),
+  }
+}
+const alert = (value: unknown): LearningAlert => {
+  const row = record(value)
+  return {
+    code: oneOf(row.code, alertCodes),
+    warning: oneOf(row.severity, ['INFO', 'WARNING']) === 'WARNING',
+    days: nullable(row.days, count),
+    count: nullable(row.count, count),
+    skills: list(row.skills).map((item) => both(record(item), 'name')),
+  }
+}
+const results = (value: unknown): Results => {
+  const row = record(value)
+  return {
+    placements: list(row.placements).map((item) => {
+      const placement = record(item)
+      return {
+        startedAt: text(placement.started_at),
+        status: oneOf(placement.status, placementStatuses),
+      }
+    }),
+    quizzes: list(row.quizzes).map((item) => {
+      const quiz = record(item)
+      return {
+        kind: oneOf(quiz.kind, ['QUIZ', 'MASTERY_TEST']),
+        title: both(quiz, 'title'),
+        correct: count(quiz.correct_count),
+        total: count(quiz.question_count),
+        passed: flag(quiz.passed),
+        at: text(quiz.submitted_at),
+      }
+    }),
+  }
+}
+
+export const assignedStudents = async (
+  request: AuthorizedApiRequest,
+  signal?: AbortSignal,
+): Promise<AssignedStudent[]> =>
+  list(record(await request('guardian/students', { signal })).data).map(
+    assigned,
+  )
+
 /** The Student's own reads; a Guardian has the same shapes under another path. */
 export function createProgressApi(
   request: AuthorizedApiRequest,
@@ -182,5 +241,7 @@ export function createProgressApi(
     progress: async () => progress(await get('progress')),
     coverage: async () => coverage(await get('curriculum-coverage')),
     ability: async () => ability(await get('ability')),
+    alerts: async () => list(record(await get('alerts')).alerts).map(alert),
+    results: async () => results(await get('assessments')),
   }
 }

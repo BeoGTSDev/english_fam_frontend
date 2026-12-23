@@ -92,6 +92,52 @@ export interface Coverage {
     outcomes: Outcome[]
   }[]
 }
+export interface AssignedStudent {
+  id: string
+  name: string
+  grade: number | null
+  nextStep: NextStep
+  streak: number
+  lastActiveOn: string | null
+  alertCount: number
+}
+export const alertCodes = [
+  'PLACEMENT_WAITING',
+  'PLACEMENT_UNDER_REVIEW',
+  'NOT_STARTED',
+  'INACTIVE',
+  'LOW_ACCURACY',
+  'SKILLS_NEED_REVIEW',
+  'REVIEWS_OVERDUE',
+] as const
+export interface LearningAlert {
+  code: (typeof alertCodes)[number]
+  warning: boolean
+  days: number | null
+  count: number | null
+  skills: Both[]
+}
+export const placementStatuses = [
+  'IN_PROGRESS',
+  'PROCESSING',
+  'COMPLETED',
+  'UNDER_REVIEW',
+  'NOT_COUNTED',
+] as const
+export interface Results {
+  placements: {
+    startedAt: string
+    status: (typeof placementStatuses)[number]
+  }[]
+  quizzes: {
+    kind: 'QUIZ' | 'MASTERY_TEST'
+    title: Both
+    correct: number
+    total: number
+    passed: boolean
+    at: string
+  }[]
+}
 export interface Ability {
   state: 'NOT_ASSESSED' | 'PROCESSING' | 'VERIFIED' | 'RESTRICTED'
   assessedAt: string | null

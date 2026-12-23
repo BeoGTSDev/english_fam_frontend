@@ -8,17 +8,18 @@ import {
   LessonsPage,
   PlacementQuestionsPage,
 } from '../../features/content'
-import {
-  AdminHomePage,
-  GuardianHomePage,
-  StudentHomePage,
-} from '../../features/home'
+import { AdminHomePage, StudentHomePage } from '../../features/home'
 import {
   LearningPathPage,
   LessonPage,
   ReviewPage,
 } from '../../features/learning'
-import { StudentProgressPage } from '../../features/progress'
+import { OperationsPage } from '../../features/operations'
+import {
+  GuardianStudentPage,
+  GuardianStudentsPage,
+  StudentProgressPage,
+} from '../../features/progress'
 import type { AppRole, AppRouteDefinition } from './route.types'
 
 const access = { en: 'Access management', vi: 'Quản lý truy cập' }
@@ -83,6 +84,14 @@ export const routes: readonly AppRouteDefinition[] = [
     render: (context) => <CurriculumPage {...context} />,
   },
   {
+    path: '/operations',
+    role: 'ADMIN',
+    icon: 'pulse',
+    group: { en: 'System', vi: 'Hệ thống' },
+    label: { en: 'Monitoring', vi: 'Theo dõi hệ thống' },
+    render: (context) => <OperationsPage {...context} />,
+  },
+  {
     path: '/home',
     role: 'STUDENT',
     icon: 'home',
@@ -130,7 +139,15 @@ export const routes: readonly AppRouteDefinition[] = [
     role: 'GUARDIAN',
     icon: 'home',
     label: home,
-    render: (context) => <GuardianHomePage {...context} />,
+    render: (context) => <GuardianStudentsPage {...context} />,
+  },
+  {
+    path: '/student',
+    parent: '/students',
+    role: 'GUARDIAN',
+    icon: 'users',
+    label: { en: 'Student', vi: 'Học sinh' },
+    render: (context) => <GuardianStudentPage {...context} />,
   },
 ]
 

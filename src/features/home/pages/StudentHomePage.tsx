@@ -13,7 +13,7 @@ import {
   type PlanAction,
 } from '../../progress'
 import { ActionCard } from '../components/ActionCard'
-import { Welcome } from '../components/Welcome'
+import { Welcome } from '../../../shared/ui/Welcome'
 
 const en = {
   hello: 'Hello',
