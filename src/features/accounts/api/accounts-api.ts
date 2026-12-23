@@ -1,6 +1,11 @@
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { AppError } from '../../../shared/errors/app-error'
-import type { Account, Assignment, NewAccount } from '../accounts.types'
+import type {
+  Account,
+  Assignment,
+  NewAccount,
+  PlacementState,
+} from '../accounts.types'
 
 const invalid = (): never => {
   throw new AppError('unknown', 'The account response could not be verified.')
@@ -28,6 +33,16 @@ const account = (value: unknown): Account => {
       'SUSPENDED',
       'DISABLED',
     ]),
+    placement_state:
+      row.placement_state === null || row.placement_state === undefined
+        ? null
+        : oneOf<PlacementState>(row.placement_state, [
+            'REQUIRED',
+            'IN_PROGRESS',
+            'COMPLETED',
+            'RETEST_REQUIRED',
+            'OVERRIDDEN',
+          ]),
   }
 }
 const assignment = (value: unknown): Assignment => {
@@ -97,6 +112,18 @@ export function createAccountsApi(request: AuthorizedApiRequest) {
       input: { profile_id: string; account_status: Account['account_status'] },
       key: string,
     ) => post('auth/admin-set-account-status', input, key),
+    skipPlacement: (studentId: string, reason: string, key: string) =>
+      post(
+        `admin/students/${encodeURIComponent(studentId)}/placement-override`,
+        { reason },
+        key,
+      ),
+    requirePlacement: (studentId: string, key: string) =>
+      post(
+        `admin/students/${encodeURIComponent(studentId)}/placement-override/revoke`,
+        {},
+        key,
+      ),
     assign: (input: { guardian_id: string; student_id: string }, key: string) =>
       post('admin/guardian-assignments', input, key),
     revoke: (assignmentId: string, key: string) =>

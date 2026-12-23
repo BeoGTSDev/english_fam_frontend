@@ -138,22 +138,98 @@ function CreateAccountForm({
   )
 }
 
+function SkipPlacementForm({
+  name,
+  busy,
+  onSkip,
+  onCancel,
+  c,
+}: {
+  name: string
+  busy: boolean
+  onSkip: (reason: string) => void
+  onCancel: () => void
+  c: AccountsCopy
+}) {
+  const [reason, setReason] = useState('')
+  return (
+    <form
+      aria-label={`${c.skip}: ${name}`}
+      className="mt-3 w-full rounded-xl border border-[#B45309] p-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (reason.trim()) onSkip(reason.trim())
+      }}
+    >
+      <label>
+        {c.skipReason}
+        <textarea
+          className={field}
+          autoFocus
+          required
+          rows={2}
+          maxLength={1000}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+        />
+      </label>
+      <p className="mt-1 mb-3 text-sm text-slate-600">{c.skipHint}</p>
+      <div className="flex flex-wrap gap-3">
+        <button
+          type="button"
+          className={secondary}
+          disabled={busy}
+          onClick={onCancel}
+        >
+          {c.cancel}
+        </button>
+        <button className={primary} disabled={busy || !reason.trim()}>
+          {c.skip}
+        </button>
+      </div>
+    </form>
+  )
+}
+
+type RowAction = 'pause' | 'close' | 'reactivate' | 'skip' | 'unskip'
+
+const rowActions = (account: Account): RowAction[] => {
+  if (account.role === 'ADMIN') return []
+  if (account.account_status !== 'ACTIVE') return ['reactivate']
+  const placement: RowAction[] =
+    account.placement_state === 'REQUIRED'
+      ? ['skip']
+      : account.placement_state === 'OVERRIDDEN'
+        ? ['unskip']
+        : []
+  return [...placement, 'pause', 'close']
+}
+
 function AccountRow({
   account,
   busy,
-  onStatus,
+  onAction,
   c,
 }: {
   account: Account
   busy: boolean
-  onStatus: (account: Account, status: AccountStatus) => Promise<boolean>
+  onAction: (
+    account: Account,
+    action: RowAction,
+    reason?: string,
+  ) => Promise<boolean>
   c: AccountsCopy
 }) {
-  const [asking, setAsking] = useState<'SUSPENDED' | 'DISABLED' | null>(null)
-  const apply = async (status: AccountStatus) => {
-    if (await onStatus(account, status)) setAsking(null)
+  const [asking, setAsking] = useState<RowAction | null>(null)
+  const apply = async (action: RowAction, reason?: string) => {
+    if (await onAction(account, action, reason)) setAsking(null)
   }
-  const named = (action: string) => `${action}: ${account.display_name}`
+  const cancel = () => setAsking(null)
+  const questions = {
+    pause: c.confirmPause,
+    close: c.confirmClose,
+    unskip: c.confirmUnskip,
+  }
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4">
       <div className="min-w-0">
@@ -162,50 +238,46 @@ function AccountRow({
         <p className="text-sm text-slate-600">
           {c[account.role]} · {c[account.account_status]}
         </p>
+        {account.placement_state && (
+          <p className="text-sm text-slate-600">
+            {c.placement[account.placement_state]}
+          </p>
+        )}
       </div>
-      {account.role !== 'ADMIN' && !asking && (
+      {!asking && (
         <div className="flex flex-wrap gap-2">
-          {account.account_status === 'ACTIVE' ? (
-            <>
-              <button
-                type="button"
-                className={secondary}
-                disabled={busy}
-                aria-label={named(c.pause)}
-                onClick={() => setAsking('SUSPENDED')}
-              >
-                {c.pause}
-              </button>
-              <button
-                type="button"
-                className={secondary}
-                disabled={busy}
-                aria-label={named(c.close)}
-                onClick={() => setAsking('DISABLED')}
-              >
-                {c.close}
-              </button>
-            </>
-          ) : (
+          {rowActions(account).map((action) => (
             <button
+              key={action}
               type="button"
               className={secondary}
               disabled={busy}
-              aria-label={named(c.reactivate)}
-              onClick={() => void apply('ACTIVE')}
+              aria-label={`${c[action]}: ${account.display_name}`}
+              onClick={() =>
+                action === 'reactivate' ? void apply(action) : setAsking(action)
+              }
             >
-              {c.reactivate}
+              {c[action]}
             </button>
-          )}
+          ))}
         </div>
       )}
-      {asking && (
+      {asking === 'skip' && (
+        <SkipPlacementForm
+          c={c}
+          busy={busy}
+          name={account.display_name}
+          onSkip={(reason) => void apply('skip', reason)}
+          onCancel={cancel}
+        />
+      )}
+      {(asking === 'pause' || asking === 'close' || asking === 'unskip') && (
         <Confirmation
           c={c}
           busy={busy}
-          question={`${asking === 'SUSPENDED' ? c.confirmPause : c.confirmClose}: ${account.display_name}?`}
+          question={`${questions[asking]}: ${account.display_name}?`}
           onConfirm={() => void apply(asking)}
-          onCancel={() => setAsking(null)}
+          onCancel={cancel}
         />
       )}
     </li>
@@ -235,13 +307,28 @@ export function AccountsPage({
     if (done) accounts.reload()
     return done
   }
-  const setStatus = async (account: Account, status: AccountStatus) => {
-    const input = { profile_id: account.profile_id, account_status: status }
+  const act = async (account: Account, action: RowAction, reason = '') => {
+    const id = account.profile_id
+    const status = (account_status: AccountStatus) => (key: string) =>
+      api.setStatus({ profile_id: id, account_status }, key)
+    const send = {
+      pause: status('SUSPENDED'),
+      close: status('DISABLED'),
+      reactivate: status('ACTIVE'),
+      skip: (key: string) => api.skipPlacement(id, reason, key),
+      unskip: (key: string) => api.requirePlacement(id, key),
+    }[action]
+    const saved =
+      action === 'skip'
+        ? c.skipSaved
+        : action === 'unskip'
+          ? c.unskipSaved
+          : c.statusChanged
     const done = await command.run(
-      'status',
-      input,
-      (key) => api.setStatus(input, key),
-      `${c.statusChanged} ${account.display_name}.`,
+      action,
+      { id, reason },
+      send,
+      `${saved} ${account.display_name}.`,
     )
     if (done) accounts.reload()
     return done
@@ -259,7 +346,7 @@ export function AccountsPage({
               key={account.profile_id}
               account={account}
               busy={command.busy}
-              onStatus={setStatus}
+              onAction={act}
               c={c}
             />
           ))}

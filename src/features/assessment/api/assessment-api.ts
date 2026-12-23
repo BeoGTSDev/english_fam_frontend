@@ -97,7 +97,7 @@ export function createAssessmentApi(
     async current(): Promise<CurrentAssessment> {
       const r = data(await get('assessment/current'))
       return r.session_id === null
-        ? { session_id: null }
+        ? { session_id: null, excused: r.placement_state === 'OVERRIDDEN' }
         : { session_id: uuid(r.session_id), status: status(r.status) }
     },
     async start(key: string, retest?: string): Promise<CurrentAssessment> {
