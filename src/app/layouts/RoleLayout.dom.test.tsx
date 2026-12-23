@@ -48,6 +48,9 @@ it('moves between Admin pages, marks the current one and moves focus', async () 
     '#/accounts',
     '#/assignments',
     '#/assessment-review',
+    '#/questions',
+    '#/lessons',
+    '#/curriculum',
   ])
   expect(screen.getByRole('main').getAttribute('aria-label')).toBe('Dashboard')
   const target = menu.getByRole('link', { name: 'Guardians and students' })

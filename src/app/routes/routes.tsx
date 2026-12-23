@@ -4,6 +4,11 @@ import {
   StudentAssessmentPage,
 } from '../../features/assessment'
 import {
+  CurriculumPage,
+  LessonsPage,
+  PlacementQuestionsPage,
+} from '../../features/content'
+import {
   AdminHomePage,
   GuardianHomePage,
   StudentHomePage,
@@ -11,6 +16,7 @@ import {
 import type { AppRole, AppRouteDefinition } from './route.types'
 
 const access = { en: 'Access management', vi: 'Quản lý truy cập' }
+const content = { en: 'Learning content', vi: 'Nội dung học' }
 const home = { en: 'Home', vi: 'Trang chủ' }
 
 /** The first route of each role is its entry page. */
@@ -45,6 +51,30 @@ export const routes: readonly AppRouteDefinition[] = [
     group: { en: 'Assessment operations', vi: 'Quản lý bài đánh giá' },
     label: { en: 'Assessment review', vi: 'Duyệt bài đánh giá' },
     render: (context) => <AssessmentReviewPage {...context} />,
+  },
+  {
+    path: '/questions',
+    role: 'ADMIN',
+    icon: 'list',
+    group: content,
+    label: { en: 'Placement questions', vi: 'Câu hỏi đầu vào' },
+    render: (context) => <PlacementQuestionsPage {...context} />,
+  },
+  {
+    path: '/lessons',
+    role: 'ADMIN',
+    icon: 'book',
+    group: content,
+    label: { en: 'Lessons', vi: 'Bài học' },
+    render: (context) => <LessonsPage {...context} />,
+  },
+  {
+    path: '/curriculum',
+    role: 'ADMIN',
+    icon: 'flag',
+    group: content,
+    label: { en: 'Curriculum', vi: 'Chương trình học' },
+    render: (context) => <CurriculumPage {...context} />,
   },
   {
     path: '/home',

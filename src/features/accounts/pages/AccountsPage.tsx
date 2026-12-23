@@ -17,11 +17,13 @@ import {
   type Tone,
 } from '../../../shared/ui/ui'
 import { accountsCopy, errorMessage, type AccountsCopy } from '../accounts.copy'
-import type {
-  Account,
-  AccountRole,
-  AccountStatus,
-  NewAccount,
+import {
+  schoolGrades,
+  type Account,
+  type AccountRole,
+  type AccountStatus,
+  type NewAccount,
+  type SchoolGrade,
 } from '../accounts.types'
 import { createAccountsApi } from '../api/accounts-api'
 import { Confirmation } from '../components/Confirmation'
@@ -74,7 +76,59 @@ function SkipPlacementForm({
   )
 }
 
-type RowAction = 'pause' | 'close' | 'reactivate' | 'skip' | 'unskip'
+function GradeForm({
+  account,
+  busy,
+  onSave,
+  onCancel,
+  c,
+}: {
+  account: Account
+  busy: boolean
+  onSave: (grade: SchoolGrade) => void
+  onCancel: () => void
+  c: AccountsCopy
+}) {
+  const [grade, setGrade] = useState<SchoolGrade>(
+    account.school_grade ?? 'GRADE_1',
+  )
+  return (
+    <form
+      aria-label={`${c.grade}: ${account.display_name}`}
+      className="w-full rounded-xl bg-brand-subtle p-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        onSave(grade)
+      }}
+    >
+      <Field label={c.gradeLabel}>
+        <select
+          className={fieldClass}
+          autoFocus
+          value={grade}
+          onChange={(event) => setGrade(event.target.value as SchoolGrade)}
+        >
+          {schoolGrades.map((item) => (
+            <option key={item} value={item}>
+              {c.gradeName(item)}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <p className="mt-1 mb-3 text-sm text-ink-soft">{c.gradeHint}</p>
+      <div className="flex flex-wrap gap-3">
+        <Button kind="secondary" disabled={busy} onClick={onCancel}>
+          {c.cancel}
+        </Button>
+        <Button type="submit" disabled={busy}>
+          {c.gradeSave}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+type RowAction = 'grade' | 'pause' | 'close' | 'reactivate' | 'skip' | 'unskip'
 
 const rowActions = (account: Account): RowAction[] => {
   if (account.role === 'ADMIN') return []
@@ -85,7 +139,12 @@ const rowActions = (account: Account): RowAction[] => {
       : account.placement_state === 'OVERRIDDEN'
         ? ['unskip']
         : []
-  return [...placement, 'pause', 'close']
+  return [
+    ...(account.role === 'STUDENT' ? (['grade'] as const) : []),
+    ...placement,
+    'pause',
+    'close',
+  ]
 }
 
 const statusTone: Record<AccountStatus, Tone> = {
@@ -136,6 +195,13 @@ function AccountRow({
           <Badge tone={statusTone[account.account_status]}>
             {c[account.account_status]}
           </Badge>
+          {account.role === 'STUDENT' && (
+            <Badge tone={account.school_grade ? 'neutral' : 'warning'}>
+              {account.school_grade
+                ? c.gradeName(account.school_grade)
+                : c.noGrade}
+            </Badge>
+          )}
           {account.placement_state && (
             <Badge>{c.placement[account.placement_state]}</Badge>
           )}
@@ -178,6 +244,15 @@ function AccountRow({
                 </Button>
               ))}
             </div>
+          )}
+          {asking === 'grade' && (
+            <GradeForm
+              c={c}
+              busy={busy}
+              account={account}
+              onSave={(grade) => void apply('grade', grade)}
+              onCancel={cancel}
+            />
           )}
           {asking === 'skip' && (
             <SkipPlacementForm
@@ -247,6 +322,7 @@ export function AccountsPage({
     const status = (account_status: AccountStatus) => (key: string) =>
       api.setStatus({ profile_id: id, account_status }, key)
     const send = {
+      grade: (key: string) => api.setGrade(id, reason as SchoolGrade, key),
       pause: status('SUSPENDED'),
       close: status('DISABLED'),
       reactivate: status('ACTIVE'),
@@ -254,11 +330,13 @@ export function AccountsPage({
       unskip: (key: string) => api.requirePlacement(id, key),
     }[action]
     const saved =
-      action === 'skip'
-        ? c.skipSaved
-        : action === 'unskip'
-          ? c.unskipSaved
-          : c.statusChanged
+      action === 'grade'
+        ? c.gradeSaved
+        : action === 'skip'
+          ? c.skipSaved
+          : action === 'unskip'
+            ? c.unskipSaved
+            : c.statusChanged
     const done = await command.run(
       action,
       { id, reason },

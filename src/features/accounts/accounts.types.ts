@@ -7,6 +7,24 @@ export type PlacementState =
   | 'RETEST_REQUIRED'
   | 'OVERRIDDEN'
 
+export const schoolGrades = [
+  'PRESCHOOL',
+  'GRADE_1',
+  'GRADE_2',
+  'GRADE_3',
+  'GRADE_4',
+  'GRADE_5',
+  'GRADE_6',
+  'GRADE_7',
+  'GRADE_8',
+  'GRADE_9',
+  'GRADE_10',
+  'GRADE_11',
+  'GRADE_12',
+  'ADULT',
+] as const
+export type SchoolGrade = (typeof schoolGrades)[number]
+
 export interface Account {
   profile_id: string
   role: AccountRole
@@ -14,6 +32,7 @@ export interface Account {
   email: string | null
   account_status: AccountStatus
   placement_state: PlacementState | null
+  school_grade: SchoolGrade | null
 }
 
 export interface Assignment {
