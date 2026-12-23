@@ -11,6 +11,8 @@ export type AssessmentStatus =
 export type CurrentAssessment = {
   session_id: string | null
   status?: AssessmentStatus
+  /** An Admin excused this Student from Placement. */
+  excused?: boolean
 }
 export type AssessmentItem = {
   session_id: string

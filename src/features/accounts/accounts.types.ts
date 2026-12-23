@@ -1,5 +1,11 @@
 export type AccountRole = 'ADMIN' | 'STUDENT' | 'GUARDIAN'
 export type AccountStatus = 'ACTIVE' | 'SUSPENDED' | 'DISABLED'
+export type PlacementState =
+  | 'REQUIRED'
+  | 'IN_PROGRESS'
+  | 'COMPLETED'
+  | 'RETEST_REQUIRED'
+  | 'OVERRIDDEN'
 
 export interface Account {
   profile_id: string
@@ -7,6 +13,7 @@ export interface Account {
   display_name: string
   email: string | null
   account_status: AccountStatus
+  placement_state: PlacementState | null
 }
 
 export interface Assignment {

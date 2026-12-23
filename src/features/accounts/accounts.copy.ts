@@ -27,6 +27,21 @@ const en = {
   confirmPause: 'This person will be signed out and cannot sign in. Pause',
   confirmClose:
     'This person will be signed out and cannot sign in. You can reactivate the account later. Close',
+  placement: {
+    REQUIRED: 'Placement test: not started',
+    IN_PROGRESS: 'Placement test: in progress',
+    COMPLETED: 'Placement test: finished',
+    RETEST_REQUIRED: 'Placement test: needs a retest',
+    OVERRIDDEN: 'Placement test: skipped',
+  },
+  skip: 'Skip placement test',
+  skipReason: 'Why can this student skip the placement test?',
+  skipHint:
+    'Only administrators can see the reason. The app will not know the English level of this student.',
+  skipSaved: 'Placement test skipped for',
+  unskip: 'Require placement test',
+  confirmUnskip: 'This person will have to take the placement test. Require it',
+  unskipSaved: 'Placement test required again for',
   confirm: 'Yes, continue',
   cancel: 'Cancel',
   statusChanged: 'Account updated:',
@@ -54,6 +69,9 @@ const en = {
     ACCOUNT_PROVISIONING_REJECTED:
       'This email is already used by another account.',
     ASSIGNMENT_ALREADY_ACTIVE: 'This student is already linked.',
+    PLACEMENT_OVERRIDE_NOT_ALLOWED:
+      'This student has already started the placement test, so it cannot be skipped.',
+    PLACEMENT_NOT_OVERRIDDEN: 'The placement test is already required.',
     ASSIGNMENT_ALREADY_REVOKED: 'This student was already unlinked.',
     validation: 'Please check the details and try again.',
     forbidden: 'Your account is not allowed to do this.',
@@ -92,6 +110,21 @@ const vi: AccountsCopy = {
     'Người này sẽ bị đăng xuất và không đăng nhập được. Tạm dừng tài khoản',
   confirmClose:
     'Người này sẽ bị đăng xuất và không đăng nhập được. Bạn có thể mở lại sau. Đóng tài khoản',
+  placement: {
+    REQUIRED: 'Bài đầu vào: chưa làm',
+    IN_PROGRESS: 'Bài đầu vào: đang làm',
+    COMPLETED: 'Bài đầu vào: đã làm xong',
+    RETEST_REQUIRED: 'Bài đầu vào: cần làm lại',
+    OVERRIDDEN: 'Bài đầu vào: được miễn',
+  },
+  skip: 'Miễn bài đầu vào',
+  skipReason: 'Vì sao học sinh này được miễn bài đầu vào?',
+  skipHint:
+    'Chỉ quản trị viên xem được lý do. Ứng dụng sẽ không biết trình độ tiếng Anh của học sinh này.',
+  skipSaved: 'Đã miễn bài đầu vào cho',
+  unskip: 'Yêu cầu làm bài đầu vào',
+  confirmUnskip: 'Người này sẽ phải làm bài đầu vào. Yêu cầu làm bài',
+  unskipSaved: 'Đã yêu cầu làm lại bài đầu vào cho',
   confirm: 'Đúng, tiếp tục',
   cancel: 'Hủy',
   statusChanged: 'Đã cập nhật tài khoản:',
@@ -117,6 +150,9 @@ const vi: AccountsCopy = {
   errors: {
     ACCOUNT_PROVISIONING_REJECTED: 'Email này đã dùng cho tài khoản khác.',
     ASSIGNMENT_ALREADY_ACTIVE: 'Học sinh này đã được gán rồi.',
+    PLACEMENT_OVERRIDE_NOT_ALLOWED:
+      'Học sinh này đã bắt đầu bài đầu vào nên không miễn được nữa.',
+    PLACEMENT_NOT_OVERRIDDEN: 'Bài đầu vào vốn đang được yêu cầu.',
     ASSIGNMENT_ALREADY_REVOKED: 'Học sinh này đã được bỏ gán rồi.',
     validation: 'Hãy kiểm tra lại thông tin rồi thử lại.',
     forbidden: 'Tài khoản của bạn không được làm việc này.',
@@ -136,6 +172,8 @@ export function errorMessage(error: unknown, c: AccountsCopy): string {
   if (
     error.code === 'ACCOUNT_PROVISIONING_REJECTED' ||
     error.code === 'ASSIGNMENT_ALREADY_ACTIVE' ||
+    error.code === 'PLACEMENT_OVERRIDE_NOT_ALLOWED' ||
+    error.code === 'PLACEMENT_NOT_OVERRIDDEN' ||
     error.code === 'ASSIGNMENT_ALREADY_REVOKED'
   )
     return c.errors[error.code]

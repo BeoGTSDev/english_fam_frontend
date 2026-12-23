@@ -11,6 +11,8 @@ const copy = {
     intro:
       'Find a suitable starting point. Answer one question at a time. Your time limit continues if the connection is interrupted.',
     start: 'Start placement',
+    excused:
+      'You do not need to take the placement test. Your administrator has excused you.',
     resume: 'Resume assessment',
     retry: 'Recover current state',
     answer: 'Submit answer',
@@ -87,6 +89,8 @@ const copy = {
     intro:
       'Tìm điểm bắt đầu phù hợp. Trả lời từng câu một. Thời gian thi vẫn tiếp tục khi mất kết nối.',
     start: 'Bắt đầu đánh giá',
+    excused:
+      'Bạn không cần làm bài đánh giá đầu vào. Quản trị viên đã miễn cho bạn.',
     resume: 'Tiếp tục bài đánh giá',
     retry: 'Khôi phục trạng thái hiện tại',
     answer: 'Gửi câu trả lời',
@@ -388,6 +392,8 @@ function StudentAssessment({
             </div>
           </form>
         </>
+      ) : state.current.excused ? (
+        <p className="mt-5">{c.excused}</p>
       ) : (
         <div className="mt-5 space-y-5">
           <p>{c.intro}</p>

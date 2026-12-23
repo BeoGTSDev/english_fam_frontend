@@ -15,6 +15,7 @@ const person = (id: string, role: string, status = 'ACTIVE') => ({
   display_name: `Synthetic ${id}`,
   email: `${id}@example.test`,
   account_status: status,
+  placement_state: role === 'STUDENT' ? 'REQUIRED' : null,
 })
 const people = [
   person('admin', 'ADMIN'),
@@ -142,6 +143,57 @@ it('asks before pausing an account', async () => {
     profile_id: 'student',
     account_status: 'SUSPENDED',
   })
+})
+
+it('skips the placement test with a reason, then requires it again', async () => {
+  let state = 'REQUIRED'
+  const { request, posts } = server((path, init) => {
+    if (init?.method) {
+      state = path.endsWith('/revoke') ? 'REQUIRED' : 'OVERRIDDEN'
+      return { data: {} }
+    }
+    return {
+      data: people.map((item) =>
+        item.profile_id === 'student'
+          ? { ...item, placement_state: state }
+          : item,
+      ),
+      meta: { next_cursor: null },
+    }
+  })
+  const user = userEvent.setup()
+  render(<AccountsPage request={request} locale="en" />)
+  await user.click(
+    await screen.findByRole('button', {
+      name: 'Skip placement test: Synthetic student',
+    }),
+  )
+  const save = screen.getByRole('button', { name: 'Skip placement test' })
+  const reason = screen.getByLabelText(/Why can this student skip/)
+  await user.type(reason, '   ')
+  expect((save as HTMLButtonElement).disabled).toBe(true)
+  await user.type(reason, 'Tested at school')
+  await user.click(save)
+  await user.click(
+    await screen.findByRole('button', {
+      name: 'Require placement test: Synthetic student',
+    }),
+  )
+  await user.click(screen.getByRole('button', { name: 'Yes, continue' }))
+  expect(
+    await screen.findByText(
+      'Placement test required again for Synthetic student.',
+    ),
+  ).toBeDefined()
+  expect(
+    posts().map((call) => [call[0], JSON.parse(call[1]!.body as string)]),
+  ).toEqual([
+    [
+      'admin/students/student/placement-override',
+      { reason: 'Tested at school' },
+    ],
+    ['admin/students/student/placement-override/revoke', {}],
+  ])
 })
 
 it('links and unlinks a student in Vietnamese', async () => {

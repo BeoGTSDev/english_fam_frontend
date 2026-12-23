@@ -334,3 +334,13 @@ it('shows unavailable configuration safely and offers retry without mock success
   expect(screen.queryByText('private configuration payload')).toBeNull()
   expect(screen.queryByText('Đã xác minh', { exact: true })).toBeNull()
 })
+it('tells an excused Student that no placement test is needed', async () => {
+  const request = vi
+    .fn()
+    .mockResolvedValue(
+      envelope({ session_id: null, placement_state: 'OVERRIDDEN' }),
+    )
+  render(<AssessmentPage request={request} role="STUDENT" locale="en" />)
+  await screen.findByText(/You do not need to take the placement test/)
+  expect(screen.queryByRole('button', { name: 'Start placement' })).toBeNull()
+})
