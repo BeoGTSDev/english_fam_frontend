@@ -70,6 +70,66 @@ const en = {
   grade: (value: number) => `Grade ${value}`,
   gradeLabel: 'School grade',
   current: 'current grade',
+  guardian: {
+    hello: 'Hello',
+    intro: 'Follow how your students are doing in English.',
+    list: 'Your students',
+    none: 'No student is linked to you yet',
+    noneText: 'Ask the administrator to link a student to your account.',
+    back: 'All students',
+    noGrade: 'School grade not set',
+    last: (date: string) => `Last studied on ${date}`,
+    never: 'Has not studied yet',
+    alertCount: (count: number) =>
+      count === 1 ? '1 thing to notice' : `${count} things to notice`,
+    fine: 'On track',
+    alerts: 'Worth noticing',
+    noAlerts: 'Everything is on track. Nothing needs your attention.',
+    results: 'Latest results',
+    noResults: 'No quiz or test yet.',
+    placement: 'Placement test',
+    QUIZ: 'Quiz',
+    MASTERY_TEST: 'Memory check',
+    score: (correct: number, total: number) => `${correct} of ${total} correct`,
+    passed: 'Passed',
+    notPassed: 'Not passed yet',
+    plan: 'Next for this student',
+    status: {
+      IN_PROGRESS: 'In progress',
+      PROCESSING: 'Being marked',
+      COMPLETED: 'Finished',
+      UNDER_REVIEW: 'Being checked by the administrator',
+      NOT_COUNTED: 'Not counted; can be taken again',
+    },
+    steps: {
+      PLACEMENT: 'Can take the placement test',
+      PLACEMENT_NOT_OPEN: 'Waiting for the placement test to open',
+      WAITING_RESULT: 'Waiting for the placement result',
+      UNDER_REVIEW: 'The placement result is being checked',
+      NO_LESSONS: 'Waiting for lessons',
+      LEARN: 'Learning',
+    },
+    alert: {
+      PLACEMENT_WAITING: () =>
+        'The placement test has not been finished. Lessons open after it.',
+      PLACEMENT_UNDER_REVIEW: () =>
+        'The administrator needs to check the placement result before lessons open.',
+      NOT_STARTED: () =>
+        'Lessons are ready, but none has been started. A few minutes together is a good start.',
+      INACTIVE: (value: number) =>
+        `No study for ${value} days. Ten minutes today would help.`,
+      LOW_ACCURACY: (value: number) =>
+        value === 1
+          ? 'One skill is hard at the moment. Reading its lesson together helps:'
+          : `${value} skills are hard at the moment. Reading their lessons together helps:`,
+      SKILLS_NEED_REVIEW: (value: number) =>
+        value === 1
+          ? 'One skill has faded and needs review:'
+          : `${value} skills have faded and need review:`,
+      REVIEWS_OVERDUE: (value: number) =>
+        `${value} review questions are waiting.`,
+    },
+  },
   covered: 'Parts known well',
   outcome: {
     MASTERED: 'Known well',
@@ -146,6 +206,60 @@ const vi: typeof en = {
   grade: (value: number) => `Lớp ${value}`,
   gradeLabel: 'Lớp ở trường',
   current: 'lớp hiện tại',
+  guardian: {
+    hello: 'Xin chào',
+    intro: 'Theo dõi việc học tiếng Anh của các con.',
+    list: 'Học sinh của bạn',
+    none: 'Chưa có học sinh nào được gán cho bạn',
+    noneText: 'Hãy nhờ quản trị viên gán học sinh vào tài khoản của bạn.',
+    back: 'Tất cả học sinh',
+    noGrade: 'Chưa đặt lớp',
+    last: (date: string) => `Học lần cuối ngày ${date}`,
+    never: 'Chưa học lần nào',
+    alertCount: (count: number) => `${count} điều cần để ý`,
+    fine: 'Đang học tốt',
+    alerts: 'Điều cần để ý',
+    noAlerts: 'Mọi thứ đang ổn, không có gì cần bạn để ý.',
+    results: 'Kết quả gần đây',
+    noResults: 'Chưa có bài kiểm tra nào.',
+    placement: 'Bài đánh giá đầu vào',
+    QUIZ: 'Bài kiểm tra',
+    MASTERY_TEST: 'Kiểm tra trí nhớ',
+    score: (correct: number, total: number) => `Đúng ${correct} / ${total} câu`,
+    passed: 'Đạt',
+    notPassed: 'Chưa đạt',
+    plan: 'Việc tiếp theo của học sinh',
+    status: {
+      IN_PROGRESS: 'Đang làm',
+      PROCESSING: 'Đang chấm',
+      COMPLETED: 'Đã xong',
+      UNDER_REVIEW: 'Quản trị viên đang kiểm tra',
+      NOT_COUNTED: 'Không tính; có thể làm lại',
+    },
+    steps: {
+      PLACEMENT: 'Có thể làm bài đầu vào',
+      PLACEMENT_NOT_OPEN: 'Chờ mở bài đầu vào',
+      WAITING_RESULT: 'Chờ kết quả đầu vào',
+      UNDER_REVIEW: 'Kết quả đầu vào đang được kiểm tra',
+      NO_LESSONS: 'Chờ có bài học',
+      LEARN: 'Đang học',
+    },
+    alert: {
+      PLACEMENT_WAITING: () =>
+        'Chưa làm xong bài đầu vào. Làm xong thì bài học mới mở.',
+      PLACEMENT_UNDER_REVIEW: () =>
+        'Quản trị viên cần kiểm tra kết quả đầu vào trước khi mở bài học.',
+      NOT_STARTED: () =>
+        'Bài học đã sẵn sàng nhưng con chưa học bài nào. Hãy cùng con học vài phút nhé.',
+      INACTIVE: (value: number) =>
+        `Đã ${value} ngày chưa học. Chỉ cần 10 phút hôm nay là tốt rồi.`,
+      LOW_ACCURACY: (value: number) =>
+        `Có ${value} kỹ năng con đang thấy khó. Hãy cùng con đọc lại bài:`,
+      SKILLS_NEED_REVIEW: (value: number) =>
+        `Có ${value} kỹ năng bị quên bớt, cần ôn lại:`,
+      REVIEWS_OVERDUE: (value: number) => `Có ${value} câu ôn tập đang chờ.`,
+    },
+  },
   covered: 'Phần đã vững',
   outcome: {
     MASTERED: 'Đã vững',
@@ -156,3 +270,14 @@ const vi: typeof en = {
 export type ProgressCopy = typeof en
 export const progressCopy = (locale: string) =>
   languageOf(locale) === 'vi' ? vi : en
+
+/** Dates follow the family's calendar day, wherever the page is opened. */
+export const dayFormat = (locale: string) => {
+  const format = new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'numeric',
+    year: 'numeric',
+    timeZone: 'Asia/Ho_Chi_Minh',
+  })
+  return (value: string) => format.format(new Date(value))
+}

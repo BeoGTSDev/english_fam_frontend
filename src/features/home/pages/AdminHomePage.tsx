@@ -5,7 +5,7 @@ import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { Card, LoadFailed, Loading } from '../../../shared/ui/ui'
 import { createAccountsApi } from '../../accounts'
 import { ActionCard } from '../components/ActionCard'
-import { Welcome } from '../components/Welcome'
+import { Welcome } from '../../../shared/ui/Welcome'
 
 const copy = {
   en: {
@@ -26,6 +26,8 @@ const copy = {
     questionsText: 'Approve questions and open the test',
     review: 'Assessment review',
     reviewText: 'Check results that need a decision',
+    system: 'Monitoring',
+    systemText: 'See if everything works and who changed what',
     failed: 'The numbers could not be loaded.',
     loading: 'Loading…',
     retry: 'Try again',
@@ -48,6 +50,8 @@ const copy = {
     questionsText: 'Duyệt câu hỏi và mở bài đầu vào',
     review: 'Duyệt bài đánh giá',
     reviewText: 'Xem các kết quả cần bạn quyết định',
+    system: 'Theo dõi hệ thống',
+    systemText: 'Xem mọi thứ có chạy tốt và ai đã thay đổi gì',
     failed: 'Không tải được các con số.',
     loading: 'Đang tải…',
     retry: 'Thử lại',
@@ -138,6 +142,12 @@ export function AdminHomePage({
             icon="clipboard"
             title={c.review}
             text={c.reviewText}
+          />
+          <ActionCard
+            href="#/operations"
+            icon="pulse"
+            title={c.system}
+            text={c.systemText}
           />
         </div>
       </section>
