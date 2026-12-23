@@ -11,6 +11,7 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --pretty false",
     "lint": "oxlint",
+    "architecture:check": "node scripts/check-architecture.mjs",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"vite.config.ts\" \"vitest.config.ts\" \"tsconfig*.json\" \"package.json\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"vite.config.ts\" \"vitest.config.ts\" \"tsconfig*.json\" \"package.json\"",
     "test": "vitest run",

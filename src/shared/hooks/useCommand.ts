@@ -1,12 +1,11 @@
 import { useRef, useState } from 'react'
-import { AppError } from '../../../shared/errors/app-error'
-import { errorMessage, type AccountsCopy } from '../accounts.copy'
+import { AppError } from '../errors/app-error'
 
 /**
  * Runs one change at a time. If the outcome is uncertain, sending the same
  * change again reuses its Idempotency-Key, so the server cannot do it twice.
  */
-export function useCommand(c: AccountsCopy) {
+export function useCommand(messageFor: (error: unknown) => string) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -37,12 +36,16 @@ export function useCommand(c: AccountsCopy) {
         failure instanceof AppError &&
         ['retryable-dependency', 'unknown'].includes(failure.kind)
       if (!uncertain) pending.current = null
-      setError(errorMessage(failure, c))
+      setError(messageFor(failure))
       return false
     } finally {
       running.current = false
       setBusy(false)
     }
   }
-  return { busy, error, notice, run }
+  const clear = () => {
+    setError('')
+    setNotice('')
+  }
+  return { busy, error, notice, run, clear }
 }

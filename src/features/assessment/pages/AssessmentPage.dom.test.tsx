@@ -3,7 +3,8 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { AppError } from '../../../shared/errors/app-error'
-import { AssessmentPage } from './AssessmentPage'
+import { AssessmentReviewPage } from './AssessmentReviewPage'
+import { StudentAssessmentPage } from './StudentAssessmentPage'
 const id = '11111111-1111-4111-8111-111111111111',
   itemId = '22222222-2222-4222-8222-222222222222'
 const envelope = (data: unknown) => ({
@@ -76,7 +77,7 @@ it.each(['VERIFIED', 'ACTIVE'])(
       throw new Error('Unexpected test request')
     })
     const user = userEvent.setup()
-    render(<AssessmentPage request={request} role="STUDENT" locale="en" />)
+    render(<StudentAssessmentPage request={request} locale="en" />)
     const recovery = await screen.findByRole('button', {
       name: 'Recover current state',
     })
@@ -121,7 +122,7 @@ it('runs the student flow with server acknowledgments and safe projected content
     throw new Error('Unexpected test request')
   })
   const user = userEvent.setup()
-  render(<AssessmentPage request={request} role="STUDENT" locale="en" />)
+  render(<StudentAssessmentPage request={request} locale="en" />)
   await waitFor(() =>
     expect(
       (
@@ -172,7 +173,7 @@ it('freezes an uncertain answer and retries exactly the same command/key', async
     throw new Error('Unexpected test request')
   })
   const user = userEvent.setup()
-  render(<AssessmentPage request={request} role="STUDENT" locale="en" />)
+  render(<StudentAssessmentPage request={request} locale="en" />)
   await waitFor(() =>
     expect(
       (
@@ -216,9 +217,7 @@ it('aborts outstanding feature requests when the signed-in view unmounts', async
         resolve = done
       }),
   )
-  const view = render(
-    <AssessmentPage request={request} role="STUDENT" locale="en" />,
-  )
+  const view = render(<StudentAssessmentPage request={request} locale="en" />)
   const signal = request.mock.calls[0][1].signal as AbortSignal
   view.unmount()
   expect(signal.aborted).toBe(true)
@@ -243,7 +242,7 @@ it('waits for authoritative timeout disposition instead of inventing completion 
     throw new Error('Unexpected test request')
   })
   const user = userEvent.setup()
-  render(<AssessmentPage request={request} role="STUDENT" locale="en" />)
+  render(<StudentAssessmentPage request={request} locale="en" />)
   await waitFor(() =>
     expect(
       (
@@ -305,7 +304,7 @@ it('renders an Admin review with bounded evidence and an audited decision', asyn
     })
   })
   const user = userEvent.setup()
-  render(<AssessmentPage request={request} role="ADMIN" locale="en" />)
+  render(<AssessmentReviewPage request={request} locale="en" />)
   await screen.findByText('Synthetic Learner')
   await user.click(screen.getAllByRole('button', { name: 'Open review' })[1])
   await screen.findByText('Awaiting review', { exact: true })
@@ -329,7 +328,7 @@ it('shows unavailable configuration safely and offers retry without mock success
     .mockRejectedValue(
       new AppError('retryable-dependency', 'private configuration payload'),
     )
-  render(<AssessmentPage request={request} role="STUDENT" locale="vi-VN" />)
+  render(<StudentAssessmentPage request={request} locale="vi-VN" />)
   expect(await screen.findByRole('alert')).toBeDefined()
   expect(screen.queryByText('private configuration payload')).toBeNull()
   expect(screen.queryByText('Đã xác minh', { exact: true })).toBeNull()
@@ -340,7 +339,7 @@ it('tells an excused Student that no placement test is needed', async () => {
     .mockResolvedValue(
       envelope({ session_id: null, placement_state: 'OVERRIDDEN' }),
     )
-  render(<AssessmentPage request={request} role="STUDENT" locale="en" />)
+  render(<StudentAssessmentPage request={request} locale="en" />)
   await screen.findByText(/You do not need to take the placement test/)
   expect(screen.queryByRole('button', { name: 'Start placement' })).toBeNull()
 })

@@ -1,6 +1,6 @@
 import { type CSSProperties, useId, useRef } from 'react'
 
-import englishFamLogo from '../assets/englishfam-logo.png'
+import englishFamLogo from '../../../shared/assets/englishfam-logo.png'
 import type { SignInHandler } from '../auth.types'
 import { useLoginController } from '../hooks/useLoginController'
 import { englishLoginCopy, type LoginCopy } from '../login.copy'

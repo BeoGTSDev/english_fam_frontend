@@ -54,3 +54,19 @@ export const vietnameseLoginCopy: LoginCopy = {
   unavailable: 'Tạm thời không thể đăng nhập. Vui lòng thử lại.',
   switchToTheme: 'Chuyển sang giao diện',
 }
+
+/** Accounts sign in with an email address. */
+export const emailLoginCopy = {
+  en: {
+    ...englishLoginCopy,
+    usernameLabel: 'Email',
+    usernamePlaceholder: 'Enter your account email',
+    usernameRequired: 'Enter your account email.',
+  },
+  vi: {
+    ...vietnameseLoginCopy,
+    usernameLabel: 'Email',
+    usernamePlaceholder: 'Nhập email của tài khoản',
+    usernameRequired: 'Vui lòng nhập email của tài khoản.',
+  },
+}

@@ -1,11 +1,18 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { AuthorizedApiRequest } from '../../shared/api/api-client'
 import type { AppRole } from '../routes/route.types'
 import { RoleLayout } from './RoleLayout'
 
+window.scrollTo = () => {}
 afterEach(() => {
   cleanup()
   window.location.hash = ''
@@ -33,25 +40,31 @@ const links = () =>
 it('moves between Admin pages, marks the current one and moves focus', async () => {
   const user = userEvent.setup()
   show('ADMIN')
-  expect(links()).toEqual([
+  const menu = within(screen.getByRole('navigation', { name: 'Main menu' }))
+  expect(
+    menu.getAllByRole('link').map((item) => item.getAttribute('href')),
+  ).toEqual([
+    '#/dashboard',
     '#/accounts',
     '#/assignments',
     '#/assessment-review',
   ])
-  expect(screen.getByRole('main').getAttribute('aria-label')).toBe('Accounts')
-  const target = screen.getByRole('link', { name: 'Guardians and students' })
+  expect(screen.getByRole('main').getAttribute('aria-label')).toBe('Dashboard')
+  const target = menu.getByRole('link', { name: 'Guardians and students' })
   await user.click(target)
   await waitFor(() => expect(target.getAttribute('aria-current')).toBe('page'))
-  expect(document.activeElement).toBe(screen.getByRole('main'))
+  await waitFor(() =>
+    expect(document.activeElement).toBe(screen.getByRole('main')),
+  )
 })
 
 it.each([
-  ['STUDENT', '#/placement'],
-  ['GUARDIAN', '#/students'],
-] as const)('shows %s only its own pages', (role, entry) => {
+  ['STUDENT', ['#/home', '#/placement']],
+  ['GUARDIAN', ['#/students']],
+] as const)('shows %s only its own pages', (role, own) => {
   window.location.hash = '#/accounts'
   show(role)
-  expect(links()).toEqual([entry])
+  expect(new Set(links())).toEqual(new Set(own))
   expect(screen.queryByText('Create an account')).toBeNull()
 })
 
@@ -59,4 +72,14 @@ it('follows the account language', () => {
   show('GUARDIAN', 'vi-VN')
   expect(screen.getByRole('button', { name: 'Đăng xuất' })).toBeDefined()
   expect(screen.getByRole('navigation', { name: 'Menu chính' })).toBeDefined()
+})
+
+it('opens the phone menu as a dialog and closes it after a choice', async () => {
+  const user = userEvent.setup()
+  show('ADMIN')
+  await user.click(screen.getByRole('button', { name: 'Open menu' }))
+  const drawer = within(screen.getByRole('dialog', { name: 'EnglishFam' }))
+  await user.click(drawer.getByRole('link', { name: 'Accounts' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(screen.getByRole('main').getAttribute('aria-label')).toBe('Accounts')
 })

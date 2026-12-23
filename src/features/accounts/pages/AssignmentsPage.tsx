@@ -1,19 +1,23 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
-import { accountsCopy, type AccountsCopy } from '../accounts.copy'
+import { useCommand } from '../../../shared/hooks/useCommand'
+import { useLoad } from '../../../shared/hooks/useLoad'
+import {
+  Alert,
+  Avatar,
+  Button,
+  Card,
+  EmptyState,
+  Field,
+  fieldClass,
+  LoadFailed,
+  Loading,
+  PageHeader,
+} from '../../../shared/ui/ui'
+import { accountsCopy, errorMessage, type AccountsCopy } from '../accounts.copy'
 import type { Account, Assignment } from '../accounts.types'
 import { createAccountsApi, type AccountsApi } from '../api/accounts-api'
-import {
-  card,
-  Confirmation,
-  field,
-  LoadState,
-  Messages,
-  primary,
-  secondary,
-} from '../components/ui'
-import { useCommand } from '../hooks/useCommand'
-import { useLoad } from '../hooks/useLoad'
+import { Confirmation } from '../components/Confirmation'
 
 function GuardianLinks({
   api,
@@ -32,12 +36,20 @@ function GuardianLinks({
     [api, guardianId],
   )
   const links = useLoad(guardianId, load)
-  const command = useCommand(c)
+  const command = useCommand((error) => errorMessage(error, c))
   const [studentId, setStudentId] = useState('')
   const [asking, setAsking] = useState('')
 
   if (!links.value)
-    return <LoadState failed={links.failed} onRetry={links.reload} c={c} />
+    return links.failed ? (
+      <LoadFailed
+        message={c.errors.load}
+        retry={c.retry}
+        onRetry={links.reload}
+      />
+    ) : (
+      <Loading label={c.loading} />
+    )
   const linked = new Set(links.value.map((item) => item.student_id))
   const available = students.filter((item) => !linked.has(item.profile_id))
   const selected = available.find((item) => item.profile_id === studentId)
@@ -64,17 +76,21 @@ function GuardianLinks({
     links.reload()
   }
   return (
-    <div className={`${card} space-y-5`}>
-      <Messages error={command.error} notice={command.notice} />
+    <Card className="space-y-5">
+      {command.notice && <Alert tone="success">{command.notice}</Alert>}
+      {command.error && <Alert tone="danger">{command.error}</Alert>}
       <h3 className="text-lg font-semibold">{c.linked}</h3>
       {links.value.length ? (
         <ul aria-label={c.linked} className="space-y-3">
           {links.value.map((item) => (
             <li
               key={item.assignment_id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line-soft p-4"
             >
-              <span className="min-w-0 break-words">{item.student_name}</span>
+              <span className="flex min-w-0 items-center gap-3 font-semibold break-words">
+                <Avatar name={item.student_name} />
+                {item.student_name}
+              </span>
               {asking === item.assignment_id ? (
                 <Confirmation
                   c={c}
@@ -84,21 +100,20 @@ function GuardianLinks({
                   onCancel={() => setAsking('')}
                 />
               ) : (
-                <button
-                  type="button"
-                  className={secondary}
+                <Button
+                  kind="secondary"
                   disabled={command.busy}
                   aria-label={`${c.unlink}: ${item.student_name}`}
                   onClick={() => setAsking(item.assignment_id)}
                 >
                   {c.unlink}
-                </button>
+                </Button>
               )}
             </li>
           ))}
         </ul>
       ) : (
-        <p>{c.noneLinked}</p>
+        <p className="text-ink-soft">{c.noneLinked}</p>
       )}
       {available.length ? (
         <form
@@ -108,30 +123,35 @@ function GuardianLinks({
             if (selected) void link(selected)
           }}
         >
-          <label className="min-w-0 grow">
-            {c.student}
-            <select
-              className={field}
-              required
-              value={selected ? studentId : ''}
-              onChange={(event) => setStudentId(event.target.value)}
-            >
-              <option value="">{c.chooseStudent}</option>
-              {available.map((item) => (
-                <option key={item.profile_id} value={item.profile_id}>
-                  {item.display_name} ({item.email})
-                </option>
-              ))}
-            </select>
-          </label>
-          <button className={primary} disabled={command.busy || !selected}>
+          <div className="min-w-0 grow basis-60">
+            <Field label={c.student}>
+              <select
+                className={fieldClass}
+                required
+                value={selected ? studentId : ''}
+                onChange={(event) => setStudentId(event.target.value)}
+              >
+                <option value="">{c.chooseStudent}</option>
+                {available.map((item) => (
+                  <option key={item.profile_id} value={item.profile_id}>
+                    {item.display_name} ({item.email})
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          <Button
+            type="submit"
+            icon="link"
+            disabled={command.busy || !selected}
+          >
             {command.busy ? c.working : c.link}
-          </button>
+          </Button>
         </form>
       ) : (
-        <p>{c.noStudents}</p>
+        <p className="text-ink-soft">{c.noStudents}</p>
       )}
-    </div>
+    </Card>
   )
 }
 
@@ -151,28 +171,36 @@ export function AssignmentsPage({
   const guardian = guardians?.find((item) => item.profile_id === guardianId)
   return (
     <section aria-label={c.assignments} className="space-y-5">
-      <h2 className="text-2xl font-semibold">{c.assignments}</h2>
-      <p>{c.assignmentsIntro}</p>
+      <PageHeader title={c.assignments} intro={c.assignmentsIntro} />
       {!guardians ? (
-        <LoadState failed={accounts.failed} onRetry={accounts.reload} c={c} />
+        accounts.failed ? (
+          <LoadFailed
+            message={c.errors.load}
+            retry={c.retry}
+            onRetry={accounts.reload}
+          />
+        ) : (
+          <Loading label={c.loading} />
+        )
       ) : guardians.length ? (
-        <label className="block">
-          {c.guardian}
-          <select
-            className={field}
-            value={guardianId}
-            onChange={(event) => setGuardianId(event.target.value)}
-          >
-            <option value="">{c.chooseGuardian}</option>
-            {guardians.map((item) => (
-              <option key={item.profile_id} value={item.profile_id}>
-                {item.display_name} ({item.email})
-              </option>
-            ))}
-          </select>
-        </label>
+        <Card>
+          <Field label={c.guardian}>
+            <select
+              className={fieldClass}
+              value={guardianId}
+              onChange={(event) => setGuardianId(event.target.value)}
+            >
+              <option value="">{c.chooseGuardian}</option>
+              {guardians.map((item) => (
+                <option key={item.profile_id} value={item.profile_id}>
+                  {item.display_name} ({item.email})
+                </option>
+              ))}
+            </select>
+          </Field>
+        </Card>
       ) : (
-        <p>{c.noGuardians}</p>
+        <EmptyState icon="users" title={c.noGuardians} />
       )}
       {guardian && accounts.value && (
         <GuardianLinks

@@ -1,63 +1,71 @@
-import { AccountsPage } from '../../features/accounts/pages/AccountsPage'
-import { AssignmentsPage } from '../../features/accounts/pages/AssignmentsPage'
-import { AssessmentPage } from '../../features/assessment/pages/AssessmentPage'
+import { AccountsPage, AssignmentsPage } from '../../features/accounts'
+import {
+  AssessmentReviewPage,
+  StudentAssessmentPage,
+} from '../../features/assessment'
+import {
+  AdminHomePage,
+  GuardianHomePage,
+  StudentHomePage,
+} from '../../features/home'
 import type { AppRole, AppRouteDefinition } from './route.types'
 
 const access = { en: 'Access management', vi: 'Quản lý truy cập' }
+const home = { en: 'Home', vi: 'Trang chủ' }
 
 /** The first route of each role is its entry page. */
 export const routes: readonly AppRouteDefinition[] = [
   {
+    path: '/dashboard',
+    role: 'ADMIN',
+    icon: 'home',
+    label: { en: 'Dashboard', vi: 'Tổng quan' },
+    render: (context) => <AdminHomePage {...context} />,
+  },
+  {
     path: '/accounts',
     role: 'ADMIN',
+    icon: 'users',
     group: access,
     label: { en: 'Accounts', vi: 'Tài khoản' },
-    render: ({ request, locale }) => (
-      <AccountsPage request={request} locale={locale} />
-    ),
+    render: (context) => <AccountsPage {...context} />,
   },
   {
     path: '/assignments',
     role: 'ADMIN',
+    icon: 'link',
     group: access,
     label: { en: 'Guardians and students', vi: 'Phụ huynh và học sinh' },
-    render: ({ request, locale }) => (
-      <AssignmentsPage request={request} locale={locale} />
-    ),
+    render: (context) => <AssignmentsPage {...context} />,
   },
   {
     path: '/assessment-review',
     role: 'ADMIN',
+    icon: 'clipboard',
     group: { en: 'Assessment operations', vi: 'Quản lý bài đánh giá' },
     label: { en: 'Assessment review', vi: 'Duyệt bài đánh giá' },
-    render: ({ request, locale }) => (
-      <AssessmentPage request={request} role="ADMIN" locale={locale} />
-    ),
+    render: (context) => <AssessmentReviewPage {...context} />,
+  },
+  {
+    path: '/home',
+    role: 'STUDENT',
+    icon: 'home',
+    label: home,
+    render: (context) => <StudentHomePage {...context} />,
   },
   {
     path: '/placement',
     role: 'STUDENT',
+    icon: 'clipboard',
     label: { en: 'Placement test', vi: 'Bài đánh giá đầu vào' },
-    render: ({ request, locale }) => (
-      <AssessmentPage request={request} role="STUDENT" locale={locale} />
-    ),
+    render: (context) => <StudentAssessmentPage {...context} />,
   },
   {
     path: '/students',
     role: 'GUARDIAN',
-    label: { en: 'My students', vi: 'Học sinh của tôi' },
-    render: ({ language }) => (
-      <section>
-        <h2 className="text-2xl font-semibold">
-          {language === 'vi' ? 'Học sinh của tôi' : 'My students'}
-        </h2>
-        <p className="mt-3">
-          {language === 'vi'
-            ? 'Phần theo dõi tiến độ học chưa được xây dựng.'
-            : 'Following learning progress is not built yet.'}
-        </p>
-      </section>
-    ),
+    icon: 'home',
+    label: home,
+    render: (context) => <GuardianHomePage {...context} />,
   },
 ]
 

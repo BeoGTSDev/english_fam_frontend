@@ -46,7 +46,10 @@ const key = (call: [string, RequestInit?]) =>
   new Headers(call[1]!.headers).get('Idempotency-Key')
 const listed = { data: people, meta: { next_cursor: null } }
 
+const manage = async (user: ReturnType<typeof userEvent.setup>, name: string) =>
+  user.click(await screen.findByRole('button', { name: `Manage: ${name}` }))
 const fillForm = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(screen.getByRole('button', { name: 'Create an account' }))
   await user.type(screen.getByLabelText('Name'), 'New learner')
   await user.type(
     screen.getByLabelText('Email for signing in'),
@@ -66,8 +69,9 @@ it('reads every page of accounts and protects the administrator row', async () =
   const list = await screen.findByRole('list', { name: 'Accounts' })
   expect(within(list).getAllByRole('listitem')).toHaveLength(4)
   expect(
-    screen.queryByRole('button', { name: 'Pause: Synthetic admin' }),
+    screen.queryByRole('button', { name: 'Manage: Synthetic admin' }),
   ).toBeNull()
+  await manage(userEvent.setup(), 'Synthetic paused')
   expect(
     screen.getByRole('button', { name: 'Reactivate: Synthetic paused' }),
   ).toBeDefined()
@@ -100,6 +104,8 @@ it('retries an uncertain creation with the same key, then clears the password', 
     locale: 'vi-VN',
     credential_delivery: 'ADMIN_MANAGED',
   })
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Create an account' }))
   expect(
     (screen.getByLabelText('First password') as HTMLInputElement).value,
   ).toBe('')
@@ -131,7 +137,8 @@ it('asks before pausing an account', async () => {
   const user = userEvent.setup()
   render(<AccountsPage request={request} locale="en" />)
   const pause = { name: 'Pause: Synthetic student' }
-  await user.click(await screen.findByRole('button', pause))
+  await manage(user, 'Synthetic student')
+  await user.click(screen.getByRole('button', pause))
   await user.click(screen.getByRole('button', { name: 'Cancel' }))
   expect(posts()).toHaveLength(0)
   await user.click(screen.getByRole('button', pause))
@@ -163,8 +170,9 @@ it('skips the placement test with a reason, then requires it again', async () =>
   })
   const user = userEvent.setup()
   render(<AccountsPage request={request} locale="en" />)
+  await manage(user, 'Synthetic student')
   await user.click(
-    await screen.findByRole('button', {
+    screen.getByRole('button', {
       name: 'Skip placement test: Synthetic student',
     }),
   )
@@ -174,8 +182,10 @@ it('skips the placement test with a reason, then requires it again', async () =>
   expect((save as HTMLButtonElement).disabled).toBe(true)
   await user.type(reason, 'Tested at school')
   await user.click(save)
+  await screen.findByText('Placement test: skipped')
+  await manage(user, 'Synthetic student')
   await user.click(
-    await screen.findByRole('button', {
+    screen.getByRole('button', {
       name: 'Require placement test: Synthetic student',
     }),
   )
@@ -238,4 +248,35 @@ it('offers a retry when accounts cannot be loaded or verified', async () => {
   broken = false
   await user.click(retry)
   expect(await screen.findByText('Synthetic guardian')).toBeDefined()
+})
+
+it('finds accounts without accents and by type', async () => {
+  const { request } = server(() => ({
+    data: [
+      { ...person('one', 'STUDENT'), display_name: 'Bé Đức' },
+      { ...person('two', 'GUARDIAN'), display_name: 'Mẹ Hoa' },
+    ],
+    meta: { next_cursor: null },
+  }))
+  const user = userEvent.setup()
+  render(<AccountsPage request={request} locale="en" />)
+  await user.type(
+    await screen.findByLabelText('Search by name or email'),
+    'duc',
+  )
+  expect(screen.getByText('Bé Đức')).toBeDefined()
+  expect(screen.queryByText('Mẹ Hoa')).toBeNull()
+  await user.selectOptions(screen.getByLabelText('Show'), 'GUARDIAN')
+  expect(screen.getByText('No account matches.')).toBeDefined()
+})
+
+it('suggests a password that the server accepts', async () => {
+  const { request } = server(() => listed)
+  const user = userEvent.setup()
+  render(<AccountsPage request={request} locale="en" />)
+  await user.click(screen.getByRole('button', { name: 'Create an account' }))
+  await user.click(screen.getByRole('button', { name: 'Suggest a password' }))
+  const input = screen.getByLabelText('First password') as HTMLInputElement
+  expect(input.type).toBe('text')
+  expect(input.value).toMatch(/^([a-hjkmnp-z1-9]{4}-){3}[a-hjkmnp-z1-9]{4}$/)
 })
