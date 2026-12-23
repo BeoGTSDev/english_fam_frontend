@@ -1,10 +1,10 @@
 # Pull Request
 
-## Jira / Traceability
+## Traceability
 
-- [ ] PR title starts with `[EFA-xxx]`.
-- [ ] Branch and commits reference the same Jira issue.
-- [ ] Scope matches the Jira task and does not add unrelated product behavior.
+- [ ] The description names the MVP plan milestone or requirement.
+- [ ] Branch, commits and title follow the naming rules in `AGENTS.md`.
+- [ ] Scope matches the task and does not add unrelated product behavior.
 
 ## Required CI merge gate
 

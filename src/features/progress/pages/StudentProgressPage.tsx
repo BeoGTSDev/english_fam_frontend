@@ -7,6 +7,7 @@ import { createProgressApi } from '../api/progress-api'
 import { AbilitySection } from '../components/AbilitySection'
 import { ActivityCard } from '../components/ActivityCard'
 import { CoverageSection } from '../components/CoverageSection'
+import { ResultsSection } from '../components/ResultsSection'
 import { SkillsSection } from '../components/SkillsSection'
 import { progressCopy } from '../progress.copy'
 
@@ -24,12 +25,13 @@ export function StudentProgressPage({
     useCallback(
       async (signal: AbortSignal) => {
         const api = createProgressApi(request, signal)
-        const [progress, ability, coverage] = await Promise.all([
+        const [progress, ability, coverage, results] = await Promise.all([
           api.progress(),
           api.ability(),
           api.coverage(),
+          api.results(),
         ])
-        return { progress, ability, coverage }
+        return { progress, ability, coverage, results }
       },
       [request],
     ),
@@ -49,6 +51,7 @@ export function StudentProgressPage({
             language={language}
             c={c}
           />
+          <ResultsSection results={all.value.results} locale={locale} c={c} />
           <AbilitySection ability={all.value.ability} c={c} />
           <CoverageSection
             coverage={all.value.coverage}

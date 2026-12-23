@@ -4,7 +4,6 @@ import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import { Icon } from '../../../shared/ui/Icon'
 import {
-  Badge,
   Card,
   focusRing,
   LoadFailed,
@@ -15,9 +14,10 @@ import { createProgressApi } from '../api/progress-api'
 import { AbilitySection } from '../components/AbilitySection'
 import { ActivityCard } from '../components/ActivityCard'
 import { CoverageSection } from '../components/CoverageSection'
+import { ResultsSection } from '../components/ResultsSection'
 import { SkillsSection } from '../components/SkillsSection'
 import { StatRow } from '../components/StatRow'
-import { dayFormat, progressCopy } from '../progress.copy'
+import { progressCopy } from '../progress.copy'
 
 export function GuardianStudentPage({
   request,
@@ -31,7 +31,6 @@ export function GuardianStudentPage({
   const c = progressCopy(locale)
   const g = c.guardian
   const language = languageOf(locale)
-  const day = dayFormat(locale)
   const all = useLoad(
     param,
     useCallback(
@@ -76,22 +75,6 @@ export function GuardianStudentPage({
       </div>
     )
   const { overview, alerts, results, progress, ability, coverage } = all.value
-  const tests = [
-    ...results.placements.map((item) => ({
-      key: item.startedAt,
-      at: item.startedAt,
-      title: g.placement,
-      text: g.status[item.status],
-      badge: null,
-    })),
-    ...results.quizzes.map((item) => ({
-      key: item.at,
-      at: item.at,
-      title: `${g[item.kind]}: ${item.title[language]}`,
-      text: g.score(item.correct, item.total),
-      badge: item.passed,
-    })),
-  ].sort((a, b) => b.at.localeCompare(a.at))
   return (
     <div className="space-y-8">
       <div>
@@ -137,35 +120,7 @@ export function GuardianStudentPage({
         review={overview.mastery.needsReview}
         c={c}
       />
-      <section className="space-y-3">
-        <h3 className="text-xl font-semibold">{g.results}</h3>
-        <Card>
-          {tests.length === 0 ? (
-            <p className="text-ink-soft">{g.noResults}</p>
-          ) : (
-            <ul className="divide-y divide-line-soft">
-              {tests.map((test) => (
-                <li
-                  key={test.key}
-                  className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"
-                >
-                  <div className="min-w-0 basis-60 grow">
-                    <p className="font-medium">{test.title}</p>
-                    <p className="text-sm text-ink-soft">
-                      {day(test.at)} · {test.text}
-                    </p>
-                  </div>
-                  {test.badge !== null && (
-                    <Badge tone={test.badge ? 'success' : 'warning'}>
-                      {test.badge ? g.passed : g.notPassed}
-                    </Badge>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </section>
+      <ResultsSection results={results} locale={locale} c={c} />
       <SkillsSection progress={progress} language={language} c={c} />
       <AbilitySection ability={ability} c={c} />
       <CoverageSection coverage={coverage} language={language} c={c} />

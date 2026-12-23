@@ -59,6 +59,20 @@ const answers: Record<string, unknown> = {
       },
     ],
   },
+  'student/assessments': {
+    placements: [],
+    quizzes: [
+      {
+        kind: 'QUIZ',
+        title_en: 'A and the',
+        title_vi: 'A và the',
+        question_count: 4,
+        correct_count: 2,
+        passed: false,
+        submitted_at: '2027-01-02T02:00:00Z',
+      },
+    ],
+  },
   'student/curriculum-coverage': {
     school_grade: 'GRADE_3',
     grades: [2, 3].map((grade_number) => ({
@@ -84,6 +98,7 @@ it('keeps skills, English level and school programme apart', async () => {
     />,
   )
   await screen.findByText('3 days in a row')
+  expect(screen.getByText('Quiz: A and the')).toBeDefined()
   expect(
     screen.getByText('75% right in the latest answers (4 in total)'),
   ).toBeDefined()

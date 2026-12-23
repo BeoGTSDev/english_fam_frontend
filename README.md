@@ -43,16 +43,16 @@ src/
 └── main.tsx
 ```
 
-Feature Jira tickets own their feature folders (`auth`, `learner`, `guardian`, `admin`, `curriculum`, `content`, `assessment`, `roadmap`, `learning`, `ai-tutor`) when those modules are implemented. Shared code is reserved for genuine cross-cutting primitives.
+Each task works mainly in one feature folder; `src/features/README.md` lists them. Shared code is reserved for genuine cross-cutting primitives.
 
 ### Parallel frontend development
 
 For two-developer Phase 8 work:
 
-1. branch from current `main` using a Jira-keyed English branch name;
-2. keep each PR scoped primarily to its Jira feature folder;
+1. branch from current `main` using a short English branch name;
+2. keep each PR scoped primarily to its feature folder;
 3. avoid unrelated edits to `src/app`, `src/shared` and global styling;
-4. if shared-foundation changes are required, keep them small and explicit in the Jira/PR scope;
+4. if shared-foundation changes are required, keep them small and explicit in the PR scope;
 5. rebase/update from `main` before final review when another FE PR has merged first;
 6. required CI checks must pass before Squash & Merge.
 
@@ -145,16 +145,16 @@ passed. Vite 8.3.5 and Vitest/coverage 4.1.12 are pinned. Staging remains deferr
 
 ## Repository workflow
 
-`main` is the latest approved repository state. Runtime work uses short-lived Jira-keyed branches and Pull Requests, normally ending in Squash & Merge.
+`main` is the latest approved repository state. Runtime work uses short-lived branches and Pull Requests, normally ending in Squash & Merge.
 
 Example branch:
 
 ```text
-feature/EFA-<number>-<short-description>
+feature/<short-description>
 ```
 
 Do not commit real credentials. Local configuration belongs in ignored `.env*` files; `.env.example` contains placeholders only.
 
 ## Current status
 
-Phase 7 frontend local environment setup is complete. EFA-236 establishes the Phase 8 application foundation so multiple frontend developers can work in separate feature areas against the frozen Phase 5 UI baseline, Phase 6 API/security contracts and EFA-233 architecture rules.
+The Student, Guardian and Admin pages of the MVP are built and the site can be installed on a phone. Content approval and acceptance testing are open; see `CURRENT_STATE_EN.md` in the docs repository.
