@@ -1,0 +1,139 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { AppLanguage } from '../../../shared/i18n/language'
+import { Alert, Button, Card } from '../../../shared/ui/ui'
+import { learningError, type LearningCopy } from '../learning.copy'
+import type { Choice, Feedback } from '../learning.types'
+import { ChoiceQuestion } from './ChoiceQuestion'
+import { Score } from './Score'
+
+/** Asks the questions one by one and shows the answer after each. */
+export function QuestionRun({
+  questions,
+  answer,
+  language,
+  c,
+  children,
+}: {
+  questions: Choice[]
+  answer: (id: string, attemptId: string, option: string) => Promise<Feedback>
+  language: AppLanguage
+  c: LearningCopy
+  /** The buttons below the final score. */
+  children: (share: number) => ReactNode
+}) {
+  const [index, setIndex] = useState(0)
+  const [selected, setSelected] = useState('')
+  const [feedback, setFeedback] = useState<Feedback | null>(null)
+  const [correct, setCorrect] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const attempt = useRef<{ answer: string; id: string } | null>(null)
+  const place = useRef<HTMLParagraphElement>(null)
+  const next = useRef<HTMLDivElement>(null)
+  const question = questions[index]
+  useEffect(() => {
+    if (index > 0) place.current?.focus()
+  }, [index])
+  useEffect(() => {
+    if (feedback) next.current?.querySelector('button')?.focus()
+  }, [feedback])
+
+  if (!question) {
+    const share = correct / questions.length
+    return (
+      <Score
+        good={share >= 0.8}
+        title={
+          share >= 0.8 ? c.run.great : share >= 0.5 ? c.run.good : c.run.more
+        }
+        score={c.run.score(correct, questions.length)}
+      >
+        {children(share)}
+      </Score>
+    )
+  }
+  const check = async () => {
+    // The same answer keeps its id, so sending it again cannot count twice.
+    const key = `${question.id}:${selected}`
+    if (attempt.current?.answer !== key)
+      attempt.current = { answer: key, id: crypto.randomUUID() }
+    setBusy(true)
+    setError('')
+    try {
+      const result = await answer(question.id, attempt.current.id, selected)
+      setFeedback(result)
+      if (result.correct) setCorrect((value) => value + 1)
+    } catch (failure) {
+      setError(learningError(failure, c))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Card>
+      <p
+        ref={place}
+        tabIndex={-1}
+        className="text-sm font-semibold text-ink-soft outline-none"
+      >
+        {c.run.progress(index + 1, questions.length)}
+      </p>
+      <div
+        aria-hidden="true"
+        className="mt-2 mb-6 h-2 overflow-hidden rounded-full bg-slate-200"
+      >
+        <div
+          className="h-full rounded-full bg-action transition-[width]"
+          style={{
+            width: `${((index + (feedback ? 1 : 0)) / questions.length) * 100}%`,
+          }}
+        />
+      </div>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (selected && !busy && !feedback) void check()
+        }}
+      >
+        <div aria-live="polite">
+          <ChoiceQuestion
+            question={question}
+            selected={selected}
+            onSelect={setSelected}
+            disabled={busy}
+            feedback={feedback}
+            language={language}
+            c={c}
+          />
+        </div>
+        {error && (
+          <div className="mt-4">
+            <Alert tone="danger">{error}</Alert>
+          </div>
+        )}
+        <div ref={next} className="mt-6">
+          {feedback ? (
+            <Button
+              className="w-full sm:w-auto"
+              onClick={() => {
+                setFeedback(null)
+                setSelected('')
+                setIndex(index + 1)
+              }}
+            >
+              {index + 1 < questions.length ? c.run.next : c.run.finish}
+            </Button>
+          ) : (
+            <Button
+              type="submit"
+              className="w-full sm:w-auto"
+              disabled={!selected || busy}
+            >
+              {c.run.check}
+            </Button>
+          )}
+        </div>
+      </form>
+    </Card>
+  )
+}

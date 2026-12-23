@@ -1,0 +1,256 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { AuthorizedApiRequest } from '../../shared/api/api-client'
+import { AppError } from '../../shared/errors/app-error'
+import { LearningPathPage, LessonPage, ReviewPage } from './index'
+
+beforeEach(() => {
+  window.scrollTo = () => {}
+})
+afterEach(() => {
+  cleanup()
+  window.location.hash = ''
+})
+
+type Answer = (body: Record<string, unknown>) => unknown
+const server = (answers: Record<string, Answer>) => {
+  const calls: { path: string; body: Record<string, unknown> }[] = []
+  const request = vi.fn(async (path: string, init?: RequestInit) => {
+    const key = `${init?.method ?? 'GET'} ${path.replace('student/', '')}`
+    const body = JSON.parse(String(init?.body ?? '{}')) as Record<
+      string,
+      unknown
+    >
+    calls.push({ path: key, body })
+    if (!answers[key]) throw new Error(`Unexpected ${key}`)
+    return { data: answers[key](body) }
+  }) as unknown as AuthorizedApiRequest
+  return { request, calls }
+}
+const question = (text: string) => ({
+  question_version_id: `v-${text}`,
+  prompt: { text },
+  options: [
+    { option_key: 'A', text: `${text} yes` },
+    { option_key: 'B', text: `${text} no` },
+  ],
+})
+const lesson = (status: string) => ({
+  session_id: 's1',
+  status,
+  lesson: {
+    title_en: 'I can swim',
+    title_vi: 'Mình biết bơi',
+    summary_en: 'Say what you can do.',
+    summary_vi: 'Nói điều bạn làm được.',
+    content_payload: {
+      sections: [
+        {
+          heading_en: 'can',
+          heading_vi: 'can',
+          body_en: 'Body',
+          body_vi: 'Nội dung',
+          examples: [{ en: 'I can swim.', vi: 'Mình biết bơi.' }],
+        },
+      ],
+    },
+  },
+})
+const marked = (option: unknown) => ({
+  correct: option === 'A',
+  correct_option_key: 'A',
+  explanation: { en: 'Because A.', vi: 'Vì A.' },
+})
+const open = (request: AuthorizedApiRequest, param: string) =>
+  render(<LessonPage request={request} locale="en" param={param} />)
+
+it('keeps practice closed until the lesson has been read', async () => {
+  const user = userEvent.setup()
+  const { request, calls } = server({
+    'GET learning-sessions/s1': () => lesson('IN_PROGRESS'),
+    'POST learning-sessions/s1/complete': () => ({}),
+  })
+  const view = open(request, 's1/quiz')
+  expect(
+    await screen.findByText('Read the lesson first, then come back here.'),
+  ).toBeDefined()
+  view.rerender(<LessonPage request={request} locale="en" param="s1" />)
+  await user.click(screen.getByRole('button', { name: /I have read it/ }))
+  await waitFor(() => expect(window.location.hash).toBe('#/lesson/s1/practice'))
+  expect(calls.at(-1)?.path).toBe('POST learning-sessions/s1/complete')
+  expect(screen.getByRole('link', { name: 'Quiz' })).toBeDefined()
+})
+
+it('explains each practice answer and sends an uncertain answer again safely', async () => {
+  const user = userEvent.setup()
+  let lost = true
+  const { request, calls } = server({
+    'GET learning-sessions/s1': () => lesson('COMPLETED'),
+    'GET learning-sessions/s1/practice': () => ({
+      activities: ['one', 'two'].map((id) => ({
+        activity_version_id: id,
+        question: question(id),
+      })),
+    }),
+    'POST learning-sessions/s1/practice/one': (body) => {
+      if (lost) {
+        lost = false
+        throw new AppError('retryable-dependency', 'private')
+      }
+      return marked(body.option_key)
+    },
+    'POST learning-sessions/s1/practice/two': (body) => marked(body.option_key),
+  })
+  open(request, 's1/practice')
+  await screen.findByText('Question 1 of 2')
+  const check = () => screen.getByRole('button', { name: 'Check' })
+  expect((check() as HTMLButtonElement).disabled).toBe(true)
+  await user.click(screen.getByLabelText('one no'))
+  await user.click(check())
+  await screen.findByText(/connection was lost/)
+  await user.click(check())
+  await screen.findByText('Not quite.')
+  expect(screen.getByText('Because A.')).toBeDefined()
+  const sent = calls.filter((call) => call.path.endsWith('/one'))
+  expect(sent[0]!.body.attempt_id).toBe(sent[1]!.body.attempt_id)
+  await user.click(screen.getByRole('button', { name: 'Next question' }))
+  await user.click(screen.getByLabelText('two yes'))
+  await user.click(check())
+  await screen.findByText('Correct!')
+  await user.click(screen.getByRole('button', { name: 'See how it went' }))
+  expect(screen.getByText('1 of 2 correct')).toBeDefined()
+  await user.click(screen.getByRole('button', { name: 'Take the quiz' }))
+  expect(window.location.hash).toBe('#/lesson/s1/quiz')
+})
+
+it('sends the whole quiz once and shows every answer afterwards', async () => {
+  const user = userEvent.setup()
+  const { request, calls } = server({
+    'GET learning-sessions/s1': () => lesson('COMPLETED'),
+    'GET learning-sessions/s1/quiz': () => ({
+      kind: 'QUIZ',
+      mastery_test_opens_at: null,
+      last_result: { question_count: 2, correct_count: 1, passed: false },
+      questions: ['one', 'two'].map((id) => ({
+        activity_version_id: id,
+        question: question(id),
+      })),
+    }),
+    'POST learning-sessions/s1/quiz': () => ({
+      kind: 'QUIZ',
+      question_count: 2,
+      correct_count: 2,
+      passed: true,
+      mastery_test_opens_at: '2027-01-02T00:00:00Z',
+      results: ['one', 'two'].map((id) => ({
+        activity_version_id: id,
+        selected_option_key: 'A',
+        ...marked('A'),
+      })),
+    }),
+  })
+  open(request, 's1/quiz')
+  await screen.findByText('Last time: 1 of 2 correct')
+  await user.click(screen.getByLabelText('one yes'))
+  expect(screen.getByText('1 question left')).toBeDefined()
+  await user.click(screen.getByLabelText('two yes'))
+  await user.click(screen.getByRole('button', { name: 'Send my answers' }))
+  await screen.findByText('You passed the quiz!')
+  expect(screen.getAllByText('Correct!')).toHaveLength(2)
+  expect(calls.at(-1)?.body.answers).toEqual([
+    { activity_version_id: 'one', option_key: 'A' },
+    { activity_version_id: 'two', option_key: 'A' },
+  ])
+})
+
+it('says so when a lesson has no quiz or cannot be loaded', async () => {
+  const { request } = server({
+    'GET learning-sessions/s1': () => lesson('COMPLETED'),
+    'GET learning-sessions/s1/quiz': () => {
+      throw new AppError('not-found', 'private', { code: 'QUIZ_NOT_AVAILABLE' })
+    },
+  })
+  open(request, 's1/quiz')
+  await screen.findByText('This lesson has no quiz right now.')
+  cleanup()
+  open(server({}).request, 's1')
+  await screen.findByRole('button', { name: 'Try again' })
+})
+
+const step = (id: string, extra: object = {}) => ({
+  id,
+  skill_id: id,
+  domain: 'GRM',
+  level: 2,
+  title_en: `Lesson ${id}`,
+  title_vi: `Bài ${id}`,
+  skill_name_en: 'Skill',
+  skill_name_vi: 'Kỹ năng',
+  mastery_state: 'NOT_LEARNED',
+  session_id: null,
+  reason_code: 'PROGRESSION',
+  status: 'READY',
+  ...extra,
+})
+
+it('shows the next lesson first, locks later ones and starts a lesson', async () => {
+  const user = userEvent.setup()
+  const { request, calls } = server({
+    'GET roadmap': () => ({
+      items: [
+        step('1'),
+        step('2', { status: 'LOCKED' }),
+        ...['3', '4', '5', '6', '7'].map((id) => step(id)),
+      ],
+      completed: [step('0', { session_id: 'old', mastery_state: 'MASTERED' })],
+    }),
+    'POST learning-sessions': () => lesson('IN_PROGRESS'),
+  })
+  render(<LearningPathPage request={request} locale="en" />)
+  await screen.findByText('Up next')
+  expect(screen.getByText('Opens after an earlier lesson')).toBeDefined()
+  expect(screen.getByText('Known well')).toBeDefined()
+  expect(screen.queryByText('Lesson 7')).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Show all 6 lessons' }))
+  expect(screen.getByText('Lesson 7')).toBeDefined()
+  await user.click(screen.getByRole('button', { name: 'Start' }))
+  await waitFor(() => expect(window.location.hash).toBe('#/lesson/s1'))
+  expect(calls.at(-1)?.body).toEqual({ roadmap_item_id: '1' })
+  await user.click(screen.getByRole('button', { name: 'Open again: Lesson 0' }))
+  expect(window.location.hash).toBe('#/lesson/old')
+})
+
+it('explains a path that is not ready yet', async () => {
+  const { request } = server({
+    'GET roadmap': () => {
+      throw new AppError('not-found', 'private', {
+        code: 'ROADMAP_NOT_AVAILABLE',
+      })
+    },
+  })
+  render(<LearningPathPage request={request} locale="vi-VN" />)
+  await screen.findByText('Lộ trình của bạn chưa sẵn sàng')
+})
+
+it('reviews due questions and says when there are none', async () => {
+  const user = userEvent.setup()
+  let due = [{ review_item_id: 'r1', question: question('old') }]
+  const { request } = server({
+    'GET review-queue?page_size=50': () => due,
+    'POST review-queue/r1/complete': (body) => {
+      due = []
+      return marked(body.option_key)
+    },
+  })
+  render(<ReviewPage request={request} locale="en" />)
+  await user.click(await screen.findByLabelText('old yes'))
+  await user.click(screen.getByRole('button', { name: 'Check' }))
+  await user.click(
+    await screen.findByRole('button', { name: 'See how it went' }),
+  )
+  expect(screen.getByText('Excellent work!')).toBeDefined()
+  await user.click(screen.getByRole('button', { name: 'More reviews' }))
+  await screen.findByText('Nothing to review today')
+})

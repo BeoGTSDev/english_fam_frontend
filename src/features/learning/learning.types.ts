@@ -1,0 +1,56 @@
+import type { LessonSection } from '../content'
+import type { MasteryState } from '../progress'
+
+export type Both = { en: string; vi: string }
+export interface PathLesson {
+  skillId: string
+  domain: string
+  level: number | null
+  title: Both
+  skill: Both
+  mastery: MasteryState
+  sessionId: string | null
+}
+export interface PathItem extends PathLesson {
+  id: string
+  reason: string
+  locked: boolean
+}
+export interface LearningPath {
+  items: PathItem[]
+  completed: PathLesson[]
+}
+export interface LessonSession {
+  id: string
+  finished: boolean
+  title: Both
+  summary: Both
+  sections: LessonSection[]
+}
+export interface Choice {
+  /** The activity in a lesson, or the review item in the review queue. */
+  id: string
+  text: string
+  options: { key: string; text: string }[]
+}
+export interface Feedback {
+  correct: boolean
+  correctKey: string
+  explanation: Both | null
+}
+export interface QuizSummary {
+  questionCount: number
+  correctCount: number
+  passed: boolean
+}
+export interface Quiz {
+  kind: 'QUIZ' | 'MASTERY_TEST'
+  opensAt: string | null
+  questions: Choice[]
+  last: QuizSummary | null
+}
+export interface QuizResult extends QuizSummary {
+  kind: 'QUIZ' | 'MASTERY_TEST'
+  opensAt: string | null
+  feedback: Record<string, Feedback & { selectedKey: string }>
+}

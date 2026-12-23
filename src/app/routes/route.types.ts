@@ -9,6 +9,8 @@ export interface RouteContext {
   request: AuthorizedApiRequest
   locale: string
   displayName: string
+  /** What follows the route's own path, such as an id. */
+  param: string
 }
 
 export interface AppRouteDefinition {
@@ -17,6 +19,8 @@ export interface AppRouteDefinition {
   icon: IconName
   label: Record<AppLanguage, string>
   group?: Record<AppLanguage, string>
+  /** Set on a page that opens from another one and has no menu entry. */
+  parent?: string
   render: (context: RouteContext) => ReactNode
 }
 

@@ -63,19 +63,21 @@ export function RoleLayout({
 }) {
   const language = languageOf(locale)
   const c = copy[language]
-  const route = resolveRoute(role, useHashPath())
+  const path = useHashPath()
+  const { route, param } = resolveRoute(role, path)
   const [menuOpen, setMenuOpen] = useState(false)
   const main = useRef<HTMLElement>(null)
-  const shown = useRef(route.path)
+  const place = `${route.path}/${param}`
+  const shown = useRef(place)
   useEffect(() => {
-    if (shown.current === route.path) return
-    shown.current = route.path
+    if (shown.current === place) return
+    shown.current = place
     setMenuOpen(false)
     window.scrollTo({ top: 0 })
     // After the drawer has handed focus back to its opener.
     const timer = setTimeout(() => main.current?.focus())
     return () => clearTimeout(timer)
-  }, [route.path])
+  }, [place])
 
   const menu = (
     <div className="flex grow flex-col">
@@ -92,10 +94,14 @@ export function RoleLayout({
                 <li key={item.path}>
                   <a
                     href={`#${item.path}`}
-                    aria-current={item === route ? 'page' : undefined}
+                    aria-current={
+                      item.path === (route.parent ?? route.path)
+                        ? 'page'
+                        : undefined
+                    }
                     onClick={() => setMenuOpen(false)}
                     className={`relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 ${focusRing} ${
-                      item === route
+                      item.path === (route.parent ?? route.path)
                         ? 'bg-brand-subtle font-semibold text-action-hover before:absolute before:inset-y-2.5 before:left-0 before:w-1 before:rounded-full before:bg-action'
                         : 'text-ink-soft hover:bg-slate-100 hover:text-ink'
                     }`}
@@ -175,7 +181,7 @@ export function RoleLayout({
         aria-label={route.label[language]}
         className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 outline-none sm:px-8 sm:py-10"
       >
-        {route.render({ request, locale, displayName })}
+        {route.render({ request, locale, displayName, param })}
       </main>
     </div>
   )

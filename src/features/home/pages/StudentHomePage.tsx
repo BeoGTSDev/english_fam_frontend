@@ -2,52 +2,94 @@ import { useCallback } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
-import { LoadFailed, Loading } from '../../../shared/ui/ui'
-import { createAssessmentApi, type CurrentAssessment } from '../../assessment'
+import type { IconName } from '../../../shared/ui/Icon'
+import { Alert, EmptyState, LoadFailed, Loading } from '../../../shared/ui/ui'
+import { useOpenLesson } from '../../learning'
+import {
+  ActivityCard,
+  createProgressApi,
+  progressCopy,
+  StatRow,
+  type PlanAction,
+} from '../../progress'
 import { ActionCard } from '../components/ActionCard'
 import { Welcome } from '../components/Welcome'
 
-const copy = {
-  en: {
-    hello: 'Hello',
-    intro: 'A little English every day goes a long way.',
-    next: 'Your next step',
-    start: ['Take the placement test', 'It helps us find the right start.'],
-    resume: ['Continue the placement test', 'Your answers have been kept.'],
-    result: ['See your placement result', 'Your test has been sent in.'],
-    retest: ['Take the placement test again', 'You have been given a new try.'],
-    excused: ['Placement test skipped', 'You do not need to take the test.'],
-    later: 'Lessons will appear here when they are ready.',
-    failed: 'Your next step could not be loaded.',
-    loading: 'Loading…',
-    retry: 'Try again',
-  },
-  vi: {
-    hello: 'Xin chào',
-    intro: 'Mỗi ngày một chút tiếng Anh, tiến bộ thật nhiều.',
-    next: 'Bước tiếp theo của bạn',
-    start: ['Làm bài đánh giá đầu vào', 'Để tìm điểm bắt đầu phù hợp cho bạn.'],
-    resume: ['Làm tiếp bài đánh giá', 'Các câu trả lời của bạn vẫn còn.'],
-    result: ['Xem kết quả đầu vào', 'Bài của bạn đã được gửi.'],
-    retest: ['Làm lại bài đánh giá', 'Bạn được làm bài thêm một lần.'],
-    excused: ['Đã được miễn bài đầu vào', 'Bạn không cần làm bài này.'],
-    later: 'Bài học sẽ xuất hiện ở đây khi sẵn sàng.',
-    failed: 'Không tải được bước tiếp theo.',
-    loading: 'Đang tải…',
-    retry: 'Thử lại',
-  },
+const en = {
+  hello: 'Hello',
+  intro: 'A little English every day goes a long way.',
+  today: 'For you today',
+  next: 'Your next step',
+  start: ['Take the placement test', 'It helps us find the right start.'],
+  resume: ['Continue the placement test', 'Your answers have been kept.'],
+  WAITING_RESULT: ['See your placement result', 'Your test has been sent in.'],
+  UNDER_REVIEW: [
+    'See your placement result',
+    'An adult is checking it. You may be given a new try.',
+  ],
+  PLACEMENT_NOT_OPEN: [
+    'The placement test is not open yet',
+    'An adult at home is preparing it. Please come back soon.',
+  ],
+  NO_LESSONS: [
+    'Your lessons are being prepared',
+    'They will appear here when they are ready.',
+  ],
+  done: ['All done for today', 'Great work! Come back tomorrow for more.'],
+  level: 'Level',
+  LESSON: 'Learn',
+  PRACTICE: 'Practise',
+  QUIZ: 'Take the quiz',
+  MASTERY_TEST: 'Check what you remember',
+  REVIEW: 'Review',
+  due: (count: number) =>
+    count === 1 ? '1 question is waiting' : `${count} questions are waiting`,
+  failed: 'Your home page could not be loaded.',
+  loading: 'Loading…',
+  retry: 'Try again',
 }
-
-const stepOf = (current: CurrentAssessment) =>
-  current.excused
-    ? 'excused'
-    : !current.session_id
-      ? 'start'
-      : current.status === 'RETEST_REQUIRED'
-        ? 'retest'
-        : current.status === 'ACTIVE' || current.status === 'CREATED'
-          ? 'resume'
-          : 'result'
+const vi: typeof en = {
+  hello: 'Xin chào',
+  intro: 'Mỗi ngày một chút tiếng Anh, tiến bộ thật nhiều.',
+  today: 'Hôm nay của bạn',
+  next: 'Bước tiếp theo của bạn',
+  start: ['Làm bài đánh giá đầu vào', 'Để tìm điểm bắt đầu phù hợp cho bạn.'],
+  resume: ['Làm tiếp bài đánh giá', 'Các câu trả lời của bạn vẫn còn.'],
+  WAITING_RESULT: ['Xem kết quả đầu vào', 'Bài của bạn đã được gửi.'],
+  UNDER_REVIEW: [
+    'Xem kết quả đầu vào',
+    'Người lớn đang kiểm tra. Có thể bạn sẽ được làm lại.',
+  ],
+  PLACEMENT_NOT_OPEN: [
+    'Bài đánh giá đầu vào chưa mở',
+    'Người lớn trong nhà đang chuẩn bị. Bạn quay lại sau nhé.',
+  ],
+  NO_LESSONS: [
+    'Bài học của bạn đang được chuẩn bị',
+    'Khi sẵn sàng, bài học sẽ hiện ở đây.',
+  ],
+  done: [
+    'Hôm nay bạn đã học xong',
+    'Giỏi lắm! Ngày mai quay lại học tiếp nhé.',
+  ],
+  level: 'Mức',
+  LESSON: 'Học bài',
+  PRACTICE: 'Luyện tập',
+  QUIZ: 'Làm bài kiểm tra',
+  MASTERY_TEST: 'Kiểm tra trí nhớ',
+  REVIEW: 'Ôn tập',
+  due: (count: number) => `Có ${count} câu đang chờ`,
+  failed: 'Không tải được trang chủ.',
+  loading: 'Đang tải…',
+  retry: 'Thử lại',
+}
+const icons: Record<PlanAction['type'], IconName> = {
+  LESSON: 'book',
+  PRACTICE: 'list',
+  QUIZ: 'clipboard',
+  MASTERY_TEST: 'star',
+  REVIEW: 'repeat',
+}
 
 export function StudentHomePage({
   request,
@@ -58,36 +100,111 @@ export function StudentHomePage({
   locale: string
   displayName: string
 }) {
-  const c = copy[languageOf(locale)]
-  const load = useCallback(
-    (signal: AbortSignal) => createAssessmentApi(request, signal).current(),
-    [request],
+  const language = languageOf(locale)
+  const c = language === 'vi' ? vi : en
+  const words = progressCopy(locale)
+  const home = useLoad(
+    'home',
+    useCallback(
+      (signal: AbortSignal) => createProgressApi(request, signal).home(),
+      [request],
+    ),
   )
-  const current = useLoad('current', load)
-  const step = current.value && c[stepOf(current.value)]
+  const lesson = useOpenLesson(request, locale)
+  const value = home.value
+  const card = (action: PlanAction) => {
+    if (action.type === 'REVIEW')
+      return (
+        <ActionCard
+          href="#/review"
+          icon={icons.REVIEW}
+          title={c.REVIEW}
+          text={c.due(action.dueCount ?? 1)}
+        />
+      )
+    const part =
+      action.type === 'LESSON'
+        ? undefined
+        : action.type === 'PRACTICE'
+          ? 'practice'
+          : 'quiz'
+    return (
+      <ActionCard
+        icon={icons[action.type]}
+        title={`${c[action.type]}: ${action.title?.[language] ?? ''}`}
+        text={action.level ? `${c.level} ${action.level}` : ''}
+        disabled={lesson.busy}
+        onClick={() => void lesson.open({ ...action, part })}
+      />
+    )
+  }
   return (
     <div className="space-y-8">
       <Welcome title={`${c.hello}, ${displayName}!`}>{c.intro}</Welcome>
-      <section className="space-y-4">
-        <h3 className="text-xl font-semibold">{c.next}</h3>
-        {step ? (
-          <ActionCard
-            href="#/placement"
-            icon="clipboard"
-            title={step[0]!}
-            text={step[1]!}
-          />
-        ) : current.failed ? (
+      {!value ? (
+        home.failed ? (
           <LoadFailed
             message={c.failed}
             retry={c.retry}
-            onRetry={current.reload}
+            onRetry={home.reload}
           />
         ) : (
           <Loading label={c.loading} />
-        )}
-        <p className="text-ink-soft">{c.later}</p>
-      </section>
+        )
+      ) : value.nextStep === 'LEARN' ? (
+        <>
+          <section className="space-y-4">
+            <h3 className="text-xl font-semibold">{c.today}</h3>
+            {lesson.error && <Alert tone="danger">{lesson.error}</Alert>}
+            {value.plan.length ? (
+              <ol className="space-y-3">
+                {value.plan.map((action) => (
+                  <li key={action.id}>{card(action)}</li>
+                ))}
+              </ol>
+            ) : (
+              <EmptyState icon="star" title={c.done[0]!}>
+                {c.done[1]}
+              </EmptyState>
+            )}
+          </section>
+          <ActivityCard activity={value.activity} locale={locale} c={words} />
+          <StatRow
+            lessons={value.lessons.completed}
+            mastered={value.mastery.mastered}
+            learning={value.mastery.learning}
+            review={value.mastery.needsReview}
+            c={words}
+          />
+        </>
+      ) : (
+        <section className="space-y-4">
+          <h3 className="text-xl font-semibold">{c.next}</h3>
+          {value.nextStep === 'PLACEMENT_NOT_OPEN' ||
+          value.nextStep === 'NO_LESSONS' ? (
+            <EmptyState icon="pause" title={c[value.nextStep][0]!}>
+              {c[value.nextStep][1]}
+            </EmptyState>
+          ) : (
+            (() => {
+              const step =
+                value.nextStep === 'PLACEMENT'
+                  ? value.placementState === 'IN_PROGRESS'
+                    ? c.resume
+                    : c.start
+                  : c[value.nextStep]
+              return (
+                <ActionCard
+                  href="#/placement"
+                  icon="clipboard"
+                  title={step[0]!}
+                  text={step[1]!}
+                />
+              )
+            })()
+          )}
+        </section>
+      )}
     </div>
   )
 }
