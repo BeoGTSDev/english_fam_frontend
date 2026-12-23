@@ -20,6 +20,10 @@ const copy = {
     accountsText: 'Create, pause or reopen an account',
     links: 'Guardians and students',
     linksText: 'Choose who can follow each student',
+    lessons: 'Lessons',
+    lessonsText: 'Read new lessons and publish them',
+    questions: 'Placement questions',
+    questionsText: 'Approve questions and open the test',
     review: 'Assessment review',
     reviewText: 'Check results that need a decision',
     failed: 'The numbers could not be loaded.',
@@ -38,6 +42,10 @@ const copy = {
     accountsText: 'Tạo, tạm dừng hoặc mở lại tài khoản',
     links: 'Phụ huynh và học sinh',
     linksText: 'Chọn ai được theo dõi từng học sinh',
+    lessons: 'Bài học',
+    lessonsText: 'Đọc bài mới và đăng cho học sinh',
+    questions: 'Câu hỏi đầu vào',
+    questionsText: 'Duyệt câu hỏi và mở bài đầu vào',
     review: 'Duyệt bài đánh giá',
     reviewText: 'Xem các kết quả cần bạn quyết định',
     failed: 'Không tải được các con số.',
@@ -112,6 +120,18 @@ export function AdminHomePage({
             icon="link"
             title={c.links}
             text={c.linksText}
+          />
+          <ActionCard
+            href="#/questions"
+            icon="list"
+            title={c.questions}
+            text={c.questionsText}
+          />
+          <ActionCard
+            href="#/lessons"
+            icon="book"
+            title={c.lessons}
+            text={c.lessonsText}
           />
           <ActionCard
             href="#/assessment-review"

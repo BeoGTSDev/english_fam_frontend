@@ -280,3 +280,22 @@ it('suggests a password that the server accepts', async () => {
   expect(input.type).toBe('text')
   expect(input.value).toMatch(/^([a-hjkmnp-z1-9]{4}-){3}[a-hjkmnp-z1-9]{4}$/)
 })
+
+it('saves the school grade of a student', async () => {
+  const user = userEvent.setup()
+  const { request, posts } = server((path) =>
+    path.startsWith('admin/accounts') ? listed : { data: {} },
+  )
+  render(<AccountsPage request={request} locale="en" />)
+  await manage(user, 'Synthetic student')
+  await user.click(
+    screen.getByRole('button', { name: 'Set school grade: Synthetic student' }),
+  )
+  await user.selectOptions(screen.getByLabelText('School grade'), 'Grade 3')
+  await user.click(screen.getByRole('button', { name: 'Save grade' }))
+  await screen.findByText('School grade saved for Synthetic student.')
+  expect(posts()[0]).toMatchObject([
+    'admin/students/student/school-grade',
+    { body: JSON.stringify({ school_grade: 'GRADE_3' }) },
+  ])
+})

@@ -1,4 +1,5 @@
 import { languageOf } from '../../shared/i18n/language'
+import type { SchoolGrade } from './accounts.types'
 import { AppError } from '../../shared/errors/app-error'
 
 const en = {
@@ -43,6 +44,19 @@ const en = {
     RETEST_REQUIRED: 'Placement test: needs a retest',
     OVERRIDDEN: 'Placement test: skipped',
   },
+  grade: 'Set school grade',
+  gradeLabel: 'School grade',
+  gradeHint:
+    'The placement test starts at the level of this grade. Change it every new school year.',
+  gradeSave: 'Save grade',
+  gradeSaved: 'School grade saved for',
+  noGrade: 'No grade yet',
+  gradeName: (grade: SchoolGrade) =>
+    grade === 'PRESCHOOL'
+      ? 'Preschool'
+      : grade === 'ADULT'
+        ? 'Adult'
+        : `Grade ${grade.slice(6)}`,
   skip: 'Skip placement test',
   skipReason: 'Why can this student skip the placement test?',
   skipHint:
@@ -134,6 +148,19 @@ const vi: AccountsCopy = {
     RETEST_REQUIRED: 'Bài đầu vào: cần làm lại',
     OVERRIDDEN: 'Bài đầu vào: được miễn',
   },
+  grade: 'Chọn lớp',
+  gradeLabel: 'Lớp đang học',
+  gradeHint:
+    'Bài đầu vào bắt đầu ở mức của lớp này. Bạn nhớ đổi mỗi khi lên lớp mới.',
+  gradeSave: 'Lưu lớp',
+  gradeSaved: 'Đã lưu lớp cho',
+  noGrade: 'Chưa chọn lớp',
+  gradeName: (grade) =>
+    grade === 'PRESCHOOL'
+      ? 'Mầm non'
+      : grade === 'ADULT'
+        ? 'Người lớn'
+        : `Lớp ${grade.slice(6)}`,
   skip: 'Miễn bài đầu vào',
   skipReason: 'Vì sao học sinh này được miễn bài đầu vào?',
   skipHint:
