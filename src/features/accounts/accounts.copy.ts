@@ -1,0 +1,147 @@
+import { AppError } from '../../shared/errors/app-error'
+
+const en = {
+  accounts: 'Accounts',
+  accountsIntro:
+    'Only an administrator can create accounts. Give each person their email and password yourself.',
+  create: 'Create an account',
+  role: 'Account type',
+  STUDENT: 'Student',
+  GUARDIAN: 'Guardian',
+  ADMIN: 'Administrator',
+  name: 'Name',
+  email: 'Email for signing in',
+  password: 'First password',
+  passwordHint:
+    'At least 12 characters. Write it down now, because it is not shown again.',
+  showPassword: 'Show password',
+  language: 'App language',
+  submitCreate: 'Create account',
+  created: 'Account created for',
+  ACTIVE: 'Active',
+  SUSPENDED: 'Paused',
+  DISABLED: 'Closed',
+  pause: 'Pause',
+  close: 'Close account',
+  reactivate: 'Reactivate',
+  confirmPause: 'This person will be signed out and cannot sign in. Pause',
+  confirmClose:
+    'This person will be signed out and cannot sign in. You can reactivate the account later. Close',
+  confirm: 'Yes, continue',
+  cancel: 'Cancel',
+  statusChanged: 'Account updated:',
+  assignments: 'Guardians and students',
+  assignmentsIntro:
+    'A guardian can only follow the students you link to them here.',
+  guardian: 'Guardian',
+  chooseGuardian: 'Choose a guardian',
+  student: 'Student to link',
+  chooseStudent: 'Choose a student',
+  link: 'Link student',
+  linked: 'Linked students',
+  noneLinked: 'No students are linked to this guardian yet.',
+  noGuardians: 'There are no guardian accounts yet. Create one first.',
+  noStudents: 'There are no other active students to link.',
+  unlink: 'Unlink',
+  confirmUnlink:
+    'The guardian will no longer be able to follow this student. Unlink',
+  linkSaved: 'Student linked:',
+  unlinkSaved: 'Student unlinked:',
+  loading: 'Loading…',
+  working: 'Saving…',
+  retry: 'Try again',
+  errors: {
+    ACCOUNT_PROVISIONING_REJECTED:
+      'This email is already used by another account.',
+    ASSIGNMENT_ALREADY_ACTIVE: 'This student is already linked.',
+    ASSIGNMENT_ALREADY_REVOKED: 'This student was already unlinked.',
+    validation: 'Please check the details and try again.',
+    forbidden: 'Your account is not allowed to do this.',
+    uncertain:
+      'The server did not confirm this. Press the same button again to check. It will not be done twice.',
+    load: 'The list could not be loaded.',
+    other: 'This could not be done. Please try again.',
+  },
+}
+export type AccountsCopy = typeof en
+const vi: AccountsCopy = {
+  accounts: 'Tài khoản',
+  accountsIntro:
+    'Chỉ quản trị viên tạo được tài khoản. Bạn tự đưa email và mật khẩu cho từng người.',
+  create: 'Tạo tài khoản',
+  role: 'Loại tài khoản',
+  STUDENT: 'Học sinh',
+  GUARDIAN: 'Phụ huynh',
+  ADMIN: 'Quản trị viên',
+  name: 'Tên',
+  email: 'Email để đăng nhập',
+  password: 'Mật khẩu đầu tiên',
+  passwordHint:
+    'Ít nhất 12 ký tự. Hãy ghi lại ngay, vì mật khẩu sẽ không hiện lại.',
+  showPassword: 'Hiện mật khẩu',
+  language: 'Ngôn ngữ của ứng dụng',
+  submitCreate: 'Tạo tài khoản',
+  created: 'Đã tạo tài khoản cho',
+  ACTIVE: 'Đang hoạt động',
+  SUSPENDED: 'Tạm dừng',
+  DISABLED: 'Đã đóng',
+  pause: 'Tạm dừng',
+  close: 'Đóng tài khoản',
+  reactivate: 'Mở lại',
+  confirmPause:
+    'Người này sẽ bị đăng xuất và không đăng nhập được. Tạm dừng tài khoản',
+  confirmClose:
+    'Người này sẽ bị đăng xuất và không đăng nhập được. Bạn có thể mở lại sau. Đóng tài khoản',
+  confirm: 'Đúng, tiếp tục',
+  cancel: 'Hủy',
+  statusChanged: 'Đã cập nhật tài khoản:',
+  assignments: 'Phụ huynh và học sinh',
+  assignmentsIntro:
+    'Phụ huynh chỉ theo dõi được những học sinh mà bạn gán cho họ ở đây.',
+  guardian: 'Phụ huynh',
+  chooseGuardian: 'Chọn phụ huynh',
+  student: 'Học sinh cần gán',
+  chooseStudent: 'Chọn học sinh',
+  link: 'Gán học sinh',
+  linked: 'Học sinh đã gán',
+  noneLinked: 'Phụ huynh này chưa được gán học sinh nào.',
+  noGuardians: 'Chưa có tài khoản phụ huynh. Hãy tạo trước.',
+  noStudents: 'Không còn học sinh đang hoạt động nào để gán.',
+  unlink: 'Bỏ gán',
+  confirmUnlink: 'Phụ huynh sẽ không theo dõi được học sinh này nữa. Bỏ gán',
+  linkSaved: 'Đã gán học sinh:',
+  unlinkSaved: 'Đã bỏ gán học sinh:',
+  loading: 'Đang tải…',
+  working: 'Đang lưu…',
+  retry: 'Thử lại',
+  errors: {
+    ACCOUNT_PROVISIONING_REJECTED: 'Email này đã dùng cho tài khoản khác.',
+    ASSIGNMENT_ALREADY_ACTIVE: 'Học sinh này đã được gán rồi.',
+    ASSIGNMENT_ALREADY_REVOKED: 'Học sinh này đã được bỏ gán rồi.',
+    validation: 'Hãy kiểm tra lại thông tin rồi thử lại.',
+    forbidden: 'Tài khoản của bạn không được làm việc này.',
+    uncertain:
+      'Máy chủ chưa xác nhận. Hãy bấm lại đúng nút đó để kiểm tra. Việc này sẽ không bị làm hai lần.',
+    load: 'Không tải được danh sách.',
+    other: 'Chưa làm được. Hãy thử lại.',
+  },
+}
+
+export const accountsCopy = (locale: string): AccountsCopy =>
+  locale.startsWith('vi') ? vi : en
+
+/** Server text is never shown; only known codes select a message. */
+export function errorMessage(error: unknown, c: AccountsCopy): string {
+  if (!(error instanceof AppError)) return c.errors.other
+  if (
+    error.code === 'ACCOUNT_PROVISIONING_REJECTED' ||
+    error.code === 'ASSIGNMENT_ALREADY_ACTIVE' ||
+    error.code === 'ASSIGNMENT_ALREADY_REVOKED'
+  )
+    return c.errors[error.code]
+  if (error.kind === 'validation') return c.errors.validation
+  if (error.kind === 'forbidden') return c.errors.forbidden
+  if (error.kind === 'retryable-dependency' || error.kind === 'unknown')
+    return c.errors.uncertain
+  return c.errors.other
+}
