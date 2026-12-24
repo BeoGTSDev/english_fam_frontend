@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { AuthorizedApiRequest } from '../../shared/api/api-client'
+import { ApprovalProvider } from '../../shared/approvals'
 import { AppError } from '../../shared/errors/app-error'
 import { WordGamePage, WordPracticePage, WordsPage, WordsPanel } from './index'
 import { shuffled } from './shuffle'
@@ -197,7 +198,11 @@ test('the administrator approves the words of one lesson and moves on', async ()
   HTMLDialogElement.prototype.close = function () {
     this.open = false
   }
-  render(<WordsPanel request={request} locale="en" />)
+  render(
+    <ApprovalProvider locale="en">
+      <WordsPanel request={request} locale="en" />
+    </ApprovalProvider>,
+  )
   await userEvent.click(await screen.findByRole('button', { name: /Lesson a/ }))
   expect(screen.getByText('I see a cat.')).toBeTruthy()
   await userEvent.click(button('Approve these words'))

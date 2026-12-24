@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ApprovalProvider } from '../../shared/approvals'
 import { languageOf } from '../../shared/i18n/language'
 import { Dialog } from '../../shared/ui/Dialog'
 import { Icon } from '../../shared/ui/Icon'
@@ -83,6 +84,7 @@ export function RoleLayout({
     return () => clearTimeout(timer)
   }, [place])
 
+  const page = route.render({ request, locale, displayName, param })
   const menu = (
     <div className="flex grow flex-col">
       <nav aria-label={c.menu} className="divide-y divide-line-soft">
@@ -167,7 +169,11 @@ export function RoleLayout({
         aria-label={route.label[language]}
         className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 outline-none sm:px-8 sm:py-10"
       >
-        {route.render({ request, locale, displayName, param })}
+        {role === 'ADMIN' ? (
+          <ApprovalProvider locale={locale}>{page}</ApprovalProvider>
+        ) : (
+          page
+        )}
       </main>
     </div>
   )

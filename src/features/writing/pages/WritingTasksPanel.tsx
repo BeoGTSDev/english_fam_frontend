@@ -1,9 +1,12 @@
 import { useCallback, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
-import { useCommand } from '../../../shared/hooks/useCommand'
+import {
+  ApprovalProblem,
+  ApproveAll,
+  useApprovals,
+} from '../../../shared/approvals'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
-import { Confirm } from '../../../shared/ui/Confirm'
 import { Dialog } from '../../../shared/ui/Dialog'
 import { List, Row } from '../../../shared/ui/List'
 import { Meter } from '../../../shared/ui/Meter'
@@ -19,8 +22,10 @@ import {
 } from '../../../shared/ui/ui'
 import { createWritingApi } from '../api/writing-api'
 import { EnglishText, TaskText } from '../components/TaskText'
-import { writingCopy, writingError } from '../writing.copy'
+import { writingCopy } from '../writing.copy'
 import type { AdminTask } from '../writing.types'
+
+const groupSize = 6
 
 /** The administrator reads the writing tasks and approves them. */
 export function WritingTasksPanel({
@@ -40,10 +45,12 @@ export function WritingTasksPanel({
       [request],
     ),
   )
-  const command = useCommand((error) => writingError(error, c))
+  const approvals = useApprovals('task', (state) => {
+    if (state.failed) tasks.reload()
+  })
+  const [notice, setNotice] = useState('')
   const [grade, setGrade] = useState(0)
   const [waitingOnly, setWaitingOnly] = useState(true)
-  const [asking, setAsking] = useState(false)
   const [open, setOpen] = useState<AdminTask | null>(null)
   if (!tasks.value)
     return tasks.failed ? (
@@ -51,63 +58,49 @@ export function WritingTasksPanel({
     ) : (
       <Loading label={c.loading} />
     )
+  const isWaiting = (task: AdminTask) =>
+    task.status === 'DRAFT' && !approvals.sent.has(task.id)
+  const isApproved = (task: AdminTask) =>
+    task.status === 'APPROVED' || approvals.done.has(task.id)
   const all = tasks.value.filter((task) => task.status !== 'RETIRED')
   const shown = all.filter(
     (task) =>
       (grade === 0 || task.grade === grade) &&
-      (!waitingOnly || task.status === 'DRAFT'),
+      (!waitingOnly || isWaiting(task)),
   )
-  const drafts = shown.filter((task) => task.status === 'DRAFT')
-  const approve = async (items: AdminTask[], success: string) => {
-    const ids = items.map((task) => task.id)
-    const done = await command.run(
-      'approve',
-      ids,
-      () => createWritingApi(request).approve(ids),
-      success,
+  const drafts = shown.filter(isWaiting)
+  const approve = (items: AdminTask[], quiet: boolean) =>
+    approvals.approve(
+      items.map((task) => task.id),
+      createWritingApi(request).approve,
+      { size: groupSize, quiet },
     )
-    setAsking(false)
-    tasks.reload()
-    return done
-  }
   return (
     <section aria-label={a.tasks} className="space-y-4">
-      {!open && command.notice && (
-        <Alert tone="success">{command.notice}</Alert>
-      )}
-      {!open && command.error && <Alert tone="danger">{command.error}</Alert>}
       {open && (
         <Dialog
           key={open.id}
           title={open.title[language]}
           closeLabel={c.close}
-          onClose={() => {
-            if (command.busy) return
-            command.clear()
-            setOpen(null)
-          }}
+          onClose={() => setOpen(null)}
         >
           <div className="space-y-6">
-            {command.notice && <Alert tone="success">{command.notice}</Alert>}
+            {notice && <Alert tone="success">{notice}</Alert>}
+            <ApprovalProblem kind="task" locale={locale} />
             <div className="flex flex-wrap gap-2">
               <Badge tone="info">{c.grade(open.grade)}</Badge>
               <Badge>{open.skill[language]}</Badge>
             </div>
             <TaskText task={open} language={language} c={c} />
             <EnglishText title={c.sample} text={open.sampleAnswer} />
-            {command.error && <Alert tone="danger">{command.error}</Alert>}
-            {open.status === 'DRAFT' && (
+            {isWaiting(open) && (
               <Button
                 icon="check"
-                disabled={command.busy}
                 onClick={() => {
                   const next = drafts[drafts.indexOf(open) + 1] ?? null
-                  void approve(
-                    [open],
-                    `${a.approved} ${open.title[language]}.`,
-                  ).then((done) => {
-                    if (done) setOpen(next)
-                  })
+                  approve([open], true)
+                  setNotice(`${a.approved} ${open.title[language]}.`)
+                  setOpen(next)
                 }}
               >
                 {a.approve}
@@ -119,7 +112,7 @@ export function WritingTasksPanel({
       <Card className="p-4">
         <Meter
           label={a.done}
-          value={all.filter((task) => task.status === 'APPROVED').length}
+          value={all.filter(isApproved).length}
           max={all.length}
         />
       </Card>
@@ -134,7 +127,6 @@ export function WritingTasksPanel({
           value={String(grade)}
           onChange={(value) => {
             setGrade(Number(value))
-            setAsking(false)
           }}
         />
         <Select
@@ -147,10 +139,18 @@ export function WritingTasksPanel({
           value={waitingOnly ? 'waiting' : 'all'}
           onChange={(value) => {
             setWaitingOnly(value === 'waiting')
-            setAsking(false)
           }}
         />
       </div>
+      {drafts.length > 1 && (
+        <ApproveAll
+          label={a.all(drafts.length)}
+          question={a.confirm(drafts.length)}
+          yes={a.yes}
+          no={c.cancel}
+          onApprove={() => approve(drafts, false)}
+        />
+      )}
       {shown.length ? (
         <List>
           {shown.map((task) => (
@@ -160,16 +160,14 @@ export function WritingTasksPanel({
               note={`${c.grade(task.grade)} · ${task.skill[language]}`}
               end={
                 !waitingOnly && (
-                  <Badge
-                    tone={task.status === 'APPROVED' ? 'success' : 'warning'}
-                  >
-                    {a.status[task.status]}
+                  <Badge tone={isApproved(task) ? 'success' : 'warning'}>
+                    {a.status[isApproved(task) ? 'APPROVED' : task.status]}
                   </Badge>
                 )
               }
               label={`${a.read}: ${task.title[language]}`}
               onClick={() => {
-                command.clear()
+                setNotice('')
                 setOpen(task)
               }}
             />
@@ -180,25 +178,6 @@ export function WritingTasksPanel({
           {a.noneHint}
         </EmptyState>
       )}
-      {drafts.length > 1 &&
-        (asking ? (
-          <Confirm
-            question={a.confirm(drafts.length)}
-            yes={a.yes}
-            no={c.cancel}
-            busy={command.busy}
-            onCancel={() => setAsking(false)}
-            onConfirm={() => void approve(drafts, a.allDone(drafts.length))}
-          />
-        ) : (
-          <Button
-            kind="secondary"
-            disabled={command.busy}
-            onClick={() => setAsking(true)}
-          >
-            {a.all(drafts.length)}
-          </Button>
-        ))}
     </section>
   )
 }

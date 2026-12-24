@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { AuthorizedApiRequest } from '../../shared/api/api-client'
+import { ApprovalProvider } from '../../shared/approvals'
 import { AppError } from '../../shared/errors/app-error'
 import {
   AdminLessonsPage,
@@ -219,7 +220,11 @@ test('an administrator approves only the tasks on screen', async () => {
       data: { approved_count: 1 },
     }),
   })
-  render(<AdminLessonsPage request={request} locale="en" />)
+  render(
+    <ApprovalProvider locale="en">
+      <AdminLessonsPage request={request} locale="en" />
+    </ApprovalProvider>,
+  )
   await userEvent.click(screen.getByLabelText('Writing tasks'))
   await screen.findByText('Task one')
   expect(screen.queryByText('Task old')).toBeNull()
@@ -233,7 +238,7 @@ test('an administrator approves only the tasks on screen', async () => {
   await userEvent.click(screen.getByRole('option', { name: 'Grade 2' }))
   await userEvent.click(button('Approve these 2 tasks'))
   await userEvent.click(button('Yes, approve'))
-  await screen.findByText('2 tasks approved.')
+  await screen.findByText('2/2 · 100%')
   expect(sent.map((call) => call.body)).toEqual([
     { task_ids: ['one'] },
     { task_ids: ['two', 'three'] },

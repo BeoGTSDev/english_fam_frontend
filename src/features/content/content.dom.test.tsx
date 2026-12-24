@@ -9,6 +9,8 @@ import {
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { AuthorizedApiRequest } from '../../shared/api/api-client'
+import { AppError } from '../../shared/errors/app-error'
+import { ApprovalProvider } from '../../shared/approvals'
 import { CurriculumPage, LessonsPanel, PlacementQuestionsPage } from './index'
 
 afterEach(cleanup)
@@ -66,7 +68,11 @@ test('approves only the drafts on screen, after a second question', async () => 
     }),
     'POST admin/question-approvals': () => ({ data: { approved_count: 1 } }),
   })
-  render(<PlacementQuestionsPage request={request} locale="en-US" />)
+  render(
+    <ApprovalProvider locale="en-US">
+      <PlacementQuestionsPage request={request} locale="en-US" />
+    </ApprovalProvider>,
+  )
   await screen.findByText('Prompt one')
   expect(screen.queryByText('Prompt old')).toBeNull()
   expect(screen.getAllByText('Correct answer:')).toHaveLength(2)
@@ -77,7 +83,8 @@ test('approves only the drafts on screen, after a second question', async () => 
   )
   expect(calls.some((call) => call.path.startsWith('POST'))).toBe(false)
   await user.click(screen.getByRole('button', { name: 'Yes, approve' }))
-  await screen.findByText('1 questions approved.')
+  await screen.findByText('1/1 · 100%')
+  expect(screen.queryByText('Prompt one')).toBeNull()
   expect(calls.find((call) => call.path.startsWith('POST'))?.body).toBe(
     JSON.stringify({ version_ids: ['one'] }),
   )
@@ -123,7 +130,11 @@ test('opens the placement test step by step', async () => {
       return {}
     },
   })
-  render(<PlacementQuestionsPage request={request} locale="en-US" />)
+  render(
+    <ApprovalProvider locale="en-US">
+      <PlacementQuestionsPage request={request} locale="en-US" />
+    </ApprovalProvider>,
+  )
   await screen.findByText('6/6')
   await user.click(
     screen.getByRole('button', { name: 'Open the placement test' }),
@@ -173,12 +184,16 @@ test('publishing a lesson continues with the next one', async () => {
         ],
       },
     }),
-    'POST admin/lesson-versions/a/release': () => {
+    'POST admin/lesson-releases': () => {
       published.add('a')
       return {}
     },
   })
-  render(<LessonsPanel request={request} locale="vi-VN" />)
+  render(
+    <ApprovalProvider locale="vi-VN">
+      <LessonsPanel request={request} locale="vi-VN" />
+    </ApprovalProvider>,
+  )
   await user.click(
     await screen.findByRole('button', { name: 'Đọc và quyết định: Bài a' }),
   )
@@ -229,12 +244,13 @@ test('shows the goals of one grade', async () => {
   expect(screen.getByText(/share the same goals/)).toBeTruthy()
 })
 
-test('publishes every waiting lesson in groups and keeps what was done', async () => {
+test('publishes every waiting lesson with the real count, and only the refused one again', async () => {
   const user = userEvent.setup()
   const ids = Array.from({ length: 23 }, (_, index) => `n${index + 10}`)
   const published = new Set<string>()
-  let sent = 0
+  let broken = true
   const { request, calls } = server({
+    'GET admin/lesson-versions/': () => new Promise(() => {}),
     'GET admin/lessons': () =>
       page(
         ids.map((id) =>
@@ -242,29 +258,29 @@ test('publishes every waiting lesson in groups and keeps what was done', async (
         ),
       ),
     'POST admin/lesson-releases': () => {
-      sent += 1
-      if (sent === 2) throw new Error('offline')
-      const body = JSON.parse(String(calls.at(-1)!.body)) as {
+      const { version_ids } = JSON.parse(String(calls.at(-1)!.body)) as {
         version_ids: string[]
       }
-      body.version_ids.forEach((id) => published.add(id))
+      if (broken && version_ids.includes('n15'))
+        throw new AppError('conflict', 'private')
+      version_ids.forEach((id) => published.add(id))
       return {}
     },
   })
-  render(<LessonsPanel request={request} locale="vi-VN" />)
-  const publishAll = async (count: number) => {
-    await user.click(
-      await screen.findByRole('button', { name: new RegExp(`\\b${count}\\b`) }),
-    )
-    await user.click(screen.getByRole('button', { name: 'Đúng, đăng hết' }))
-  }
-  await publishAll(23)
-  await waitFor(() => expect(screen.getByText('10/23')).toBeTruthy())
-  expect(screen.getByRole('alert')).toBeTruthy()
-  await publishAll(13)
-  await screen.findByText('Đã đăng 13 bài học.')
+  render(
+    <ApprovalProvider locale="vi-VN">
+      <LessonsPanel request={request} locale="vi-VN" />
+    </ApprovalProvider>,
+  )
+  await user.click(await screen.findByRole('button', { name: /\b23\b/ }))
+  await user.click(screen.getByRole('button', { name: 'Đúng, đăng hết' }))
+  await screen.findByText('22/23 · 95%')
+  expect(screen.getByRole('alert').textContent).toContain('Còn 1 bài học')
+  expect(await screen.findByText('Bài n15')).toBeTruthy()
+  broken = false
+  await user.click(screen.getByRole('button', { name: 'Duyệt lại 1 mục này' }))
+  await screen.findByText('1/1 · 100%')
   expect(published.size).toBe(23)
-  expect(sent).toBe(4)
 })
 
 test('approves more questions than one request may hold', async () => {
@@ -277,7 +293,11 @@ test('approves more questions than one request may hold', async () => {
     }),
     'POST admin/question-approvals': () => ({ data: {} }),
   })
-  render(<PlacementQuestionsPage request={request} locale="en-US" />)
+  render(
+    <ApprovalProvider locale="en-US">
+      <PlacementQuestionsPage request={request} locale="en-US" />
+    </ApprovalProvider>,
+  )
   await user.click(
     await screen.findByRole('button', { name: 'Approve these 123 questions' }),
   )
@@ -286,7 +306,7 @@ test('approves more questions than one request may hold', async () => {
     calls
       .filter((call) => call.path === 'POST admin/question-approvals')
       .map((call) => JSON.parse(String(call.body)).version_ids as string[])
-  await waitFor(() => expect(sent()).toHaveLength(2))
-  expect(sent().map((group) => group.length)).toEqual([100, 23])
+  await screen.findByText('123/123 · 100%')
+  expect(Math.max(...sent().map((group) => group.length))).toBe(16)
   expect(new Set(sent().flat()).size).toBe(123)
 })

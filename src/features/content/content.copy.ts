@@ -44,7 +44,6 @@ const en = {
     confirm: (n: number) =>
       `You have read these ${n} questions and they are right? An approved question can no longer be changed.`,
     yes: 'Yes, approve',
-    approved: (n: number) => `${n} questions approved.`,
     none: 'Nothing is waiting here.',
     noneHint: 'Choose another subject or level, or show everything.',
   },
@@ -75,8 +74,6 @@ const en = {
     allConfirm: (n: number) =>
       `Publish ${n} lessons with all their exercises? A published lesson can no longer be changed, only replaced.`,
     allYes: 'Yes, publish all',
-    allDone: (n: number) => `${n} lessons published.`,
-    progress: (n: number, all: number) => `Publishing ${n} of ${all}…`,
   },
   curriculum: {
     title: 'Curriculum',
@@ -142,7 +139,6 @@ const vi: ContentCopy = {
     confirm: (n) =>
       `Bạn đã đọc ${n} câu này và thấy đúng chứ? Câu đã duyệt thì không sửa được nữa.`,
     yes: 'Đúng, duyệt',
-    approved: (n) => `Đã duyệt ${n} câu hỏi.`,
     none: 'Không có gì đang chờ ở đây.',
     noneHint: 'Chọn phần khác, cấp độ khác hoặc hiển thị tất cả.',
   },
@@ -173,8 +169,6 @@ const vi: ContentCopy = {
     allConfirm: (n) =>
       `Đăng ${n} bài cùng toàn bộ bài tập? Bài đã đăng thì không sửa được, chỉ thay bằng bản mới.`,
     allYes: 'Đúng, đăng hết',
-    allDone: (n) => `Đã đăng ${n} bài học.`,
-    progress: (n, all) => `Đang đăng ${n}/${all}…`,
   },
   curriculum: {
     title: 'Chương trình học',

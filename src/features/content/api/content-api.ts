@@ -205,20 +205,11 @@ export function createContentApi(request: AuthorizedApiRequest) {
     },
     lessons: (signal?: AbortSignal) =>
       readAll((path) => get(path, signal), 'admin/lessons', lessonSummary),
-    lesson: async (versionId: string, signal?: AbortSignal) =>
+    lesson: async (versionId: string) =>
       lesson(
         record(
-          await get(
-            `admin/lesson-versions/${encodeURIComponent(versionId)}`,
-            signal,
-          ),
+          await get(`admin/lesson-versions/${encodeURIComponent(versionId)}`),
         ).data,
-      ),
-    releaseLesson: (versionId: string, key: string) =>
-      post(
-        `admin/lesson-versions/${encodeURIComponent(versionId)}/release`,
-        undefined,
-        key,
       ),
     /** All of these lessons are published, or none. */
     releaseLessons: (versionIds: string[], key: string) =>

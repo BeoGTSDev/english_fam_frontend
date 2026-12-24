@@ -90,7 +90,6 @@ const en = {
     confirm: (n: number) =>
       `You have read these ${n} tasks and they are right? An approved task can no longer be changed.`,
     yes: 'Yes, approve',
-    allDone: (n: number) => `${n} tasks approved.`,
     none: 'No task is waiting here.',
     noneHint: 'Choose another grade, or show everything.',
   },
@@ -188,7 +187,6 @@ const vi: WritingCopy = {
     confirm: (n) =>
       `Bạn đã đọc ${n} đề này và thấy đúng chứ? Đề đã duyệt thì không sửa được nữa.`,
     yes: 'Đúng, duyệt',
-    allDone: (n) => `Đã duyệt ${n} đề viết.`,
     none: 'Không có đề nào đang chờ ở đây.',
     noneHint: 'Chọn lớp khác hoặc hiển thị tất cả.',
   },
