@@ -4,8 +4,16 @@ export type ContentStatus =
   | 'APPROVED'
   | 'PUBLISHED'
   | 'DEPRECATED'
-export type Area = 'VOC' | 'GRM' | 'REA' | 'LIS'
-export const areas: readonly Area[] = ['VOC', 'GRM', 'REA', 'LIS']
+export type Area = 'VOC' | 'GRM' | 'REA' | 'LIS' | 'PRO' | 'SPK' | 'WRI'
+export const areas: readonly Area[] = [
+  'VOC',
+  'GRM',
+  'REA',
+  'LIS',
+  'PRO',
+  'SPK',
+  'WRI',
+]
 
 export interface Skill {
   code: string
@@ -23,6 +31,8 @@ export interface Question {
   status: ContentStatus
   text: string
   listen: { text: string; rate: number } | null
+  /** The answers that count as right when the Student speaks or types. */
+  answers: string[] | null
   options: Option[]
   correct: string | null
   skills: Skill[]
@@ -45,6 +55,8 @@ export interface LessonExercise {
   type: string
   text: string
   listen: { text: string; rate: number } | null
+  /** The answers that count as right when the Student speaks or types. */
+  answers: string[] | null
   options: Option[]
   correct: string | null
   explanation: { en: string; vi: string } | null

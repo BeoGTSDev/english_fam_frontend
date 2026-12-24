@@ -72,6 +72,11 @@ const copy = {
     grammar: 'Grammar',
     reading: 'Reading',
     listening: 'Listening',
+    microphone:
+      'Some questions are for speaking. Try the microphone here, so the browser asks for permission before the test starts.',
+    pronunciation: 'Pronunciation',
+    speaking: 'Speaking',
+    writing: 'Writing',
     sound:
       'Some questions are for listening. Turn the sound on and try it here first.',
     high: 'High',
@@ -155,6 +160,11 @@ const copy = {
     grammar: 'Ngữ pháp',
     reading: 'Đọc hiểu',
     listening: 'Nghe',
+    microphone:
+      'Có một số câu cần nói. Hãy thử micro ở đây để trình duyệt xin phép trước khi vào bài.',
+    pronunciation: 'Phát âm',
+    speaking: 'Nói',
+    writing: 'Viết',
     sound: 'Có một số câu cần nghe. Hãy bật âm thanh và nghe thử ở đây trước.',
     high: 'Cao',
     medium: 'Trung bình',

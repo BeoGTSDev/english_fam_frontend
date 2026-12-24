@@ -159,6 +159,8 @@ export function PlacementQuestionsPage({
                       <Listen script={item.listen} language={language} reveal />
                     )}
                     <AnswerKey
+                      answers={item.answers}
+                      answersLabel={c.accepted}
                       options={item.options}
                       correct={item.correct}
                       label={c.answer}

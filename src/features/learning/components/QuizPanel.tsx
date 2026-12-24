@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { useLoad } from '../../../shared/hooks/useLoad'
+import type { GivenAnswer } from '../../../shared/question/answer'
 import type { AppLanguage } from '../../../shared/i18n/language'
 import { AppError } from '../../../shared/errors/app-error'
 import {
@@ -42,7 +43,7 @@ export function QuizPanel({
       [api, sessionId],
     ),
   )
-  const [answers, setAnswers] = useState<Record<string, string>>({})
+  const [answers, setAnswers] = useState<Record<string, GivenAnswer>>({})
   const [result, setResult] = useState<QuizResult | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -65,7 +66,9 @@ export function QuizPanel({
   const left = questions.filter((item) => !answers[item.id]).length
 
   const send = async () => {
-    const key = JSON.stringify(answers)
+    const key = JSON.stringify(
+      questions.map((item) => answers[item.id] ?? null),
+    )
     if (sent.current?.answers !== key)
       sent.current = { answers: key, id: crypto.randomUUID() }
     setBusy(true)
@@ -119,7 +122,14 @@ export function QuizPanel({
               <ChoiceQuestion
                 question={question}
                 number={index + 1}
-                selected={result.feedback[question.id]?.selectedKey ?? ''}
+                selected={
+                  question.open
+                    ? (answers[question.id] ?? null)
+                    : {
+                        option_key:
+                          result.feedback[question.id]?.selectedKey ?? '',
+                      }
+                }
                 onSelect={() => {}}
                 feedback={result.feedback[question.id]}
                 language={language}
@@ -152,9 +162,11 @@ export function QuizPanel({
           <ChoiceQuestion
             question={question}
             number={index + 1}
-            selected={answers[question.id] ?? ''}
-            onSelect={(option) =>
-              setAnswers((current) => ({ ...current, [question.id]: option }))
+            selected={answers[question.id] ?? null}
+            onSelect={(answer) =>
+              setAnswers(({ [question.id]: _old, ...others }) =>
+                answer ? { ...others, [question.id]: answer } : others,
+              )
             }
             disabled={busy}
             language={language}

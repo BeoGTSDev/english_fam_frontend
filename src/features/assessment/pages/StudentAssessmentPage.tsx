@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { languageOf } from '../../../shared/i18n/language'
+import { optionOf, type GivenAnswer } from '../../../shared/question/answer'
+import { OpenAnswer } from '../../../shared/ui/OpenAnswer'
 import { Listen } from '../../../shared/ui/Speak'
 import { Button, focusRing } from '../../../shared/ui/ui'
 import { assessmentCopy } from '../assessment.copy'
@@ -18,10 +20,11 @@ export function StudentAssessmentPage({
 }) {
   const c = assessmentCopy(locale)
   const state = useAssessmentController(request),
-    [option, setOption] = useState(''),
+    [answer, setAnswer] = useState<GivenAnswer | null>(null),
+    [trial, setTrial] = useState<GivenAnswer | null>(null),
     heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    setOption('')
+    setAnswer(null)
     heading.current?.focus()
   }, [state.item?.exam_question_id])
   const minutes =
@@ -63,7 +66,11 @@ export function StudentAssessmentPage({
       ) : state.item ? (
         <>
           <div className="my-5 flex flex-wrap items-center justify-between gap-3">
-            <h3 tabIndex={-1} ref={heading} className="text-lg font-semibold">
+            <h3
+              tabIndex={-1}
+              ref={heading}
+              className="text-lg font-semibold outline-none"
+            >
               {c.question} {state.item.sequence_no}
             </h3>
             <p className="font-mono">
@@ -74,8 +81,8 @@ export function StudentAssessmentPage({
           <form
             onSubmit={(event) => {
               event.preventDefault()
-              if (option || state.pending)
-                void state.submit(state.pending?.option ?? option)
+              const given = state.pending?.answer ?? answer
+              if (given) void state.submit(given)
             }}
           >
             <fieldset
@@ -99,7 +106,19 @@ export function StudentAssessmentPage({
                   language={languageOf(locale)}
                 />
               )}
-              <p className="text-sm text-ink-soft">{c.choose}</p>
+              {state.item.prompt.open ? (
+                <OpenAnswer
+                  key={state.item.exam_question_id}
+                  id={state.item.exam_question_id}
+                  open={state.item.prompt.open}
+                  value={state.pending?.answer ?? answer}
+                  onChange={setAnswer}
+                  disabled={state.busy || !!state.pending}
+                  language={languageOf(locale)}
+                />
+              ) : (
+                <p className="text-sm text-ink-soft">{c.choose}</p>
+              )}
               {state.item.options.map((o) => (
                 <label
                   key={o.option_key}
@@ -109,8 +128,10 @@ export function StudentAssessmentPage({
                     type="radio"
                     name="assessment-option"
                     value={o.option_key}
-                    checked={(state.pending?.option ?? option) === o.option_key}
-                    onChange={() => setOption(o.option_key)}
+                    checked={
+                      optionOf(state.pending?.answer ?? answer) === o.option_key
+                    }
+                    onChange={() => setAnswer({ option_key: o.option_key })}
                     className="mt-1 size-4 accent-action"
                   />
                   <span className="whitespace-pre-wrap">{o.text}</span>
@@ -127,19 +148,21 @@ export function StudentAssessmentPage({
                 type="submit"
                 disabled={
                   state.busy ||
-                  (!option && !state.pending) ||
+                  (!answer && !state.pending) ||
                   state.remaining === 0
                 }
               >
                 {state.pending ? c.retryAnswer : c.answer}
               </Button>
-              <Button
-                kind="secondary"
-                disabled={state.busy}
-                onClick={() => void state.resume()}
-              >
-                {c.retry}
-              </Button>
+              {(state.error || state.pending || state.remaining === 0) && (
+                <Button
+                  kind="secondary"
+                  disabled={state.busy}
+                  onClick={() => void state.resume()}
+                >
+                  {c.retry}
+                </Button>
+              )}
             </div>
           </form>
         </>
@@ -159,6 +182,17 @@ export function StudentAssessmentPage({
           <div className="space-y-3 rounded-xl bg-brand-subtle p-4">
             <p>{c.sound}</p>
             <Listen script={soundCheck} language={languageOf(locale)} />
+          </div>
+          <div className="space-y-3 rounded-xl bg-brand-subtle p-4">
+            <p>{c.microphone}</p>
+            <OpenAnswer
+              id="microphone-check"
+              open={{ kind: 'speak', words: 'I am ready.' }}
+              value={trial}
+              onChange={setTrial}
+              disabled={state.busy}
+              language={languageOf(locale)}
+            />
           </div>
           <p className="text-sm text-ink-soft">{c.retention}</p>
           {state.error && (
