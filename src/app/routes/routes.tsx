@@ -29,6 +29,7 @@ import {
   StudentWritingPage,
   WritingTaskPage,
 } from '../../features/writing'
+import { WordGamePage, WordPracticePage, WordsPage } from '../../features/words'
 import type { AppRole, AppRouteDefinition, RouteContext } from './route.types'
 
 const profile = { en: 'My profile', vi: 'Hồ sơ của tôi' }
@@ -128,6 +129,29 @@ export const routes: readonly AppRouteDefinition[] = [
     icon: 'repeat',
     label: { en: 'Review', vi: 'Ôn tập' },
     render: (context) => <ReviewPage {...context} />,
+  },
+  {
+    path: '/words',
+    role: 'STUDENT',
+    icon: 'letters',
+    label: { en: 'Vocabulary', vi: 'Từ vựng' },
+    render: (context) => <WordsPage {...context} />,
+  },
+  {
+    path: '/word-practice',
+    parent: '/words',
+    role: 'STUDENT',
+    icon: 'letters',
+    label: { en: 'Word review', vi: 'Ôn từ vựng' },
+    render: (context) => <WordPracticePage {...context} />,
+  },
+  {
+    path: '/word-game',
+    parent: '/words',
+    role: 'STUDENT',
+    icon: 'game',
+    label: { en: 'Word game', vi: 'Trò chơi về từ' },
+    render: (context) => <WordGamePage key={context.param} {...context} />,
   },
   {
     path: '/writing',

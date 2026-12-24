@@ -63,6 +63,8 @@ const day = {
   answers: 4,
   correct_answers: 1,
   texts_handed_in: 0,
+  words_answered: 0,
+  games_played: 0,
   points: 8,
   goal: 10,
   goal_reached: false,
@@ -88,6 +90,7 @@ const answers = {
     plan: { actions: [] },
     activity,
     rewards,
+    words_due: 0,
     lessons: { completed: 1, available: 2 },
     mastery: { learning: 1, needs_review: 0, mastered: 0 },
   },
@@ -127,6 +130,7 @@ const answers = {
         answers: 5,
         correct_answers: 4,
         texts_handed_in: 1,
+        words_answered: 3,
         days: [day],
         lessons: [{ name_en: 'Colours', name_vi: 'Màu sắc' }],
         strong: [{ name_en: 'Numbers', name_vi: 'Số' }],
@@ -140,6 +144,7 @@ const answers = {
         answers: 5,
         correct_answers: 4,
         texts_handed_in: 1,
+        words_answered: 3,
         days: [day],
         lessons: [{ name_en: 'Colours', name_vi: 'Màu sắc' }],
         strong: [{ name_en: 'Numbers', name_vi: 'Số' }],
@@ -153,6 +158,7 @@ const answers = {
         answers: 5,
         correct_answers: 4,
         texts_handed_in: 1,
+        words_answered: 3,
         days: [day],
         lessons: [{ name_en: 'Colours', name_vi: 'Màu sắc' }],
         strong: [{ name_en: 'Numbers', name_vi: 'Số' }],
@@ -187,6 +193,7 @@ it('shows alerts, results and progress of one student', async () => {
   screen.getByText('Numbers')
   screen.getByText('4/5')
   screen.getByText('1 text handed in')
+  screen.getByText('3 words reviewed')
   expect(screen.queryByText('Needs practice')).toBeNull()
   expect(screen.queryByText('Change the goal')).toBeNull()
 })

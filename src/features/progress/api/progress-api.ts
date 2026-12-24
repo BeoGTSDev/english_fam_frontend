@@ -49,6 +49,8 @@ const day = (value: unknown): StudyDay => {
     answers: count(row.answers),
     correct: count(row.correct_answers),
     texts: count(row.texts_handed_in),
+    words: count(row.words_answered),
+    games: count(row.games_played),
     points: count(row.points),
     goal: count(row.goal),
     goalReached: flag(row.goal_reached),
@@ -67,10 +69,13 @@ const rewards = (value: unknown): Rewards => {
   const row = record(value)
   return {
     stars: count(row.stars),
-    badges: list(row.badges).map((item) => {
+    // A badge that this version of the page does not know yet is left out.
+    badges: list(row.badges).flatMap((item) => {
       const badge = record(item)
+      const code = badgeCodes.find((name) => name === badge.code)
+      if (!code) return []
       return {
-        code: oneOf(badge.code, badgeCodes),
+        code,
         value: count(badge.value),
         target: count(badge.target),
         earned: flag(badge.earned),
@@ -90,6 +95,7 @@ const week = (value: unknown): Week => {
     answers: count(row.answers),
     correct: count(row.correct_answers),
     texts: count(row.texts_handed_in),
+    words: count(row.words_answered),
     days: list(row.days).map(day),
     lessons: names(row.lessons),
     strong: names(row.strong),
@@ -122,6 +128,7 @@ export const overview = (value: unknown): Overview => {
     plan: list(record(row.plan).actions).map(action),
     activity: activity(row.activity),
     rewards: rewards(row.rewards),
+    wordsDue: count(row.words_due),
     lessons: {
       completed: count(lessons.completed),
       available: count(lessons.available),

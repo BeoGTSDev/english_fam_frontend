@@ -71,6 +71,7 @@ export function WeekSection({
             )}
           </dl>
         )}
+        {week.words > 0 && <p className="font-medium">{w.words(week.words)}</p>}
         {week.texts > 0 && <p className="font-medium">{w.texts(week.texts)}</p>}
       </Card>
       {week.studyDays > 0 && (

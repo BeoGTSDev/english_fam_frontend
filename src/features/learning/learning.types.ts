@@ -35,6 +35,9 @@ export interface Choice {
   listen: { text: string; rate: number } | null
   open: OpenPrompt | null
   options: { key: string; text: string }[]
+  /** The question is in the language of the page, not in English. */
+  textIn?: 'page'
+  optionsIn?: 'vi'
 }
 export interface Feedback {
   correct: boolean

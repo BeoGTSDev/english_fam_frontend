@@ -12,6 +12,8 @@ const day = {
   answers: 8,
   correct_answers: 7,
   texts_handed_in: 0,
+  words_answered: 0,
+  games_played: 0,
   points: 8,
   goal: 10,
   goal_reached: false,
