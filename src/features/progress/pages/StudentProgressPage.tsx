@@ -6,6 +6,7 @@ import { LoadFailed, Loading, PageHeader } from '../../../shared/ui/ui'
 import { createProgressApi } from '../api/progress-api'
 import { AbilitySection } from '../components/AbilitySection'
 import { ActivityCard } from '../components/ActivityCard'
+import { BadgesSection } from '../components/BadgesSection'
 import { CoverageSection } from '../components/CoverageSection'
 import { ResultsSection } from '../components/ResultsSection'
 import { SkillsSection } from '../components/SkillsSection'
@@ -43,9 +44,11 @@ export function StudentProgressPage({
         <>
           <ActivityCard
             activity={all.value.progress.activity}
+            stars={all.value.progress.rewards.stars}
             locale={locale}
             c={c}
           />
+          <BadgesSection badges={all.value.progress.rewards.badges} c={c} />
           <SkillsSection
             progress={all.value.progress}
             language={language}

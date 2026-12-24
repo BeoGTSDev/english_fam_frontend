@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { AuthorizedApiRequest } from '../../shared/api/api-client'
 import { AppError } from '../../shared/errors/app-error'
@@ -61,6 +62,17 @@ const day = {
   lessons_completed: 0,
   answers: 4,
   correct_answers: 1,
+  texts_handed_in: 0,
+  points: 8,
+  goal: 10,
+  goal_reached: false,
+}
+const rewards = {
+  stars: 2,
+  badges: [
+    { code: 'FIRST_LESSON', value: 1, target: 1, earned: true },
+    { code: 'STREAK_3', value: 2, target: 3, earned: false },
+  ],
 }
 const activity = {
   today: day,
@@ -75,6 +87,7 @@ const answers = {
     placement_state: 'OVERRIDDEN',
     plan: { actions: [] },
     activity,
+    rewards,
     lessons: { completed: 1, available: 2 },
     mastery: { learning: 1, needs_review: 0, mastered: 0 },
   },
@@ -103,7 +116,50 @@ const answers = {
       },
     ],
   },
-  [`${base}/progress`]: { activity, domains: [], skills: [] },
+  [`${base}/progress`]: { activity, rewards, domains: [], skills: [] },
+  [`${base}/weeks`]: {
+    weeks: [
+      {
+        starts_on: '2027-01-04',
+        ends_on: '2027-01-10',
+        study_days: 0,
+        stars: 1,
+        answers: 5,
+        correct_answers: 4,
+        texts_handed_in: 1,
+        days: [day],
+        lessons: [{ name_en: 'Colours', name_vi: 'Màu sắc' }],
+        strong: [{ name_en: 'Numbers', name_vi: 'Số' }],
+        to_practise: [],
+      },
+      {
+        starts_on: '2026-12-28',
+        ends_on: '2027-01-03',
+        study_days: 2,
+        stars: 1,
+        answers: 5,
+        correct_answers: 4,
+        texts_handed_in: 1,
+        days: [day],
+        lessons: [{ name_en: 'Colours', name_vi: 'Màu sắc' }],
+        strong: [{ name_en: 'Numbers', name_vi: 'Số' }],
+        to_practise: [],
+      },
+      {
+        starts_on: '2026-12-21',
+        ends_on: '2026-12-27',
+        study_days: 2,
+        stars: 1,
+        answers: 5,
+        correct_answers: 4,
+        texts_handed_in: 1,
+        days: [day],
+        lessons: [{ name_en: 'Colours', name_vi: 'Màu sắc' }],
+        strong: [{ name_en: 'Numbers', name_vi: 'Số' }],
+        to_practise: [],
+      },
+    ],
+  },
   [`${base}/ability`]: {
     state: 'NOT_ASSESSED',
     assessed_at: null,
@@ -122,6 +178,17 @@ it('shows alerts, results and progress of one student', async () => {
   expect(screen.getByText(/03\/01\/2027 · 4 of 4 correct/)).toBeDefined()
   expect(screen.getByText(/Not counted; can be taken again/)).toBeDefined()
   expect(screen.getByText('No placement result yet.')).toBeDefined()
+  // The week that just began has nothing yet; the one before does.
+  screen.getByText('No study in this week.')
+  await userEvent.click(screen.getByRole('combobox', { name: /Week/ }))
+  screen.getByRole('option', { name: '21/12 – 27/12' })
+  await userEvent.click(screen.getByRole('option', { name: 'Last week' }))
+  screen.getByText('Colours')
+  screen.getByText('Numbers')
+  screen.getByText('4/5')
+  screen.getByText('1 text handed in')
+  expect(screen.queryByText('Needs practice')).toBeNull()
+  expect(screen.queryByText('Change the goal')).toBeNull()
 })
 
 it('shows nothing about a student who is not linked', async () => {

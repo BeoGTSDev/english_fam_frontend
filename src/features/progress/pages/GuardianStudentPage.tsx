@@ -12,11 +12,12 @@ import {
 } from '../../../shared/ui/ui'
 import { createProgressApi } from '../api/progress-api'
 import { AbilitySection } from '../components/AbilitySection'
-import { ActivityCard } from '../components/ActivityCard'
+import { BadgesSection } from '../components/BadgesSection'
 import { CoverageSection } from '../components/CoverageSection'
 import { ResultsSection } from '../components/ResultsSection'
 import { SkillsSection } from '../components/SkillsSection'
 import { StatRow } from '../components/StatRow'
+import { WeekSection } from '../components/WeekSection'
 import { progressCopy } from '../progress.copy'
 
 export function GuardianStudentPage({
@@ -40,7 +41,7 @@ export function GuardianStudentPage({
           signal,
           `guardian/students/${encodeURIComponent(param)}`,
         )
-        const [overview, alerts, results, progress, ability, coverage] =
+        const [overview, alerts, results, progress, ability, coverage, weeks] =
           await Promise.all([
             api.overview(),
             api.alerts(),
@@ -48,8 +49,9 @@ export function GuardianStudentPage({
             api.progress(),
             api.ability(),
             api.coverage(),
+            api.weeks(),
           ])
-        return { overview, alerts, results, progress, ability, coverage }
+        return { overview, alerts, results, progress, ability, coverage, weeks }
       },
       [request, param],
     ),
@@ -74,7 +76,8 @@ export function GuardianStudentPage({
         )}
       </div>
     )
-  const { overview, alerts, results, progress, ability, coverage } = all.value
+  const { overview, alerts, results, progress, ability, coverage, weeks } =
+    all.value
   return (
     <div className="space-y-6">
       <div>
@@ -112,14 +115,18 @@ export function GuardianStudentPage({
           </ul>
         )}
       </section>
-      <ActivityCard activity={progress.activity} locale={locale} c={c} />
-      <StatRow
-        lessons={overview.lessons.completed}
-        mastered={overview.mastery.mastered}
-        learning={overview.mastery.learning}
-        review={overview.mastery.needsReview}
-        c={c}
-      />
+      <WeekSection weeks={weeks} locale={locale} c={c} />
+      <section className="space-y-3">
+        <h3 className="text-lg font-semibold">{g.soFar}</h3>
+        <StatRow
+          lessons={overview.lessons.completed}
+          mastered={overview.mastery.mastered}
+          learning={overview.mastery.learning}
+          review={overview.mastery.needsReview}
+          c={c}
+        />
+      </section>
+      <BadgesSection badges={progress.rewards.badges} earnedOnly c={c} />
       <ResultsSection results={results} locale={locale} c={c} />
       <SkillsSection progress={progress} language={language} c={c} />
       <AbilitySection ability={ability} c={c} />
