@@ -48,7 +48,7 @@ export function OptionList({
         id={`${id}-list`}
         role="listbox"
         aria-labelledby={`${id}-label`}
-        className="max-h-68 overflow-y-auto overscroll-contain p-1.5 [scrollbar-width:thin]"
+        className="max-h-68 overflow-y-auto overscroll-contain p-1.5 empty:hidden [scrollbar-width:thin]"
       >
         {options.map((option, index) => (
           <li

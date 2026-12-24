@@ -331,3 +331,11 @@ export function Brand({ href }: { href?: string }) {
     </Tag>
   )
 }
+
+/** The words beside it say what is being waited for. */
+export const Spinner = ({ className = '' }: { className?: string }) => (
+  <span
+    aria-hidden="true"
+    className={`size-5 shrink-0 rounded-full border-2 border-current border-r-transparent motion-safe:animate-spin ${className}`}
+  />
+)

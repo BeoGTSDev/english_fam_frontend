@@ -480,6 +480,8 @@ it('fills in an address found on the map, or typed by hand', async () => {
   await new Promise((done) => setTimeout(done, 600))
   expect(searchAddress).not.toHaveBeenCalled()
   await user.type(field, 'u A')
+  // It says at once that it is looking.
+  screen.getByText(/Đang tìm/)
   await user.click(await screen.findByRole('option', { name: /1 Đường Mẫu/ }))
   // One pause, one search; the chosen text is not searched again.
   expect(field.value).toBe('1 Đường Mẫu, Phường Mới, Tỉnh A')

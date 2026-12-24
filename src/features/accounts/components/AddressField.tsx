@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { OptionList } from '../../../shared/ui/Select'
-import { Field, fieldClass } from '../../../shared/ui/ui'
+import { Field, fieldClass, Spinner } from '../../../shared/ui/ui'
 import type { FoundAddress } from '../accounts.types'
 import type { AccountsApi } from '../api/accounts-api'
 import type { FieldProps } from './PersonFields'
 
-/** The free searches are limited, so it waits for a pause and a few letters. */
-const pauseMs = 500
+/** The free searches are limited, so it waits for a short pause and a few letters. */
+const pauseMs = 250
 const fewestLetters = 5
 
 const whole = ({ name, area }: FoundAddress) =>
@@ -32,6 +32,11 @@ export function AddressField({
   const [places, setPlaces] = useState<FoundAddress[]>([])
   const [active, setActive] = useState(-1)
   const [unavailable, setUnavailable] = useState(false)
+  /** The text whose places are shown. */
+  const [answered, setAnswered] = useState('')
+  const text = typed.trim().replace(/\s+/g, ' ')
+  const wanted = !unavailable && text.length >= fewestLetters
+  const searching = wanted && answered !== text
   const known = useRef(new Map<string, FoundAddress[]>())
   const list = useRef<HTMLUListElement>(null)
   const show = (found: FoundAddress[]) => {
@@ -40,8 +45,7 @@ export function AddressField({
   }
 
   useEffect(() => {
-    const text = typed.trim().replace(/\s+/g, ' ')
-    if (unavailable || text.length < fewestLetters) return
+    if (!wanted) return
     const stop = new AbortController()
     const search = async () => {
       let found = known.current.get(text) ?? null
@@ -54,19 +58,24 @@ export function AddressField({
       if (found) known.current.set(text, found)
       else setUnavailable(true)
       show(found ?? [])
+      setAnswered(text)
     }
-    const waiting = setTimeout(() => void search(), pauseMs)
+    const waiting = setTimeout(
+      () => void search(),
+      known.current.has(text) ? 0 : pauseMs,
+    )
     return () => {
       clearTimeout(waiting)
       stop.abort()
     }
-  }, [api, typed, unavailable])
+  }, [api, text, wanted])
   useEffect(() => {
     if (places.length) list.current?.scrollIntoView?.({ block: 'nearest' })
   }, [places])
 
   const close = () => {
     setTyped('')
+    setAnswered('')
     show([])
   }
   const pick = (index: number) => {
@@ -109,7 +118,7 @@ export function AddressField({
           onKeyDown={onKeyDown}
         />
       </Field>
-      {places.length > 0 && (
+      {(searching || places.length > 0) && (
         <div onMouseDown={(event) => event.preventDefault()}>
           <OptionList
             ref={list}
@@ -131,8 +140,12 @@ export function AddressField({
               </>
             ))}
             footer={
-              <p className="border-t border-line-soft px-4 py-2 text-sm text-ink-soft">
-                {c.mapData}
+              <p
+                role="status"
+                className="flex min-h-11 items-center gap-2 border-t border-line-soft px-4 py-2 text-sm text-ink-soft [ul:empty+&]:border-t-0"
+              >
+                {searching && <Spinner className="text-action" />}
+                {searching ? c.mapSearching : c.mapData}
               </p>
             }
           />
