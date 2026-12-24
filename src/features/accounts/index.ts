@@ -1,4 +1,5 @@
 export { AccountsPage } from './pages/AccountsPage'
 export { AssignmentsPage } from './pages/AssignmentsPage'
+export { MyAccountPage } from './pages/MyAccountPage'
 export { createAccountsApi } from './api/accounts-api'
 export type { Account } from './accounts.types'

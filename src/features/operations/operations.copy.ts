@@ -31,7 +31,8 @@ const en = {
   actions: {
     ACCOUNT_PROVISIONED: 'Account created',
     ACCOUNT_PROVISION_FAILED: 'Creating an account',
-    ACCOUNT_STATUS_CHANGED: 'Account paused or reopened',
+    ACCOUNT_STATUS_CHANGED: 'Account paused, deleted or restored',
+    ACCOUNT_PASSWORD_RESET: 'New password set',
     STUDENT_GRADE_CHANGED: 'School grade changed',
     GUARDIAN_ASSIGNMENT_CREATED: 'Guardian linked to a student',
     GUARDIAN_ASSIGNMENT_REVOKED: 'Guardian link removed',
@@ -84,7 +85,8 @@ const vi: typeof en = {
   actions: {
     ACCOUNT_PROVISIONED: 'Tạo tài khoản',
     ACCOUNT_PROVISION_FAILED: 'Tạo tài khoản',
-    ACCOUNT_STATUS_CHANGED: 'Tạm dừng hoặc mở lại tài khoản',
+    ACCOUNT_STATUS_CHANGED: 'Tạm dừng, xóa hoặc mở lại tài khoản',
+    ACCOUNT_PASSWORD_RESET: 'Đặt mật khẩu mới',
     STUDENT_GRADE_CHANGED: 'Đổi lớp của học sinh',
     GUARDIAN_ASSIGNMENT_CREATED: 'Gán phụ huynh cho học sinh',
     GUARDIAN_ASSIGNMENT_REVOKED: 'Bỏ gán phụ huynh',

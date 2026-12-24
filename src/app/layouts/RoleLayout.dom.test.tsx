@@ -63,10 +63,7 @@ it('moves between Admin pages, marks the current one and moves focus', async () 
 })
 
 it.each([
-  [
-    'STUDENT',
-    ['#/home', '#/path', '#/review', '#/progress', '#/placement', '#/profile'],
-  ],
+  ['STUDENT', ['#/home', '#/path', '#/review', '#/progress', '#/placement']],
   ['GUARDIAN', ['#/students']],
 ] as const)('shows %s only its own pages', (role, own) => {
   window.location.hash = '#/accounts'
@@ -75,8 +72,11 @@ it.each([
   expect(screen.queryByText('Create an account')).toBeNull()
 })
 
-it('follows the account language', () => {
+it('follows the account language', async () => {
   show('GUARDIAN', 'vi-VN')
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Tùy chọn tài khoản' }),
+  )
   expect(screen.getByRole('button', { name: 'Đăng xuất' })).toBeDefined()
   expect(screen.getByRole('navigation', { name: 'Menu chính' })).toBeDefined()
 })
@@ -90,3 +90,31 @@ it('opens the phone menu as a dialog and closes it after a choice', async () => 
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   expect(screen.getByRole('main').getAttribute('aria-label')).toBe('Accounts')
 })
+
+it.each(['ADMIN', 'GUARDIAN'] as const)(
+  'keeps the %s profile and sign out behind one account button',
+  async (role) => {
+    const user = userEvent.setup()
+    show(role)
+    const button = screen.getByRole('button', { name: 'Account options' })
+    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull()
+    await user.click(button)
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeDefined()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull()
+    expect(document.activeElement).toBe(button)
+    await user.click(button)
+    await user.click(screen.getByRole('main'))
+    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull()
+    await user.click(button)
+    await user.click(screen.getByRole('link', { name: 'View profile' }))
+    await waitFor(() =>
+      expect(screen.getByRole('main').getAttribute('aria-label')).toBe(
+        'My profile',
+      ),
+    )
+    expect(
+      within(screen.getByRole('main')).getByText('Synthetic'),
+    ).toBeDefined()
+  },
+)

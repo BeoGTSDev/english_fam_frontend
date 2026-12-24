@@ -4,6 +4,7 @@ import { AppError } from '../../shared/errors/app-error'
 
 const en = {
   accounts: 'Accounts',
+  myProfile: 'My profile',
   accountsIntro:
     'Only an administrator can create accounts. Give each person their email and password yourself.',
   create: 'Create an account',
@@ -122,6 +123,7 @@ const en = {
 export type AccountsCopy = typeof en
 const vi: AccountsCopy = {
   accounts: 'Tài khoản',
+  myProfile: 'Hồ sơ của tôi',
   accountsIntro:
     'Chỉ quản trị viên tạo được tài khoản. Bạn tự đưa email và mật khẩu cho từng người.',
   create: 'Tạo tài khoản',

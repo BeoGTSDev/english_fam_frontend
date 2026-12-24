@@ -21,6 +21,8 @@ export interface AppRouteDefinition {
   group?: Record<AppLanguage, string>
   /** Set on a page that opens from another one and has no menu entry. */
   parent?: string
+  /** Opens from the account button instead of the main menu. */
+  fromAccount?: true
   render: (context: RouteContext) => ReactNode
 }
 

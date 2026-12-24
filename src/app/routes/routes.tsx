@@ -1,4 +1,8 @@
-import { AccountsPage, AssignmentsPage } from '../../features/accounts'
+import {
+  AccountsPage,
+  AssignmentsPage,
+  MyAccountPage,
+} from '../../features/accounts'
 import {
   AssessmentReviewPage,
   StudentAssessmentPage,
@@ -21,10 +25,11 @@ import {
   StudentProfilePage,
   StudentProgressPage,
 } from '../../features/progress'
-import type { AppRole, AppRouteDefinition } from './route.types'
+import type { AppRole, AppRouteDefinition, RouteContext } from './route.types'
 
 const access = { en: 'Access management', vi: 'Quản lý truy cập' }
 const content = { en: 'Learning content', vi: 'Nội dung học' }
+const profile = { en: 'My profile', vi: 'Hồ sơ của tôi' }
 const home = { en: 'Home', vi: 'Trang chủ' }
 
 /** The first route of each role is its entry page. */
@@ -137,11 +142,22 @@ export const routes: readonly AppRouteDefinition[] = [
   },
   {
     path: '/profile',
+    fromAccount: true,
     role: 'STUDENT',
     icon: 'user',
-    label: { en: 'My profile', vi: 'Hồ sơ của tôi' },
+    label: profile,
     render: (context) => <StudentProfilePage {...context} />,
   },
+  ...(['ADMIN', 'GUARDIAN'] as const).map((role) => ({
+    path: '/profile',
+    fromAccount: true as const,
+    role,
+    icon: 'user' as const,
+    label: profile,
+    render: (context: RouteContext) => (
+      <MyAccountPage {...context} role={role} />
+    ),
+  })),
   {
     path: '/students',
     role: 'GUARDIAN',
@@ -160,7 +176,9 @@ export const routes: readonly AppRouteDefinition[] = [
 ]
 
 export const routesFor = (role: AppRole) =>
-  routes.filter((route) => route.role === role && !route.parent)
+  routes.filter(
+    (route) => route.role === role && !route.parent && !route.fromAccount,
+  )
 
 /** An unknown path, or one of another role, opens the role's entry page. */
 export const resolveRoute = (role: AppRole, path: string) => {

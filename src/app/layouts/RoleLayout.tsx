@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { languageOf, type AppLanguage } from '../../shared/i18n/language'
 import { Dialog } from '../../shared/ui/Dialog'
 import { Icon } from '../../shared/ui/Icon'
-import { Avatar, Brand, Button, focusRing } from '../../shared/ui/ui'
+import { Brand, focusRing } from '../../shared/ui/ui'
 import type {
   AppRole,
   AppRouteDefinition,
@@ -10,6 +10,7 @@ import type {
 } from '../routes/route.types'
 import { resolveRoute, routesFor } from '../routes/routes'
 import { useHashPath } from '../routes/useHashPath'
+import { AccountMenu } from './AccountMenu'
 
 const copy = {
   en: {
@@ -17,6 +18,8 @@ const copy = {
     open: 'Open menu',
     close: 'Close menu',
     skip: 'Skip to content',
+    account: 'Account options',
+    profile: 'View profile',
     signOut: 'Sign out',
     signedIn: 'Signed in as',
     ADMIN: 'Administrator',
@@ -28,6 +31,8 @@ const copy = {
     open: 'Mở menu',
     close: 'Đóng menu',
     skip: 'Đến nội dung',
+    account: 'Tùy chọn tài khoản',
+    profile: 'Xem hồ sơ',
     signOut: 'Đăng xuất',
     signedIn: 'Đang đăng nhập:',
     ADMIN: 'Quản trị viên',
@@ -115,25 +120,14 @@ export function RoleLayout({
           </div>
         ))}
       </nav>
-      <div className="mt-auto border-t border-line-soft pt-4">
-        <div className="flex items-center gap-3 px-1">
-          <Avatar name={displayName} />
-          <div className="min-w-0">
-            <p className="sr-only">{`${c.signedIn} ${displayName}.`}</p>
-            <p aria-hidden="true" className="truncate font-semibold">
-              {displayName}
-            </p>
-            <p className="text-sm text-ink-soft">{c[role]}</p>
-          </div>
-        </div>
-        <Button
-          kind="ghost"
-          icon="signOut"
-          className="mt-3 w-full"
-          onClick={onSignOut}
-        >
-          {c.signOut}
-        </Button>
+      <div className="mt-auto border-t border-line-soft pt-3">
+        <AccountMenu
+          name={displayName}
+          role={c[role]}
+          onNavigate={() => setMenuOpen(false)}
+          onSignOut={onSignOut}
+          c={c}
+        />
       </div>
     </div>
   )
