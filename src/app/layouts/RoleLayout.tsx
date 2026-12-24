@@ -139,7 +139,7 @@ export function RoleLayout({
         </h1>
         {menu}
       </aside>
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line-soft bg-white/95 px-4 py-2 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line-soft bg-white px-4 py-2 lg:hidden">
         <Brand />
         <button
           type="button"
@@ -154,6 +154,7 @@ export function RoleLayout({
       {menuOpen && (
         <Dialog
           side
+          brand={<Brand />}
           title={c.menuTitle}
           closeLabel={c.close}
           onClose={() => setMenuOpen(false)}

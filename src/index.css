@@ -49,6 +49,9 @@ html {
 
 body {
   margin: 0;
+  /* The page reaches under the iPhone's rounded edges; its content does not. */
+  padding-right: env(safe-area-inset-right);
+  padding-left: env(safe-area-inset-left);
   min-width: 320px;
   min-height: 100vh;
 }
@@ -73,20 +76,39 @@ dialog::backdrop {
   background: rgb(7 18 43 / 45%);
 }
 
+/*
+ * Safari on iPhone paints the strips behind the clock and behind its floating
+ * address bar from what lies at the screen's edges. The panel therefore goes on
+ * below the visible page, and nothing around it has another color.
+ */
+dialog.drawer::after {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 50vh;
+  background: inherit;
+  content: '';
+}
+
+@media (width < 40rem) {
+  dialog.drawer::backdrop,
+  html:has(dialog.drawer[open]),
+  html:has(dialog.drawer[open]) body {
+    background: white;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] {
     animation: dialog-in 160ms ease-out;
   }
 
   dialog.drawer[open] {
-    transform-origin: top right;
-    animation: drawer-in 160ms ease-out;
+    animation: drawer-in 200ms ease-out;
   }
 
   @keyframes drawer-in {
     from {
-      opacity: 0;
-      transform: translateX(1.5rem) scale(0.98);
+      transform: translateX(100%);
     }
   }
 

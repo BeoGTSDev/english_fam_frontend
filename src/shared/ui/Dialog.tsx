@@ -8,13 +8,16 @@ export function Dialog({
   closeLabel,
   onClose,
   side = false,
+  brand,
   children,
 }: {
   title: string
   closeLabel: string
   onClose: () => void
-  /** A small panel in the top right corner, where the menu button is. */
+  /** Full height from the right edge; on phones it takes the whole screen. */
   side?: boolean
+  /** Shown in place of the title, which stays the accessible name. */
+  brand?: ReactNode
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -47,21 +50,28 @@ export function Dialog({
       }}
       className={
         side
-          ? 'drawer m-2 ml-auto max-h-[calc(100dvh-1rem)] w-72 max-w-[85vw] rounded-3xl bg-white shadow-panel'
+          ? 'drawer inset-0 m-0 ml-auto h-auto max-h-none w-full max-w-none overflow-visible bg-white sm:w-80 sm:shadow-panel'
           : 'm-auto max-h-[92dvh] w-[calc(100vw-2rem)] max-w-xl rounded-3xl bg-white shadow-panel'
       }
     >
-      <div className={side ? 'p-3' : 'p-5 sm:p-7'}>
+      <div
+        className={
+          side
+            ? 'flex h-dvh flex-col overflow-y-auto px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]'
+            : 'p-5 sm:p-7'
+        }
+      >
         <div
-          className={`flex items-center justify-between gap-4 ${side ? 'mb-1 pl-3' : 'mb-4'}`}
+          className={`flex items-center justify-between gap-4 ${side ? 'mb-3' : 'mb-4'}`}
         >
           <h2
             id={heading}
             data-dialog-title
             tabIndex={-1}
+            aria-label={brand ? title : undefined}
             className={`font-bold outline-none ${side ? '' : 'text-xl'}`}
           >
-            {title}
+            {brand ?? title}
           </h2>
           <button
             type="button"
