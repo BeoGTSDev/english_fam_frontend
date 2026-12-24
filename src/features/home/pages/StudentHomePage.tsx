@@ -2,13 +2,14 @@ import { useCallback } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
-import { List, Row } from '../../../shared/ui/List'
+import { FirstFew, List, Row } from '../../../shared/ui/List'
 import { StartCard } from '../../../shared/ui/StartCard'
 import { Alert, EmptyState, LoadFailed, Loading } from '../../../shared/ui/ui'
 import { useOpenLesson } from '../../learning'
 import {
   ActivityCard,
   createProgressApi,
+  dueText,
   progressCopy,
   type PlanAction,
 } from '../../progress'
@@ -49,6 +50,7 @@ const en = {
   ],
   done: ['All done for today', 'Great work! Come back tomorrow for more.'],
   level: 'Level',
+  HOMEWORK: 'Homework',
   LESSON: 'Learn',
   PRACTICE: 'Practise',
   QUIZ: 'Take the quiz',
@@ -93,6 +95,7 @@ const vi: typeof en = {
     'Giỏi lắm! Ngày mai quay lại học tiếp nhé.',
   ],
   level: 'Cấp độ',
+  HOMEWORK: 'Bài tập',
   LESSON: 'Học bài',
   PRACTICE: 'Luyện tập',
   QUIZ: 'Làm bài kiểm tra',
@@ -128,7 +131,17 @@ export function StudentHomePage({
   const home = useLoad(
     'home',
     useCallback(
-      (signal: AbortSignal) => createProgressApi(request, signal).home(),
+      async (signal: AbortSignal) => {
+        const api = createProgressApi(request, signal)
+        const overview = await api.home()
+        return {
+          ...overview,
+          homework:
+            overview.nextStep === 'LEARN'
+              ? (await api.homework()).open.filter((item) => !item.locked)
+              : [],
+        }
+      },
       [request],
     ),
   )
@@ -155,7 +168,23 @@ export function StudentHomePage({
       go: { onClick: () => void lesson.open({ ...action, part }) },
     }
   }
-  const tasks = value?.plan.map(taskOf) ?? []
+  const homework = value?.homework ?? []
+  const tasks = [
+    ...homework.map((item) => ({
+      id: item.id,
+      title: `${c.HOMEWORK}: ${item.title[language]}`,
+      text: dueText(item, locale, words),
+      go: { onClick: () => void lesson.open(item) },
+    })),
+    // The plan may lead to a lesson that is already homework.
+    ...(value?.plan ?? [])
+      .filter(
+        (action) =>
+          action.type !== 'LESSON' ||
+          !homework.some((item) => item.roadmapItemId === action.roadmapItemId),
+      )
+      .map(taskOf),
+  ]
   if (value?.wordsDue)
     tasks.push({
       id: 'words',
@@ -194,17 +223,21 @@ export function StudentHomePage({
                     : { onStart: first.go.onClick })}
                 />
                 {rest.length > 0 && (
-                  <List ordered>
-                    {rest.map((task) => (
-                      <Row
-                        key={task.id}
-                        title={task.title}
-                        note={task.text}
-                        disabled={lesson.busy}
-                        {...task.go}
-                      />
-                    ))}
-                  </List>
+                  <FirstFew items={rest} few={5} more={words.more}>
+                    {(shown) => (
+                      <List ordered>
+                        {shown.map((task) => (
+                          <Row
+                            key={task.id}
+                            title={task.title}
+                            note={task.text}
+                            disabled={lesson.busy}
+                            {...task.go}
+                          />
+                        ))}
+                      </List>
+                    )}
+                  </FirstFew>
                 )}
               </>
             ) : (

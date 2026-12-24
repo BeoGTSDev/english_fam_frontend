@@ -208,11 +208,31 @@ it('shows the next lesson first, locks later ones and starts a lesson', async ()
       ],
       completed: [step('0', { session_id: 'old', mastery_state: 'MASTERED' })],
     }),
+    'GET homework': () => ({
+      open: [
+        {
+          id: 'h',
+          skill_id: '3',
+          lesson_version_id: 'v3',
+          title_en: 'Lesson 3',
+          title_vi: 'Bài 3',
+          domain: 'VOC',
+          level: 1,
+          due_on: '2027-01-03',
+          quiz: null,
+          finished_at: null,
+          locked: false,
+          late: true,
+        },
+      ],
+      finished: [],
+    }),
     'POST learning-sessions': () => lesson('IN_PROGRESS'),
   })
   render(<LearningPathPage request={request} locale="en" />)
   await screen.findByRole('button', { name: 'Start' })
   expect(screen.getByText('Opens after the lessons before it')).toBeDefined()
+  screen.getByText(/Homework, overdue since/)
   expect(screen.queryByText('Lesson 7')).toBeNull()
   await user.click(screen.getByRole('button', { name: 'Show 1 more' }))
   expect(screen.getByText('Lesson 7')).toBeDefined()
@@ -227,6 +247,7 @@ it('shows the next lesson first, locks later ones and starts a lesson', async ()
 
 it('explains a path that is not ready yet', async () => {
   const { request } = server({
+    'GET homework': () => ({ open: [], finished: [] }),
     'GET roadmap': () => {
       throw new AppError('not-found', 'private', {
         code: 'ROADMAP_NOT_AVAILABLE',

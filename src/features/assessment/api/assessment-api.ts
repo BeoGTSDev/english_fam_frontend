@@ -1,3 +1,4 @@
+import { schoolGrades } from '../../../shared/i18n/school-grade'
 import { listeningScript } from '../../../shared/api/parse'
 import { openPrompt, type GivenAnswer } from '../../../shared/question/answer'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
@@ -236,6 +237,9 @@ export function createAssessmentApi(
             student_id: uuid(r.student_id),
             student_name:
               r.student_name === undefined ? 'Learner' : str(r.student_name),
+            school_grade:
+              schoolGrades.find((grade) => grade === r.school_grade) ?? null,
+            submitted_at: r.submitted_at == null ? null : date(r.submitted_at),
             status: status(r.status),
           }
         }),

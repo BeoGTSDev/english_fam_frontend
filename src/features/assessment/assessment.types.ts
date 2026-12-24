@@ -1,3 +1,4 @@
+import type { SchoolGrade } from '../../shared/i18n/school-grade'
 import type { OpenPrompt } from '../../shared/question/answer'
 export type AssessmentStatus =
   | 'CREATED'
@@ -67,6 +68,8 @@ export type AssessmentReview = AssessmentResult & {
 }
 export type ReviewQueueItem = {
   student_name: string
+  school_grade: SchoolGrade | null
+  submitted_at: string | null
   session_id: string
   student_id: string
   status: AssessmentStatus

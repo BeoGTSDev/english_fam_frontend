@@ -14,7 +14,12 @@ import {
   Loading,
   PageHeader,
 } from '../../../shared/ui/ui'
-import { progressCopy } from '../../progress'
+import {
+  createProgressApi,
+  dueText,
+  lessonFacts,
+  progressCopy,
+} from '../../progress'
 import { createLearningApi } from '../api/learning-api'
 import { learningCopy } from '../learning.copy'
 import type { PathItem, PathLesson } from '../learning.types'
@@ -32,24 +37,41 @@ export function LearningPathPage({
 }) {
   const c = learningCopy(locale)
   const language = languageOf(locale)
-  const states = progressCopy(locale).states
+  const words = progressCopy(locale)
+  const { states } = words
   const path = useLoad(
     'path',
     useCallback(
-      (signal: AbortSignal) => createLearningApi(request, signal).path(),
+      async (signal: AbortSignal) => {
+        const [found, homework] = await Promise.all([
+          createLearningApi(request, signal).path(),
+          createProgressApi(request, signal).homework(),
+        ])
+        return (
+          found && {
+            ...found,
+            homework: new Map(
+              homework.open.map((item) => [item.skillId, item]),
+            ),
+          }
+        )
+      },
       [request],
     ),
   )
   const lesson = useOpenLesson(request, locale)
   const open = (item: PathItem) =>
     void lesson.open({ sessionId: item.sessionId, roadmapItemId: item.id })
-  const facts = (item: PathLesson) =>
-    [
-      progressCopy(locale).areas[item.domain],
-      item.level && `${c.level} ${item.level}`,
+  const facts = (item: PathLesson) => {
+    const homework = path.value?.homework.get(item.skillId)
+    return [
+      lessonFacts(item, words),
+      homework &&
+        `${words.homework.one}, ${dueText(homework, locale, words).replace(/^./, (first) => first.toLowerCase())}`,
     ]
       .filter(Boolean)
       .join(' · ')
+  }
   const [first, ...rest] = path.value?.items ?? []
   return (
     <div className="space-y-6">

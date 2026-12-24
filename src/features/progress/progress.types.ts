@@ -149,7 +149,31 @@ export interface AssignedStudent {
   nextStep: NextStep
   streak: number
   lastActiveOn: string | null
+  /** Including quizzes that were not passed lately. */
   alertCount: number
+  homework: number
+  overdueHomework: number
+}
+/** A lesson of the child's path that a parent wants done by a day. */
+export interface HomeworkLesson {
+  lessonId: string
+  title: Both
+  domain: string
+  level: number | null
+  locked: boolean
+  /** Null while it is not homework yet. */
+  dueOn: string | null
+}
+export interface Homework extends HomeworkLesson {
+  id: string
+  skillId: string
+  dueOn: string
+  finishedAt: string | null
+  late: boolean
+  quiz: { correct: number; total: number } | null
+  /** To open it; only the student gets these. */
+  roadmapItemId: string | null
+  sessionId: string | null
 }
 export const alertCodes = [
   'PLACEMENT_WAITING',

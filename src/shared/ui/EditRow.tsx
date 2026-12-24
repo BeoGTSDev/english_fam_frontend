@@ -190,6 +190,8 @@ interface FieldRowProps<T> {
   label: string
   value: ReactNode
   start: T
+  /** Saves an unchanged value as well. */
+  always?: boolean
   /** Says what is still wrong, or nothing. */
   check?: (value: T) => string
   save: (value: T, key: string) => Promise<unknown>
@@ -208,6 +210,7 @@ export function FieldRow<T>({ label, value, ...form }: FieldRowProps<T>) {
 
 function FieldForm<T>({
   start,
+  always = false,
   check,
   save,
   messageFor,
@@ -224,7 +227,7 @@ function FieldForm<T>({
     const wrong = check?.(value) ?? ''
     setProblem(wrong)
     if (wrong) return
-    if (value === start) return onSaved()
+    if (value === start && !always) return onSaved()
     if (await command.run('save', value, (key) => save(value, key), ''))
       onSaved(words.saved)
   }

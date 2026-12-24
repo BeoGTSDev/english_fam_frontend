@@ -9,6 +9,7 @@ import {
 } from '../../features/learning'
 import {
   GoalRow,
+  ReminderRow,
   GuardianStudentPage,
   GuardianStudentsPage,
   StudentProgressPage,
@@ -202,7 +203,12 @@ export const routes: readonly AppRouteDefinition[] = [
     label: profile,
     render: (context: RouteContext) => (
       <MyAccountPage {...context} role={role}>
-        {role === 'STUDENT' && <GoalRow {...context} />}
+        {role === 'STUDENT' && (
+          <>
+            <GoalRow {...context} />
+            <ReminderRow {...context} />
+          </>
+        )}
       </MyAccountPage>
     ),
   })),

@@ -3,6 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { AuthorizedApiRequest } from '../../shared/api/api-client'
+import { dayOf } from '../../shared/i18n/language'
 import { AppError } from '../../shared/errors/app-error'
 import { GuardianStudentPage, GuardianStudentsPage } from './index'
 
@@ -20,6 +21,9 @@ const student = (id: string, extra: object = {}) => ({
   streak_days: 2,
   last_active_on: '2027-01-02',
   alert_count: 0,
+  failed_quiz_count: 0,
+  open_homework_count: 0,
+  overdue_homework_count: 0,
   ...extra,
 })
 const showList = (students: unknown[]) =>
@@ -39,7 +43,9 @@ it('lists linked students with what matters first', async () => {
       next_step: 'PLACEMENT',
       streak_days: 0,
       last_active_on: null,
-      alert_count: 1,
+      failed_quiz_count: 1,
+      open_homework_count: 3,
+      overdue_homework_count: 1,
     }),
     student('c', { school_grade: 'ADULT' }),
     student('d', { school_grade: 'PRESCHOOL' }),
@@ -57,6 +63,8 @@ it('lists linked students with what matters first', async () => {
   expect(links[3]!.textContent).toContain('Preschool')
   expect(links[0]!.textContent).toContain('Last studied on')
   expect(links[1]!.textContent).toContain('1 thing to notice')
+  expect(links[1]!.textContent).toContain('2 homework')
+  expect(links[1]!.textContent).toContain('1 homework overdue')
   expect(links[1]!.textContent).toContain('Has not studied yet')
 })
 
@@ -159,7 +167,7 @@ const answers = {
         texts_handed_in: 1,
         words_answered: 3,
         days: [day],
-        lessons: [{ name_en: 'Colours', name_vi: 'Màu sắc' }],
+        lessons: [{ title_en: 'Colours', title_vi: 'Màu sắc' }],
         strong: [{ name_en: 'Numbers', name_vi: 'Số' }],
         to_practise: [],
       },
@@ -173,7 +181,7 @@ const answers = {
         texts_handed_in: 1,
         words_answered: 3,
         days: [day],
-        lessons: [{ name_en: 'Colours', name_vi: 'Màu sắc' }],
+        lessons: [{ title_en: 'Colours', title_vi: 'Màu sắc' }],
         strong: [{ name_en: 'Numbers', name_vi: 'Số' }],
         to_practise: [],
       },
@@ -187,12 +195,13 @@ const answers = {
         texts_handed_in: 1,
         words_answered: 3,
         days: [day],
-        lessons: [{ name_en: 'Colours', name_vi: 'Màu sắc' }],
+        lessons: [{ title_en: 'Colours', title_vi: 'Màu sắc' }],
         strong: [{ name_en: 'Numbers', name_vi: 'Số' }],
         to_practise: [],
       },
     ],
   },
+  [`${base}/homework`]: { open: [], finished: [] },
   [`${base}/ability`]: {
     state: 'NOT_ASSESSED',
     assessed_at: null,
@@ -230,4 +239,93 @@ it('shows nothing about a student who is not linked', async () => {
   render(<GuardianStudentPage request={server({})} locale="en" param="x" />)
   await screen.findByRole('button', { name: 'Try again' })
   expect(screen.queryByText('Skills')).toBeNull()
+})
+
+it('sets, moves and removes homework', async () => {
+  const user = userEvent.setup()
+  const sent: [string, unknown][] = []
+  let set: string | null = null
+  let failure: AppError | null = new AppError('unknown', 'private')
+  const lesson = (id: string, locked = false) => ({
+    lesson_version_id: id,
+    title_en: `Lesson ${id}`,
+    title_vi: `Bài ${id}`,
+    domain: 'VOC',
+    level: 2,
+    locked,
+  })
+  const item = (id: string, extra: object) => ({
+    ...lesson(id),
+    id: `homework-${id}`,
+    skill_id: id,
+    due_on: set,
+    quiz: null,
+    finished_at: null,
+    late: false,
+    ...extra,
+  })
+  const request = vi.fn(async (path: string, init?: RequestInit) => {
+    if (init?.method === 'POST') {
+      if (failure) throw failure
+      const body = JSON.parse(String(init.body)) as { due_on?: string }
+      sent.push([path, body])
+      set = body.due_on ?? null
+      return { data: {} }
+    }
+    if (path === `${base}/homework`)
+      return {
+        data: {
+          open: set ? [item('one', {})] : [],
+          finished: [
+            item('old', {
+              due_on: '2027-01-01',
+              finished_at: '2027-01-02T03:00:00Z',
+              late: true,
+              quiz: { correct_count: 4, question_count: 5, passed: true },
+            }),
+          ],
+        },
+      }
+    if (path === `${base}/homework/lessons`)
+      return {
+        data: {
+          lessons: [lesson('two', true), lesson('one')].map((row) => ({
+            ...row,
+            homework: null,
+          })),
+        },
+      }
+    return { data: answers[path as keyof typeof answers] }
+  })
+  render(
+    <GuardianStudentPage
+      request={request as unknown as AuthorizedApiRequest}
+      locale="en-GB"
+      param="a"
+    />,
+  )
+  await screen.findByText('No homework right now')
+  screen.getByText(/^Finished .*02\/01 · late · quiz 4\/5$/)
+  await user.click(screen.getByRole('button', { name: 'Set homework' }))
+  await user.click(await screen.findByRole('checkbox', { name: /Lesson one/ }))
+  expect(screen.queryByRole('checkbox', { name: /Lesson two/ })).toBeNull()
+  await user.click(screen.getByRole('combobox', { name: /To finish by/ }))
+  await user.click(screen.getByRole('option', { name: 'Tomorrow' }))
+  // A failed try keeps what was chosen.
+  await user.click(screen.getByRole('button', { name: 'Set 1 lesson' }))
+  await screen.findByText(/could not be saved/)
+  failure = null
+  await user.click(screen.getByRole('button', { name: 'Set 1 lesson' }))
+  await user.click(await screen.findByRole('button', { name: /Lesson one/ }))
+  await user.click(screen.getByRole('combobox', { name: /To finish by/ }))
+  await user.click(screen.getByRole('option', { name: 'Today' }))
+  await user.click(await screen.findByRole('button', { name: /Due today/ }))
+  await user.click(screen.getByRole('button', { name: 'Remove homework' }))
+  await screen.findByText('No homework right now')
+  const day = (ahead: number) => dayOf(Date.now() + ahead * 864e5)
+  expect(sent).toEqual([
+    [`${base}/homework`, { lesson_version_ids: ['one'], due_on: day(1) }],
+    [`${base}/homework`, { lesson_version_ids: ['one'], due_on: day(0) }],
+    ['guardian/homework/homework-one/remove', {}],
+  ])
 })

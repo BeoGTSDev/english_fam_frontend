@@ -67,3 +67,25 @@ self.addEventListener('fetch', (event) => {
       ),
     )
 })
+
+// A reminder comes without content, so nothing about the student is sent.
+self.addEventListener('push', (event) => {
+  event.waitUntil(
+    self.registration.showNotification('EnglishFam', {
+      body: 'Đến giờ học tiếng Anh rồi!',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/favicon-48.png',
+      lang: 'vi',
+      tag: 'study',
+    }),
+  )
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then(([open]) => (open ? open.focus() : self.clients.openWindow('/'))),
+  )
+})

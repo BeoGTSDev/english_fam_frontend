@@ -9,8 +9,11 @@ import { AdminHomePage } from './AdminHomePage'
 import { StudentHomePage } from './StudentHomePage'
 
 afterEach(cleanup)
+const noHomework = { data: { open: [], finished: [] } }
 const answer = (body: unknown) =>
-  vi.fn().mockResolvedValue(body) as unknown as AuthorizedApiRequest
+  vi.fn(async (path: string) =>
+    path === 'student/homework' ? noHomework : body,
+  ) as unknown as AuthorizedApiRequest
 const day = {
   date: '2027-01-02',
   lessons_completed: 1,
@@ -58,6 +61,23 @@ const action = (id: string, extra: object) => ({
   due_count: null,
   ...extra,
 })
+const homework = (title: string, extra: object) => ({
+  id: `homework-${title}`,
+  skill_id: `skill-${title}`,
+  lesson_version_id: `lesson-${title}`,
+  title_en: title,
+  title_vi: title,
+  domain: 'VOC',
+  level: 2,
+  due_on: '2027-01-03',
+  quiz: null,
+  finished_at: null,
+  locked: false,
+  late: false,
+  roadmap_item_id: null,
+  session_id: null,
+  ...extra,
+})
 const showHome = (request: AuthorizedApiRequest) =>
   render(<StudentHomePage request={request} locale="en" displayName="An" />)
 
@@ -90,39 +110,54 @@ it.each([
 it('opens each action of the daily plan at the right place', async () => {
   const user = userEvent.setup()
   const request = vi.fn(async (path: string) =>
-    path === 'student/home'
-      ? home({
-          next_step: 'LEARN',
-          plan: {
-            actions: [
-              action('one', {}),
-              action('two', { action_type: 'QUIZ', session_id: 'kept' }),
-              action('due', {
-                action_type: 'REVIEW',
-                title_en: null,
-                title_vi: null,
-                level: null,
-                due_count: 2,
-              }),
-            ],
-          },
-        })
-      : {
+    path === 'student/homework'
+      ? {
           data: {
-            session_id: 'new',
-            status: 'IN_PROGRESS',
-            lesson: {
-              title_en: 'L',
-              title_vi: 'L',
-              summary_en: 'S',
-              summary_vi: 'S',
-              content_payload: { sections: [] },
+            open: [
+              homework('Colours', { roadmap_item_id: 'colours' }),
+              // The plan leads to this one as well.
+              homework('one', { roadmap_item_id: 'item', late: true }),
+              homework('Later', { locked: true }),
+            ],
+            finished: [],
+          },
+        }
+      : path === 'student/home'
+        ? home({
+            next_step: 'LEARN',
+            plan: {
+              actions: [
+                action('one', {}),
+                action('two', { action_type: 'QUIZ', session_id: 'kept' }),
+                action('due', {
+                  action_type: 'REVIEW',
+                  title_en: null,
+                  title_vi: null,
+                  level: null,
+                  due_count: 2,
+                }),
+              ],
+            },
+          })
+        : {
+            data: {
+              session_id: 'new',
+              status: 'IN_PROGRESS',
+              lesson: {
+                title_en: 'L',
+                title_vi: 'L',
+                summary_en: 'S',
+                summary_vi: 'S',
+                content_payload: { sections: [] },
+              },
             },
           },
-        },
   )
   showHome(request as unknown as AuthorizedApiRequest)
-  await user.click(await screen.findByRole('button', { name: 'Start' }))
+  await screen.findByText('Homework: Colours')
+  screen.getByRole('button', { name: /^Homework: one.*Overdue since/ })
+  expect(screen.queryByText(/Lesson one|Later/)).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Start' }))
   await waitFor(() => expect(window.location.hash).toBe('#/lesson/new'))
   await user.click(
     screen.getByRole('button', { name: /Take the quiz: Lesson two/ }),
@@ -185,6 +220,7 @@ it('shows the goal of the day and lets the student change it', async () => {
       goal = JSON.parse(init!.body as string).points
       return { data: { points: goal } }
     }
+    if (path === 'student/homework') return noHomework
     const today = { ...day, goal, goal_reached: 8 >= goal }
     return home({
       next_step: 'LEARN',

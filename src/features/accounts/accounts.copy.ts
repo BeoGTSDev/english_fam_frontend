@@ -51,6 +51,7 @@ const en = {
   formerly: 'Formerly',
   mapData: 'Map data: VIETMAP',
   mapSearching: 'Searching the map…',
+  mapNothing: 'Not found on the map. Please type the whole address.',
   mapUnavailable:
     'The map cannot be searched right now. Please type the address.',
   optional: 'optional',
@@ -276,6 +277,7 @@ const vi: AccountsCopy = {
   formerly: 'Trước đây',
   mapData: 'Dữ liệu bản đồ: VIETMAP',
   mapSearching: 'Đang tìm trên bản đồ…',
+  mapNothing: 'Không thấy trên bản đồ. Bạn cứ gõ đủ địa chỉ nhé.',
   mapUnavailable: 'Chưa tìm được trên bản đồ. Bạn cứ gõ tay nhé.',
   optional: 'không bắt buộc',
   empty: 'Chưa điền',
