@@ -1,14 +1,84 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { useCommand } from '../../../shared/hooks/useCommand'
 import { useLoad } from '../../../shared/hooks/useLoad'
-import { EditRow, RowAction, useOpenRow } from '../../../shared/ui/EditRow'
+import {
+  EditRow,
+  RowAction,
+  RowForm,
+  useOpenRow,
+} from '../../../shared/ui/EditRow'
 import { Confirm } from '../../../shared/ui/Confirm'
 import { Row } from '../../../shared/ui/List'
 import { Select } from '../../../shared/ui/Select'
-import { Alert, Avatar, focusRing, LoadFailed } from '../../../shared/ui/ui'
+import {
+  Alert,
+  Avatar,
+  focusRing,
+  givenName,
+  LoadFailed,
+} from '../../../shared/ui/ui'
 import { errorMessage, type AccountsCopy } from '../accounts.copy'
-import type { AccountWithDetails, Assignment } from '../accounts.types'
+import type {
+  Account,
+  AccountWithDetails,
+  Assignment,
+  Relationship,
+} from '../accounts.types'
 import type { AccountsApi } from '../api/accounts-api'
+import { RelationField, type ChosenRelation } from './PersonFields'
+
+const relationRow = (item: Assignment) => `relation-${item.assignment_id}`
+
+/** How two people are related, and who the other one is when that is still open. */
+function LinkForm({
+  people = [],
+  choosePerson,
+  relation = null,
+  busy,
+  error,
+  onSave,
+  c,
+}: {
+  people?: Account[]
+  choosePerson?: string
+  relation?: Relationship | null
+  busy: boolean
+  error: string
+  onSave: (relation: ChosenRelation, person?: Account) => Promise<void> | void
+  c: AccountsCopy
+}) {
+  const [person, setPerson] = useState('')
+  const [chosen, setChosen] = useState<ChosenRelation>({
+    relationship: relation?.relationship ?? '',
+    relationship_note: relation?.relationship_note ?? '',
+  })
+  return (
+    <RowForm
+      busy={busy}
+      error={error}
+      onSubmit={() =>
+        void onSave(
+          chosen,
+          people.find((item) => item.profile_id === person),
+        )
+      }
+    >
+      {choosePerson && (
+        <Select
+          label={choosePerson}
+          placeholder="—"
+          options={people.map((item) => ({
+            value: item.profile_id,
+            text: item.display_name,
+          }))}
+          value={person}
+          onChange={setPerson}
+        />
+      )}
+      <RelationField value={chosen} onChange={setChosen} c={c} />
+    </RowForm>
+  )
+}
 
 /** The guardians of a student, or the students of a guardian. */
 export function LinkedPeople({
@@ -29,6 +99,7 @@ export function LinkedPeople({
     useCallback((signal: AbortSignal) => api.list(signal), [api]),
   )
   const { open: asking, show: setAsking } = useOpenRow()
+  const [problem, setProblem] = useState('')
   const other = (item: Assignment) =>
     isStudent
       ? { id: item.guardian_id, name: item.guardian_name }
@@ -42,20 +113,29 @@ export function LinkedPeople({
         !linked.has(item.profile_id),
     ) ?? []
 
-  const link = async (id: string, close: (saved: string) => void) => {
-    const input = isStudent
-      ? { guardian_id: id, student_id: account.profile_id }
-      : { guardian_id: account.profile_id, student_id: id }
-    const name = available.find((item) => item.profile_id === id)!.display_name
+  /** Links somebody, or changes how a linked person is related. */
+  const save = async (
+    work: string,
+    chosen: ChosenRelation,
+    send: (relation: Relationship, key: string) => Promise<unknown>,
+  ) => {
+    if (!chosen.relationship) {
+      setProblem(c.needRelation)
+      return false
+    }
+    setProblem('')
+    const relation = {
+      relationship: chosen.relationship,
+      relationship_note: chosen.relationship_note.trim() || null,
+    }
     const done = await command.run(
-      'link',
-      input,
-      (key) => api.assign(input, key),
+      work,
+      relation,
+      (key) => send(relation, key),
       '',
     )
-    if (!done) return
-    close(`${c.linkSaved} ${name}.`)
-    onChanged()
+    if (done) onChanged()
+    return done
   }
   const unlink = async (item: Assignment) => {
     const done = await command.run(
@@ -74,6 +154,15 @@ export function LinkedPeople({
         <Row
           key={item.assignment_id}
           lead={<Avatar name={other(item).name} />}
+          note={
+            item.relation
+              ? c.relationOf(
+                  item.relation.relationship_note ??
+                    c.relationName[item.relation.relationship],
+                  givenName(item.student_name),
+                )
+              : c.noRelation
+          }
           title={
             <a
               href={`#/account/${other(item).id}`}
@@ -83,17 +172,43 @@ export function LinkedPeople({
             </a>
           }
           end={
-            <RowAction
-              kind="linkDanger"
-              className="-mr-2"
-              disabled={command.busy}
-              aria-label={`${c.unlink}: ${other(item).name}`}
-              onClick={() => setAsking(item.assignment_id)}
-            >
-              {c.unlink}
-            </RowAction>
+            <span className="-mr-2 flex shrink-0 gap-1">
+              <RowAction
+                aria-label={`${item.relation ? c.edit : c.choose}: ${c.relation}, ${other(item).name}`}
+                onClick={() => {
+                  setProblem('')
+                  setAsking(relationRow(item))
+                }}
+              >
+                {item.relation ? c.edit : c.choose}
+              </RowAction>
+              <RowAction
+                kind="linkDanger"
+                disabled={command.busy}
+                aria-label={`${c.unlink}: ${other(item).name}`}
+                onClick={() => setAsking(item.assignment_id)}
+              >
+                {c.unlink}
+              </RowAction>
+            </span>
           }
         >
+          {asking === relationRow(item) && (
+            <LinkForm
+              relation={item.relation}
+              busy={command.busy}
+              error={problem || command.error}
+              onSave={async (relation) => {
+                if (
+                  await save(item.assignment_id, relation, (input, key) =>
+                    api.relate(item.assignment_id, input, key),
+                  )
+                )
+                  setAsking('')
+              }}
+              c={c}
+            />
+          )}
           {asking === item.assignment_id && (
             <Confirm
               danger
@@ -125,20 +240,31 @@ export function LinkedPeople({
             ) : !people.value ? (
               <p className="text-ink-soft">{c.loading}</p>
             ) : available.length ? (
-              <div className="max-w-md">
-                <Select
-                  hideLabel
-                  label={isStudent ? c.chooseGuardian : c.chooseStudent}
-                  placeholder="—"
-                  disabled={command.busy}
-                  options={available.map((item) => ({
-                    value: item.profile_id,
-                    text: item.display_name,
-                  }))}
-                  value=""
-                  onChange={(id) => void link(id, close)}
-                />
-              </div>
+              <LinkForm
+                people={available}
+                choosePerson={isStudent ? c.chooseGuardian : c.chooseStudent}
+                busy={command.busy}
+                error={problem || command.error}
+                onSave={async (relation, person) => {
+                  if (!person) return setProblem(c.needPerson)
+                  const pair = isStudent
+                    ? {
+                        guardian_id: person.profile_id,
+                        student_id: account.profile_id,
+                      }
+                    : {
+                        guardian_id: account.profile_id,
+                        student_id: person.profile_id,
+                      }
+                  if (
+                    await save(person.profile_id, relation, (input, key) =>
+                      api.assign({ ...pair, ...input }, key),
+                    )
+                  )
+                    close(`${c.linkSaved} ${person.display_name}.`)
+                }}
+                c={c}
+              />
             ) : (
               <p className="text-ink-soft">
                 {isStudent ? c.noGuardians : c.noStudents}
@@ -147,7 +273,7 @@ export function LinkedPeople({
           }
         </EditRow>
       )}
-      {command.error && (
+      {command.error && !asking && (
         <li className="py-3">
           <Alert tone="danger">{command.error}</Alert>
         </li>

@@ -3,7 +3,9 @@ import { Select } from '../../../shared/ui/Select'
 import { Field, fieldClass } from '../../../shared/ui/ui'
 import { errorMessage, type AccountsCopy } from '../accounts.copy'
 import type { AccountDetails, Gender, PersonalDetails } from '../accounts.types'
-import { AddressField, BirthField, GenderField } from './PersonFields'
+import type { AccountsApi } from '../api/accounts-api'
+import { AddressField } from './AddressField'
+import { BirthField, GenderField } from './PersonFields'
 
 const languages = [
   { value: 'vi-VN', text: 'Tiếng Việt' },
@@ -12,12 +14,14 @@ const languages = [
 
 /** Who somebody is, one row for each detail. */
 export function PersonRows({
+  api,
   person,
   save,
   isAdmin = false,
   locale,
   c,
 }: {
+  api: AccountsApi
   person: PersonalDetails & {
     display_name: string
     locale?: string
@@ -95,7 +99,13 @@ export function PersonRows({
         messageFor={messageFor}
       >
         {(value, onChange) => (
-          <AddressField hideLabel value={value} onChange={onChange} c={c} />
+          <AddressField
+            api={api}
+            hideLabel
+            value={value}
+            onChange={onChange}
+            c={c}
+          />
         )}
       </FieldRow>
       {isAdmin && (

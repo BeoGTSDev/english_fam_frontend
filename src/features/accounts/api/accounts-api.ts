@@ -9,7 +9,9 @@ import {
 } from '../../../shared/api/parse'
 import {
   genders,
+  relationships,
   schoolGrades,
+  type FoundAddress,
   type OwnDetails,
   type PersonalDetails,
   type SchoolGrade,
@@ -19,6 +21,7 @@ import {
   type Assignment,
   type NewAccount,
   type PlacementState,
+  type Relationship,
   type ShownPassword,
 } from '../accounts.types'
 
@@ -64,6 +67,10 @@ const assignment = (value: unknown): Assignment => {
     student_id: text(row.student_id),
     student_name: text(row.student_name),
     assignment_status: oneOf(row.assignment_status, ['ACTIVE', 'REVOKED']),
+    relation: nullable(row.relationship, (relationship) => ({
+      relationship: oneOf(relationship, relationships),
+      relationship_note: nullable(row.relationship_note, text),
+    })),
   }
 }
 
@@ -163,6 +170,32 @@ export function createAccountsApi(request: AuthorizedApiRequest) {
         ),
       }
     },
+    /** Null when the map cannot be asked; an address can always be typed. */
+    async searchAddress(
+      typed: string,
+      signal: AbortSignal,
+    ): Promise<FoundAddress[] | null> {
+      const { available, items } = record(
+        record(
+          await request<unknown>('address-search', {
+            method: 'POST',
+            cache: 'no-store',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: typed }),
+            signal,
+          }),
+        ).data,
+      )
+      if (available !== true) return null
+      return list(items).map((item) => {
+        const row = record(item)
+        return {
+          name: text(row.name),
+          area: text(row.area),
+          former_area: nullable(row.former_area, text),
+        }
+      })
+    },
     saveOwnDetails: (
       input: PersonalDetails & { school_grade: SchoolGrade | null },
       key: string,
@@ -196,8 +229,16 @@ export function createAccountsApi(request: AuthorizedApiRequest) {
         {},
         key,
       ),
-    assign: (input: { guardian_id: string; student_id: string }, key: string) =>
-      post('admin/guardian-assignments', input, key),
+    assign: (
+      input: { guardian_id: string; student_id: string } & Relationship,
+      key: string,
+    ) => post('admin/guardian-assignments', input, key),
+    relate: (assignmentId: string, input: Relationship, key: string) =>
+      post(
+        `admin/guardian-assignments/${encodeURIComponent(assignmentId)}/relationship`,
+        input,
+        key,
+      ),
     revoke: (assignmentId: string, key: string) =>
       post(
         `admin/guardian-assignments/${encodeURIComponent(assignmentId)}/revoke`,

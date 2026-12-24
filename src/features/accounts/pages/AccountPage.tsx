@@ -214,6 +214,7 @@ export function AccountPage({
       content: (
         <>
           <PersonRows
+            api={api}
             isAdmin
             person={account}
             save={save}

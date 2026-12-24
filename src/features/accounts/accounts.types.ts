@@ -71,6 +71,41 @@ export type ShownPassword =
   | { status: 'READABLE'; password: string }
   | { status: 'NOT_STORED' | 'NOT_CONFIGURED' }
 
+/** What the guardian is to the student; the names are in the copy. */
+export const relationships = [
+  'MOTHER',
+  'FATHER',
+  'PATERNAL_GRANDFATHER',
+  'PATERNAL_GRANDMOTHER',
+  'MATERNAL_GRANDFATHER',
+  'MATERNAL_GRANDMOTHER',
+  'OLDER_BROTHER',
+  'OLDER_SISTER',
+  'PATERNAL_AUNT',
+  'MATERNAL_AUNT',
+  'PATERNAL_UNCLE',
+  'MATERNAL_UNCLE',
+  'SENIOR_UNCLE_AUNT',
+  'MATERNAL_UNCLE_WIFE',
+  'PATERNAL_UNCLE_WIFE',
+  'AUNT_HUSBAND',
+  'LEGAL_GUARDIAN',
+  'OTHER',
+] as const
+export interface Relationship {
+  relationship: (typeof relationships)[number]
+  /** Its name in the administrator's own words; only for OTHER. */
+  relationship_note: string | null
+}
+
+/** A place on the map that fits what was typed. */
+export interface FoundAddress {
+  name: string
+  area: string
+  /** The area before the units were merged in 2025, when it had another name. */
+  former_area: string | null
+}
+
 export interface Assignment {
   assignment_id: string
   guardian_id: string
@@ -78,6 +113,8 @@ export interface Assignment {
   student_id: string
   student_name: string
   assignment_status: 'ACTIVE' | 'REVOKED'
+  /** Null until an administrator chooses it. */
+  relation: Relationship | null
 }
 
 export interface NewAccount {

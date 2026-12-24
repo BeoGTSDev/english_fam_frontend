@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+} from 'react'
 import { plainText } from '../i18n/plain-text'
 import { Icon } from './Icon'
 import { focusRing } from './ui'
@@ -6,6 +14,64 @@ import { focusRing } from './ui'
 export interface SelectOption<T extends string> {
   value: T
   text: string
+}
+
+/** The open list under a field; the field itself keeps the focus. */
+export function OptionList({
+  ref,
+  id,
+  options,
+  active,
+  chosen = -1,
+  above = false,
+  footer,
+  onActive,
+  onPick,
+}: {
+  ref?: Ref<HTMLUListElement>
+  /** Of the field, whose label has the id `<id>-label`. */
+  id: string
+  options: readonly ReactNode[]
+  active: number
+  chosen?: number
+  above?: boolean
+  footer?: ReactNode
+  onActive: (index: number) => void
+  onPick: (index: number) => void
+}) {
+  return (
+    <div
+      className={`absolute inset-x-0 z-20 rounded-xl border border-line-soft bg-surface text-base font-normal shadow-panel ${above ? 'bottom-full mb-1' : 'top-full mt-1'}`}
+    >
+      <ul
+        ref={ref}
+        id={`${id}-list`}
+        role="listbox"
+        aria-labelledby={`${id}-label`}
+        className="max-h-68 overflow-y-auto overscroll-contain p-1.5"
+      >
+        {options.map((option, index) => (
+          <li
+            key={index}
+            id={`${id}-${index}`}
+            role="option"
+            aria-selected={index === chosen}
+            className={`flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 ${
+              index === active ? 'bg-hover' : ''
+            } ${index === chosen ? 'font-semibold text-action-hover' : 'text-ink'}`}
+            onPointerMove={() => onActive(index)}
+            onClick={() => onPick(index)}
+          >
+            <span className="min-w-0 break-words">{option}</span>
+            {index === chosen && (
+              <Icon name="check" className="size-4 shrink-0" />
+            )}
+          </li>
+        ))}
+      </ul>
+      {footer}
+    </div>
+  )
 }
 
 /** A dropdown in the app's own style, for touch, mouse and keyboard. */
@@ -139,32 +205,16 @@ export function Select<T extends string>({
           />
         </button>
         {open && (
-          <ul
+          <OptionList
             ref={list}
-            id={`${id}-list`}
-            role="listbox"
-            aria-labelledby={`${id}-label`}
-            className={`absolute inset-x-0 z-20 max-h-68 overflow-y-auto overscroll-contain rounded-xl border border-line-soft bg-surface p-1.5 text-base font-normal shadow-panel ${above ? 'bottom-full mb-1' : 'top-full mt-1'}`}
-          >
-            {options.map((option, index) => (
-              <li
-                key={option.value}
-                id={`${id}-${index}`}
-                role="option"
-                aria-selected={index === chosen}
-                className={`flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 ${
-                  index === active ? 'bg-hover' : ''
-                } ${index === chosen ? 'font-semibold text-action-hover' : 'text-ink'}`}
-                onPointerMove={() => setActive(index)}
-                onClick={() => pick(index)}
-              >
-                <span className="min-w-0 break-words">{option.text}</span>
-                {index === chosen && (
-                  <Icon name="check" className="size-4 shrink-0" />
-                )}
-              </li>
-            ))}
-          </ul>
+            id={id}
+            above={above}
+            active={active}
+            chosen={chosen}
+            onActive={setActive}
+            onPick={pick}
+            options={options.map((option) => option.text)}
+          />
         )}
       </div>
     </div>

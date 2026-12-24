@@ -5,12 +5,8 @@ import { Alert, Button } from '../../../shared/ui/ui'
 import { errorMessage, type AccountsCopy } from '../accounts.copy'
 import type { Gender, OwnDetails, SchoolGrade } from '../accounts.types'
 import { createAccountsApi } from '../api/accounts-api'
-import {
-  AddressField,
-  BirthField,
-  GenderField,
-  GradeField,
-} from './PersonFields'
+import { AddressField } from './AddressField'
+import { BirthField, GenderField, GradeField } from './PersonFields'
 
 /** Asked once, at the first sign-in. A chosen grade is not asked again. */
 export function OwnDetailsForm({
@@ -66,7 +62,7 @@ export function OwnDetailsForm({
       <BirthField value={date_of_birth} onChange={setBirth} c={c} />
       <GenderField value={gender} onChange={setGender} c={c} />
       {asksGrade && <GradeField value={grade} onChange={setGrade} c={c} />}
-      <AddressField value={address} onChange={setAddress} c={c} />
+      <AddressField api={api} value={address} onChange={setAddress} c={c} />
       {(problem || command.error) && (
         <Alert tone="danger">{problem || command.error}</Alert>
       )}
