@@ -1,7 +1,8 @@
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 
 import type { SignInCredentials, SignInHandler } from '../auth.types'
 import type { LoginCopy } from '../login.copy'
+import { useSlow } from './useSlow'
 
 export interface LoginFieldErrors {
   username?: string
@@ -43,6 +44,7 @@ export async function performSignIn(
     const result = await onSignIn({
       username: trimmedUsername,
       password: credentials.password,
+      keep: credentials.keep,
     })
 
     if (!result.ok) {
@@ -73,18 +75,10 @@ export function useLoginController({
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSlow, setIsSlow] = useState(false)
+  const [keep, setKeep] = useState(false)
+  const isSlow = useSlow(isSubmitting)
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({})
   const [formError, setFormError] = useState<string>()
-
-  useEffect(() => {
-    if (!isSubmitting) return
-    const timer = setTimeout(() => setIsSlow(true), 5000)
-    return () => {
-      clearTimeout(timer)
-      setIsSlow(false)
-    }
-  }, [isSubmitting])
 
   function updateUsername(value: string) {
     setUsername(value)
@@ -118,7 +112,11 @@ export function useLoginController({
     setIsSubmitting(true)
 
     try {
-      const result = await performSignIn({ username, password }, onSignIn, copy)
+      const result = await performSignIn(
+        { username, password, keep },
+        onSignIn,
+        copy,
+      )
 
       if (!result.ok) {
         setFormError(result.formError)
@@ -133,7 +131,9 @@ export function useLoginController({
     formError,
     isSlow,
     isSubmitting,
+    keep,
     password,
+    setKeep,
     setShowPassword,
     showPassword,
     submit,

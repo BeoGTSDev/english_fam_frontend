@@ -1,11 +1,17 @@
 import { FirstDetails } from '../../features/accounts'
-import { SessionNotice, SignInPage, useAuthSession } from '../../features/auth'
+import {
+  OpeningPage,
+  SessionNotice,
+  SignInPage,
+  useAuthSession,
+} from '../../features/auth'
 import { languageOf } from '../../shared/i18n/language'
 import { AppShell } from '../layouts/AppShell'
 import { RoleLayout } from '../layouts/RoleLayout'
 
 export function AppRoot() {
-  const { profile, notice, signIn, signOut, request } = useAuthSession()
+  const { profile, notice, opening, open, signIn, signOut, request } =
+    useAuthSession()
   const app = profile && (
     <RoleLayout
       key={profile.profile_id}
@@ -35,6 +41,12 @@ export function AppRoot() {
             {app}
           </FirstDetails>
         )
+      ) : opening ? (
+        <OpeningPage
+          failed={opening === 'failed'}
+          onRetry={() => void open()}
+          onSignOut={() => void signOut()}
+        />
       ) : (
         <SignInPage onSignIn={signIn} notice={notice} />
       )}

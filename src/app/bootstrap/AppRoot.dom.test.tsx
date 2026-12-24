@@ -93,4 +93,47 @@ describe('browser Auth through feature API and HTTP envelopes', () => {
     expect(screen.queryByText('private backend detail')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Account options' })).toBeNull()
   })
+
+  it('opens the app for a Student who ticked to stay signed in', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:3000/api/v1')
+    const token = 'b'.repeat(64)
+    let online = true
+    const fetcher = vi.fn(async (url: string) => {
+      if (!online) throw new TypeError('offline')
+      return Response.json({
+        data: url.endsWith('/auth/login')
+          ? {
+              access_token: token,
+              token_type: 'Bearer',
+              expires_at: new Date(Date.now() + 2_592_000_000).toISOString(),
+            }
+          : url.endsWith('/session')
+            ? {
+                profile_id: 'student1',
+                role: 'STUDENT',
+                display_name: 'Synthetic Learner',
+                locale: 'en',
+                account_status: 'ACTIVE',
+              }
+            : {},
+      })
+    })
+    vi.stubGlobal('fetch', fetcher)
+    const user = userEvent.setup()
+    render(<AppRoot />)
+    await user.type(screen.getByLabelText('Email'), 'learner@example.test')
+    await user.type(screen.getByLabelText('Password'), 'synthetic-password')
+    await user.click(screen.getByLabelText(/Stay signed in/))
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    await screen.findByText('Signed in as Synthetic Learner.')
+
+    cleanup()
+    online = false
+    render(<AppRoot />)
+    expect(screen.getByText('Opening…')).toBeDefined()
+    const again = await screen.findByRole('button', { name: 'Try again' })
+    online = true
+    await user.click(again)
+    await screen.findByText('Signed in as Synthetic Learner.')
+  })
 })

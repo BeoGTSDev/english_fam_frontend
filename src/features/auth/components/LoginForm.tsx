@@ -27,7 +27,9 @@ export function LoginForm({
     formError,
     isSlow,
     isSubmitting,
+    keep,
     password,
+    setKeep,
     setShowPassword,
     showPassword,
     submit,
@@ -156,6 +158,16 @@ export function LoginForm({
           </p>
         ) : null}
       </div>
+
+      <label className="auth-keep">
+        <input
+          type="checkbox"
+          checked={keep}
+          onChange={(event) => setKeep(event.target.checked)}
+          disabled={isSubmitting}
+        />
+        {copy.keep}
+      </label>
 
       {formError ? (
         <p className="auth-form-error" role="alert" aria-live="assertive">

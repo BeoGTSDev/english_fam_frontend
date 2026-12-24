@@ -11,33 +11,66 @@ import {
 } from '../api/auth-api'
 import type { SignInHandler } from '../auth.types'
 import type { SessionNoticeCode } from '../components/SessionNotice'
+import { keptSession } from '../kept-session'
+
+/** Browsers cannot count further and would end a longer wait at once. */
+const longestTimerMs = 2 ** 31 - 1
+const refused = (error: unknown) =>
+  error instanceof AppError &&
+  ['unauthenticated', 'forbidden'].includes(error.kind)
 
 export function useAuthSession(api = authApi) {
   const [profile, setProfile] = useState<SessionProfile | null>(null)
   const [notice, setNotice] = useState<SessionNoticeCode | null>(null)
+  /** A Student who stays signed in is being let in again. */
+  const [opening, setOpening] = useState<'waiting' | 'failed' | null>(() =>
+    keptSession.read() ? 'waiting' : null,
+  )
   const session = useRef<BackendSession | null>(null)
   const generation = useRef(0)
   const pending = useRef(false)
   const clear = useCallback((message: SessionNoticeCode | null = null) => {
     generation.current++
+    keptSession.forget(session.current)
     session.current = null
     setProfile(null)
+    setOpening(null)
     setNotice(message)
   }, [])
 
-  const signIn: SignInHandler = async ({ username, password }) => {
+  const open = useCallback(async () => {
+    const kept = keptSession.read()
+    if (!kept) return setOpening(null)
+    setOpening('waiting')
+    const revision = ++generation.current
+    session.current = kept
+    try {
+      const verified = await api.profile(kept.accessToken)
+      if (generation.current !== revision) return
+      setProfile(verified)
+      setOpening(null)
+    } catch (error) {
+      if (generation.current !== revision) return
+      if (refused(error)) clear('ended')
+      else setOpening('failed')
+    }
+  }, [api, clear])
+  useEffect(() => void open(), [open])
+
+  const signIn: SignInHandler = async ({ username, password, keep }) => {
     if (pending.current) return { ok: false, reason: 'unavailable' }
     pending.current = true
     const revision = ++generation.current
     let issued: BackendSession | undefined
     try {
-      issued = await api.login(username, password)
+      issued = await api.login(username, password, keep)
       const verified = await api.profile(issued.accessToken)
       if (generation.current !== revision || issued.expiresAt <= Date.now()) {
         void api.logout(issued.accessToken).catch(() => {})
         return { ok: false, reason: 'unavailable' }
       }
       session.current = issued
+      if (keep && verified.role === 'STUDENT') keptSession.write(issued)
       setProfile(verified)
       setNotice(null)
       return { ok: true }
@@ -63,13 +96,7 @@ export function useAuthSession(api = authApi) {
     try {
       await api.logout(token)
     } catch (error) {
-      if (
-        generation.current === revision &&
-        !(
-          error instanceof AppError &&
-          ['unauthenticated', 'forbidden'].includes(error.kind)
-        )
-      )
+      if (generation.current === revision && !refused(error))
         setNotice('sign-out-unconfirmed')
     }
   }
@@ -114,10 +141,9 @@ export function useAuthSession(api = authApi) {
     const expire = () => {
       if (generation.current === revision) clear('expired')
     }
-    const timer = window.setTimeout(
-      expire,
-      Math.max(0, active.expiresAt - Date.now()),
-    )
+    const left = Math.max(0, active.expiresAt - Date.now())
+    const timer =
+      left > longestTimerMs ? undefined : window.setTimeout(expire, left)
     const revalidate = async () => {
       if (document.visibilityState !== 'visible') return
       if (active.expiresAt <= Date.now()) {
@@ -136,11 +162,7 @@ export function useAuthSession(api = authApi) {
         }
       } catch (error) {
         if (generation.current !== revision) return
-        if (
-          error instanceof AppError &&
-          ['unauthenticated', 'forbidden'].includes(error.kind)
-        )
-          clear('ended')
+        if (refused(error)) clear('ended')
         else setNotice('unverified')
       }
     }
@@ -158,5 +180,5 @@ export function useAuthSession(api = authApi) {
     },
     [],
   )
-  return { profile, notice, signIn, signOut, request }
+  return { profile, notice, opening, open, signIn, signOut, request }
 }

@@ -21,7 +21,7 @@ const signIn = (role: Role): GuideSection => ({
   pictures: [
     {
       name: role === 'STUDENT' ? 'student-sign-in' : 'guardian-sign-in',
-      mark: [37, 475, 316, 52],
+      mark: [37, 523, 316, 52],
       text: 'Nhập email và mật khẩu, rồi bấm Đăng nhập.',
     },
     role === 'STUDENT'
@@ -41,7 +41,9 @@ const signIn = (role: Role): GuideSection => ({
     'Email viết hoa hay thường đều được, còn mật khẩu phải đúng từng ký tự.',
     'Thông tin của bạn chỉ cần điền một lần. Chỗ ở có thể điền sau.',
     'Muốn mở như một ứng dụng: trên iPhone, bấm Chia sẻ rồi chọn Thêm vào MH chính. Trên Android, bấm dấu ba chấm của Chrome rồi chọn Thêm vào màn hình chính.',
-    'Mỗi lần mở lại hoặc tải lại trang, bạn cần đăng nhập lại để giữ an toàn cho tài khoản.',
+    role === 'STUDENT'
+      ? 'Trên máy của mình, bạn đánh dấu Giữ đăng nhập 30 ngày để không phải nhập lại mật khẩu mỗi lần mở. Trên máy dùng chung thì đừng đánh dấu.'
+      : 'Mỗi lần mở lại hoặc tải lại trang, bạn cần đăng nhập lại để giữ an toàn cho tài khoản.',
   ],
 })
 const changePassword = (role: Role): GuideSection => {
