@@ -32,8 +32,6 @@ const en = {
   } as Record<string, string>,
   questions: {
     title: 'Placement questions',
-    intro:
-      'Read the questions, then approve them. Students see them only after you open the placement test.',
     area: 'Subject',
     approve: (n: number) => `Approve these ${n} questions`,
     confirm: (n: number) =>
@@ -47,9 +45,7 @@ const en = {
     title: 'Placement test',
     closed: 'Not open yet',
     open: 'Open to students',
-    hint: 'All three subjects must be complete before you can open the test.',
-    ready: 'All questions are approved. You can open the test.',
-    openText: 'Each student starts at the level of their school grade.',
+    hint: 'Every subject must be complete before you can open the test.',
     action: 'Open the placement test',
     confirm:
       'Every student who has not taken the placement test can start it from now on. Open it?',
@@ -58,8 +54,6 @@ const en = {
   },
   lessons: {
     title: 'Lessons',
-    intro:
-      'Read each lesson as your child will see it. Students see a lesson only after you publish it.',
     done: 'Published',
     read: 'Read and decide',
     view: 'Read',
@@ -79,10 +73,7 @@ const en = {
   },
   curriculum: {
     title: 'Curriculum',
-    intro:
-      'What students should be able to do in each grade, following the national programme of 2018. It is written in our own short words.',
     grade: 'Grade',
-    skills: 'Skills',
     approve: 'Approve the curriculum',
     confirm:
       'Approve all grades? The curriculum is then used to show how much of a grade each student has covered.',
@@ -132,8 +123,6 @@ const vi: ContentCopy = {
   },
   questions: {
     title: 'Câu hỏi đầu vào',
-    intro:
-      'Bạn đọc các câu hỏi rồi duyệt. Học sinh chỉ thấy câu hỏi sau khi bạn mở bài đầu vào.',
     area: 'Phần',
     approve: (n) => `Duyệt ${n} câu này`,
     confirm: (n) =>
@@ -147,9 +136,7 @@ const vi: ContentCopy = {
     title: 'Bài đánh giá đầu vào',
     closed: 'Chưa mở',
     open: 'Đang mở cho học sinh',
-    hint: 'Cả ba phần phải đủ câu thì bạn mới mở được bài.',
-    ready: 'Tất cả câu hỏi đã được duyệt. Bạn có thể mở bài.',
-    openText: 'Mỗi học sinh bắt đầu ở mức của lớp đang học.',
+    hint: 'Mọi phần phải đủ câu thì bạn mới mở được bài.',
     action: 'Mở bài đầu vào',
     confirm:
       'Từ bây giờ mọi học sinh chưa làm bài đầu vào đều có thể bắt đầu. Bạn muốn mở chứ?',
@@ -158,8 +145,6 @@ const vi: ContentCopy = {
   },
   lessons: {
     title: 'Bài học',
-    intro:
-      'Bạn đọc bài đúng như con sẽ thấy. Học sinh chỉ thấy bài học sau khi bạn đăng.',
     done: 'Đã đăng cho học sinh',
     read: 'Đọc và quyết định',
     view: 'Đọc bài',
@@ -179,10 +164,7 @@ const vi: ContentCopy = {
   },
   curriculum: {
     title: 'Chương trình học',
-    intro:
-      'Những điều học sinh cần làm được ở mỗi lớp, theo chương trình phổ thông 2018. Nội dung được viết lại ngắn gọn bằng lời của mình.',
     grade: 'Lớp',
-    skills: 'Kỹ năng',
     approve: 'Duyệt chương trình',
     confirm:
       'Duyệt tất cả các lớp? Sau đó chương trình được dùng để cho biết mỗi học sinh đã học được bao nhiêu phần của lớp mình.',

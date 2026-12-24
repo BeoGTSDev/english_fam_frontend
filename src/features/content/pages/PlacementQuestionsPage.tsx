@@ -4,6 +4,7 @@ import { useCommand } from '../../../shared/hooks/useCommand'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import { Confirm } from '../../../shared/ui/Confirm'
+import { Select } from '../../../shared/ui/Select'
 import { Listen } from '../../../shared/ui/Speak'
 import {
   Alert,
@@ -11,8 +12,6 @@ import {
   Button,
   Card,
   EmptyState,
-  Field,
-  fieldClass,
   LoadFailed,
   Loading,
   PageHeader,
@@ -89,8 +88,8 @@ export function PlacementQuestionsPage({
     }
 
   return (
-    <section aria-label={q.title} className="space-y-6">
-      <PageHeader title={q.title} intro={q.intro} />
+    <section aria-label={q.title} className="space-y-4">
+      <PageHeader title={q.title} />
       <div className="sticky top-16 z-10 lg:top-4">
         {command.notice && <Alert tone="success">{command.notice}</Alert>}
         {command.error && <Alert tone="danger">{command.error}</Alert>}
@@ -112,20 +111,17 @@ export function PlacementQuestionsPage({
           }}
         />
       )}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 [&>:first-child]:col-span-2 sm:[&>:first-child]:col-span-1">
-        <Field label={q.area}>
-          <select
-            className={fieldClass}
-            value={area}
-            onChange={(event) => filter(setArea)(event.target.value as Area)}
-          >
-            {areas.map((item) => (
-              <option key={item} value={item}>
-                {c.area[item]}
-              </option>
-            ))}
-          </select>
-        </Field>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 [&>:first-child]:col-span-2 sm:[&>:first-child]:col-span-1">
+        <Select
+          hideLabel
+          label={q.area}
+          options={areas.map((item) => ({
+            value: item,
+            text: c.area[item] ?? item,
+          }))}
+          value={area}
+          onChange={filter(setArea)}
+        />
         <LevelFilter
           c={c}
           level={level}
@@ -137,7 +133,7 @@ export function PlacementQuestionsPage({
       {shown ? (
         shown.length ? (
           <>
-            <ol className="space-y-4">
+            <ol className="space-y-3">
               {shown.map((item) => (
                 <li key={item.versionId}>
                   <Card>

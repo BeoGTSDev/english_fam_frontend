@@ -99,13 +99,12 @@ it('keeps skills, English level and school programme apart', async () => {
   )
   await screen.findByText('3 days in a row')
   expect(screen.getByText('Quiz: A and the')).toBeDefined()
-  expect(
-    screen.getByText('75% right in the latest answers (4 in total)'),
-  ).toBeDefined()
+  expect(screen.getByText('75% right · 4 answers')).toBeDefined()
   expect(screen.getByText('Lessons coming later: Speaking.')).toBeDefined()
   expect(screen.getByText('A1.2')).toBeDefined()
   expect(screen.getByText('Outcome 3a')).toBeDefined()
-  await user.selectOptions(screen.getByLabelText('School grade'), '2')
+  await user.click(screen.getByRole('combobox', { name: /School grade/ }))
+  await user.click(screen.getByRole('option', { name: 'Grade 2' }))
   expect(screen.getByText('Outcome 2b')).toBeDefined()
   expect(screen.queryByText('Outcome 3a')).toBeNull()
 })

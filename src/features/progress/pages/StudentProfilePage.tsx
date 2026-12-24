@@ -10,7 +10,6 @@ import {
 } from '../../../shared/ui/ui'
 import { createProgressApi } from '../api/progress-api'
 import { AbilitySection } from '../components/AbilitySection'
-import { StatRow } from '../components/StatRow'
 import { progressCopy } from '../progress.copy'
 
 export function StudentProfilePage({
@@ -37,8 +36,8 @@ export function StudentProfilePage({
   )
   if (!all.value)
     return (
-      <div className="space-y-8">
-        <PageHeader title={c.profile.title} intro={c.profile.intro} />
+      <div className="space-y-5">
+        <PageHeader title={c.profile.title} />
         {all.failed ? (
           <LoadFailed message={c.failed} retry={c.retry} onRetry={all.reload} />
         ) : (
@@ -48,8 +47,8 @@ export function StudentProfilePage({
     )
   const { overview, ability } = all.value
   return (
-    <div className="space-y-8">
-      <PageHeader title={c.profile.title} intro={c.profile.intro} />
+    <div className="space-y-5">
+      <PageHeader title={c.profile.title} />
       <Card className="flex items-center gap-4">
         <Avatar name={overview.name} />
         <div className="min-w-0">
@@ -59,15 +58,7 @@ export function StudentProfilePage({
           </p>
         </div>
       </Card>
-      <StatRow
-        lessons={overview.lessons.completed}
-        mastered={overview.mastery.mastered}
-        learning={overview.mastery.learning}
-        review={overview.mastery.needsReview}
-        c={c}
-      />
       <AbilitySection ability={ability} c={c} />
-      <p className="text-sm text-ink-soft">{c.profile.change}</p>
     </div>
   )
 }

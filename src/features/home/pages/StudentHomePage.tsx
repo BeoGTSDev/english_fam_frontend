@@ -17,7 +17,6 @@ import { Welcome } from '../../../shared/ui/Welcome'
 
 const en = {
   hello: 'Hello',
-  intro: 'A little English every day goes a long way.',
   today: 'For you today',
   next: 'Your next step',
   start: ['Take the placement test', 'It helps us find the right start.'],
@@ -50,7 +49,6 @@ const en = {
 }
 const vi: typeof en = {
   hello: 'Xin chào',
-  intro: 'Mỗi ngày một chút tiếng Anh, tiến bộ thật nhiều.',
   today: 'Hôm nay của bạn',
   next: 'Bước tiếp theo của bạn',
   start: ['Làm bài đánh giá đầu vào', 'Để tìm điểm bắt đầu phù hợp cho bạn.'],
@@ -139,8 +137,8 @@ export function StudentHomePage({
     )
   }
   return (
-    <div className="space-y-8">
-      <Welcome title={`${c.hello}, ${displayName}!`}>{c.intro}</Welcome>
+    <div className="space-y-5">
+      <Welcome title={`${c.hello}, ${displayName}!`} />
       {!value ? (
         home.failed ? (
           <LoadFailed
@@ -153,11 +151,11 @@ export function StudentHomePage({
         )
       ) : value.nextStep === 'LEARN' ? (
         <>
-          <section className="space-y-4">
-            <h3 className="text-xl font-semibold">{c.today}</h3>
+          <section className="space-y-3">
+            <h3 className="text-lg font-semibold">{c.today}</h3>
             {lesson.error && <Alert tone="danger">{lesson.error}</Alert>}
             {value.plan.length ? (
-              <ol className="space-y-3">
+              <ol className="space-y-2">
                 {value.plan.map((action) => (
                   <li key={action.id}>{card(action)}</li>
                 ))}
@@ -178,8 +176,8 @@ export function StudentHomePage({
           />
         </>
       ) : (
-        <section className="space-y-4">
-          <h3 className="text-xl font-semibold">{c.next}</h3>
+        <section className="space-y-3">
+          <h3 className="text-lg font-semibold">{c.next}</h3>
           {value.nextStep === 'PLACEMENT_NOT_OPEN' ||
           value.nextStep === 'NO_LESSONS' ? (
             <EmptyState icon="pause" title={c[value.nextStep][0]!}>

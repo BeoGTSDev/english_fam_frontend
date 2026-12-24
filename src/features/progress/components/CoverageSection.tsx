@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import type { AppLanguage } from '../../../shared/i18n/language'
 import { Meter } from '../../../shared/ui/Meter'
-import { Badge, Card, Field, fieldClass } from '../../../shared/ui/ui'
+import { List, Row } from '../../../shared/ui/List'
+import { Select } from '../../../shared/ui/Select'
+import { Badge, Card } from '../../../shared/ui/ui'
 import type { ProgressCopy } from '../progress.copy'
 import type { Coverage } from '../progress.types'
 
@@ -24,56 +26,45 @@ export function CoverageSection({
   const shown =
     coverage.grades.find((item) => item.number === chosen) ?? coverage.grades[0]
   return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h3 className="text-xl font-semibold">{c.coverageTitle}</h3>
-          <p className="mt-1 text-ink-soft">{c.coverageIntro}</p>
-        </div>
-        {shown && (
-          <Field label={c.gradeLabel}>
-            <select
-              className={fieldClass}
-              value={shown.number}
-              onChange={(event) => setChosen(Number(event.target.value))}
-            >
-              {coverage.grades.map((item) => (
-                <option key={item.number} value={item.number}>
-                  {c.grade(item.number)}
-                  {item.number === coverage.grade ? ` (${c.current})` : ''}
-                </option>
-              ))}
-            </select>
-          </Field>
-        )}
-      </div>
-      <Card>
-        {shown ? (
-          <>
+    <section className="space-y-3">
+      <h3 className="text-lg font-semibold">{c.coverageTitle}</h3>
+      {shown ? (
+        <>
+          <Card className="space-y-4 p-4">
+            <Select
+              hideLabel
+              label={c.gradeLabel}
+              options={coverage.grades.map((item) => ({
+                value: String(item.number),
+                text: `${c.grade(item.number)}${item.number === coverage.grade ? ` (${c.current})` : ''}`,
+              }))}
+              value={String(shown.number)}
+              onChange={(value) => setChosen(Number(value))}
+            />
             <Meter label={c.covered} value={shown.mastered} max={shown.total} />
-            <ul className="mt-4 divide-y divide-line-soft">
-              {shown.outcomes.map((outcome) => (
-                <li
-                  key={outcome.code}
-                  className="flex flex-wrap items-center justify-between gap-2 py-3 last:pb-0"
-                >
-                  <p className="min-w-0 basis-64 grow">
-                    {outcome.statement[language]}
-                  </p>
+          </Card>
+          <List>
+            {shown.outcomes.map((outcome) => (
+              <Row
+                key={outcome.code}
+                title={outcome.statement[language]}
+                end={
                   <Badge tone={tone[outcome.status]}>
                     {outcome.status === 'NOT_STARTED' &&
                     !outcome.lessonAvailable
                       ? c.soon
                       : c.outcome[outcome.status]}
                   </Badge>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
+                }
+              />
+            ))}
+          </List>
+        </>
+      ) : (
+        <Card className="p-4">
           <p className="text-ink-soft">{c.noCoverage}</p>
-        )}
-      </Card>
+        </Card>
+      )}
     </section>
   )
 }

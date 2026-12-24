@@ -37,8 +37,8 @@ export function StudentProgressPage({
     ),
   )
   return (
-    <div className="space-y-8">
-      <PageHeader title={c.title} intro={c.intro} />
+    <div className="space-y-6">
+      <PageHeader title={c.title} />
       {all.value ? (
         <>
           <ActivityCard

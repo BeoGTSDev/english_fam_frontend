@@ -4,6 +4,7 @@ import { useCommand } from '../../../shared/hooks/useCommand'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import { Confirm } from '../../../shared/ui/Confirm'
+import { List, Row } from '../../../shared/ui/List'
 import { Meter } from '../../../shared/ui/Meter'
 import {
   Alert,
@@ -90,8 +91,8 @@ export function LessonsPage({
   }
 
   return (
-    <section aria-label={l.title} className="space-y-6">
-      <PageHeader title={l.title} intro={l.intro} />
+    <section aria-label={l.title} className="space-y-4">
+      <PageHeader title={l.title} />
       <div className="sticky top-16 z-10 lg:top-4">
         {progress && (
           <p
@@ -128,14 +129,14 @@ export function LessonsPage({
       )}
       {lessons.value ? (
         <>
-          <Card>
+          <Card className="p-4">
             <Meter
               label={l.done}
               value={all.filter((item) => item.status === 'PUBLISHED').length}
               max={all.length}
             />
           </Card>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3">
             <LevelFilter
               c={c}
               level={level}
@@ -151,42 +152,37 @@ export function LessonsPage({
             />
           </div>
           {shown.length ? (
-            <ul className="space-y-3">
-              {shown.map((item) => (
-                <li
-                  key={item.versionId}
-                  className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-line-soft bg-surface p-4 shadow-card"
-                >
-                  <div className="min-w-0 grow basis-56">
-                    <p className="font-semibold">{item.title[language]}</p>
-                    <p className="text-sm text-ink-soft">
-                      {item.skills.map((skill) => skill[language]).join(', ')}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Badge tone="info">
-                      {c.level} {item.level}
-                    </Badge>
-                    <Badge
-                      tone={item.status === 'PUBLISHED' ? 'success' : 'warning'}
-                    >
-                      {c.status[item.status]}
-                    </Badge>
-                  </div>
-                  <Button
-                    kind="secondary"
-                    icon="eye"
-                    aria-label={`${item.status === 'DRAFT' ? l.read : l.view}: ${item.title[language]}`}
+            <List>
+              {shown.map((item) => {
+                const title = item.title[language]
+                const skills = item.skills
+                  .map((skill) => skill[language])
+                  .filter((name) => name !== title)
+                return (
+                  <Row
+                    key={item.versionId}
+                    title={title}
+                    note={[`${c.level} ${item.level}`, ...skills].join(' · ')}
+                    end={
+                      !waitingOnly && (
+                        <Badge
+                          tone={
+                            item.status === 'PUBLISHED' ? 'success' : 'warning'
+                          }
+                        >
+                          {c.status[item.status]}
+                        </Badge>
+                      )
+                    }
+                    label={`${item.status === 'DRAFT' ? l.read : l.view}: ${title}`}
                     onClick={() => {
                       command.clear()
                       setReading(item)
                     }}
-                  >
-                    {item.status === 'DRAFT' ? l.read : l.view}
-                  </Button>
-                </li>
-              ))}
-            </ul>
+                  />
+                )
+              })}
+            </List>
           ) : (
             <EmptyState icon="check" title={l.none}>
               {l.noneHint}
