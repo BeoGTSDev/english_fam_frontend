@@ -165,10 +165,10 @@ export function createContentApi(request: AuthorizedApiRequest) {
   const readPlacement = async (signal?: AbortSignal) =>
     placement(record(await get('admin/assessment-blueprints', signal)).data)
   return {
-    placementQuestions: (area: Area, signal?: AbortSignal) =>
+    placementQuestions: (area: Area | null, signal?: AbortSignal) =>
       readAll(
         (path) => get(path, signal),
-        `admin/questions?intended_use=HIGH_STAKES_ASSESSMENT&domain=${area}`,
+        `admin/questions?intended_use=HIGH_STAKES_ASSESSMENT${area ? `&domain=${area}` : ''}`,
         question,
       ),
     approveQuestions: (versionIds: string[], key: string) =>

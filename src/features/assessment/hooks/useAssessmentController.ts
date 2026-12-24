@@ -461,6 +461,7 @@ export function useAssessmentReviewController(request: AuthorizedApiRequest) {
     refresh,
     more,
     open,
+    close: () => setDetail(null),
     review,
   }
 }

@@ -96,7 +96,7 @@ it.each(['VERIFIED', 'ACTIVE'])(
           request.mock.calls.filter((call) => call[0] === 'assessment/event'),
         ).toHaveLength(1),
       )
-    } else await screen.findByText('Verified', { exact: true })
+    } else await screen.findByText(/Your lessons follow/)
     expect(reads).toBe(2)
     expect(
       request.mock.calls.some((call) => call[0] === 'assessment/start'),
@@ -140,7 +140,7 @@ it('runs the student flow with server acknowledgments and safe projected content
   ).toBe(true)
   await user.click(screen.getByRole('radio', { name: 'Two' }))
   await user.click(screen.getByRole('button', { name: 'Submit answer' }))
-  expect(await screen.findByText('Verified', { exact: true })).toBeDefined()
+  expect(await screen.findByText(/Your lessons follow/)).toBeDefined()
   expect(screen.queryByText('hidden')).toBeNull()
   const answer = request.mock.calls.find(
     (call) => call[0] === 'assessment/answer',
@@ -199,7 +199,7 @@ it('freezes an uncertain answer and retries exactly the same command/key', async
   ).toBe(true)
   expect(screen.queryByText('private transport detail')).toBeNull()
   await user.click(retry)
-  await screen.findByText('Verified', { exact: true })
+  await screen.findByText(/Your lessons follow/)
   const commands = request.mock.calls.filter(
     (call) => call[0] === 'assessment/answer',
   )
@@ -263,9 +263,9 @@ it('waits for authoritative timeout disposition instead of inventing completion 
     resolve(envelope({ ...result('FLAGGED_FOR_REVIEW'), timed_out: true })),
   )
   expect(
-    await screen.findByText('Awaiting review', { exact: true }),
+    await screen.findByText(/The administrator looks at it first/),
   ).toBeDefined()
-  expect(screen.queryByText('Verified', { exact: true })).toBeNull()
+  expect(screen.queryByText(/Your lessons follow/)).toBeNull()
 })
 it('renders an Admin review with bounded evidence and an audited decision', async () => {
   const flagged = result('FLAGGED_FOR_REVIEW')
@@ -309,13 +309,13 @@ it('renders an Admin review with bounded evidence and an audited decision', asyn
   await user.click(
     screen.getByRole('button', { name: 'Open review: Synthetic Learner' }),
   )
-  await screen.findByText('Awaiting review', { exact: true })
+  await screen.findByText('Waiting for you')
   await user.type(
-    screen.getByRole('textbox', { name: 'Review reason' }),
+    screen.getByRole('textbox', { name: /^Why/ }),
     'Reviewed the synthetic evidence.',
   )
-  await user.click(screen.getByRole('button', { name: 'Verify result' }))
-  await screen.findByText('Verified', { exact: true })
+  await user.click(screen.getByRole('button', { name: 'Accept the result' }))
+  await screen.findByText('Accepted')
   const command = request.mock.calls.find((call) =>
     call[0].endsWith('/verify'),
   )!

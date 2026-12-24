@@ -286,10 +286,19 @@ export function LoadFailed({
 }
 
 /** Above the title of a page that was opened from another one. */
-export function BackLink({ href, text }: { href: string; text: string }) {
+export function BackLink({
+  href,
+  text,
+  onClick,
+}: {
+  href: string
+  text: string
+  onClick?: () => void
+}) {
   return (
     <a
       href={href}
+      onClick={onClick}
       className={`-mt-2 -ml-1.5 flex min-h-11 w-fit items-center gap-1 rounded-xl pr-3 font-medium text-ink-soft hover:text-ink ${focusRing}`}
     >
       <Icon name="back" />

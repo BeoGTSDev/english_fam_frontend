@@ -47,7 +47,7 @@ test('shows what is due and groups the words by how well they are known', async 
     }),
   })
   render(<WordsPage request={request} locale="en" />)
-  expect(await screen.findByText('2 words to review')).toBeTruthy()
+  expect(await screen.findByText('2 words for today')).toBeTruthy()
   expect(screen.getByText('cat')).toBeTruthy()
   expect(screen.queryByText('dog')).toBeNull()
   await userEvent.click(screen.getByLabelText('Known well · 1'))
@@ -91,10 +91,10 @@ test('new words are read first, then answered by choosing or typing', async () =
   expect(screen.queryByText('I see a dog.')).toBeNull()
   await userEvent.click(button('I am ready'))
   await userEvent.click(screen.getByLabelText('nghĩa cat'))
-  await userEvent.click(button('Check'))
+  await userEvent.click(button('Answer'))
   await userEvent.click(await screen.findByRole('button', { name: /Next/ }))
   await userEvent.type(screen.getByRole('textbox'), 'dgo')
-  await userEvent.click(button('Check'))
+  await userEvent.click(button('Answer'))
   expect((await screen.findByText('dog')).tagName).toBe('STRONG')
   expect(sent.map(({ body }) => body)).toEqual([
     { attempt_id: expect.any(String), choice: 'cat' },
@@ -168,7 +168,7 @@ test('listen and choose: counts the right meanings', async () => {
   render(<WordGamePage request={request} locale="en" param="LISTEN" />)
   for (const name of names) {
     await userEvent.click(await screen.findByLabelText(`nghĩa ${name}`))
-    await userEvent.click(button('Check'))
+    await userEvent.click(button('Answer'))
     await userEvent.click(
       await screen.findByRole('button', { name: /Next|See how/ }),
     )

@@ -65,7 +65,12 @@ export function WritingTaskPage({
       ) : (
         <>
           <Card>
-            <TaskText task={detail.task} language={language} c={c} />
+            <TaskText
+              brief={latest?.status === 'MARKED' && !writing}
+              task={detail.task}
+              language={language}
+              c={c}
+            />
           </Card>
           {!detail.hasMarker && latest?.status !== 'MARKED' && (
             <p className="rounded-2xl bg-warning-soft px-4 py-3">
@@ -97,21 +102,21 @@ export function WritingTaskPage({
           )}
           {marked?.marks && (
             <Card className="space-y-5">
-              <section>
-                <h3 className="text-lg font-semibold">{s.marks}</h3>
-                <MarksList marks={marked.marks} c={c} />
-                {marked.comment && (
-                  <div className="mt-3 rounded-xl bg-brand-subtle p-4">
-                    <p className="text-sm font-semibold">{c.comment}</p>
-                    <p className="break-words whitespace-pre-line">
-                      {marked.comment}
-                    </p>
-                  </div>
-                )}
-              </section>
+              {marked.comment && (
+                <section>
+                  <h3 className="mb-2 font-semibold">{c.comment}</h3>
+                  <p className="break-words whitespace-pre-line">
+                    {marked.comment}
+                  </p>
+                </section>
+              )}
               {!writing && latest.status === 'MARKED' && (
                 <EnglishText title={s.label} text={marked.body} />
               )}
+              <section>
+                <h3 className="font-semibold">{s.marks}</h3>
+                <MarksList marks={marked.marks} c={c} />
+              </section>
               {detail.sampleAnswer && (
                 <EnglishText title={c.sample} text={detail.sampleAnswer} />
               )}

@@ -1,17 +1,16 @@
 import { useState } from 'react'
-import { languageOf, type AppLanguage } from '../../../shared/i18n/language'
+import type { AppLanguage } from '../../../shared/i18n/language'
 
 const KEY = 'englishfam.login-language.v1'
 
 const initial = (): AppLanguage => {
-  if (typeof window === 'undefined') return 'en'
   try {
     const stored = window.localStorage.getItem(KEY)
     if (stored === 'en' || stored === 'vi') return stored
   } catch {
-    // Browser storage is blocked; the browser language still works.
+    // Browser storage is blocked.
   }
-  return languageOf(window.navigator.language)
+  return 'vi'
 }
 
 /** Before sign-in there is no account language, so this device's choice is used. */

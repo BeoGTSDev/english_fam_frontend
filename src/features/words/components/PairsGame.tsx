@@ -44,7 +44,7 @@ export function PairsGame({
         const done = found.includes(item.id)
         const active = picked[side] === item.id
         return (
-          <li key={item.id} className="h-16">
+          <li key={item.id} className="h-19">
             <button
               type="button"
               lang={side === 'word' ? 'en' : 'vi'}
@@ -59,13 +59,8 @@ export function PairsGame({
                       ? 'border-danger bg-danger-soft'
                       : 'border-action bg-brand-subtle'
                     : 'border-line bg-surface hover:border-action'
-              } ${side === 'word' ? 'font-semibold' : 'text-sm'}`}
+              } text-[17px] font-semibold`}
             >
-              {side === 'meaning' && item.picture && (
-                <span aria-hidden="true" className="text-xl">
-                  {item.picture}
-                </span>
-              )}
               <span className="min-w-0 break-words">
                 {side === 'word' ? item.word : item.meaning}
               </span>

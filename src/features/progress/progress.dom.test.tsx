@@ -116,6 +116,8 @@ it('keeps skills, English level and school programme apart', async () => {
   expect(screen.getByText('75% right · 4 answers')).toBeDefined()
   expect(screen.getByText('Lessons coming later: Speaking.')).toBeDefined()
   expect(screen.getByText('A1.2')).toBeDefined()
+  expect(screen.queryByText('Outcome 3a')).toBeNull()
+  await user.click(screen.getByRole('button', { name: /School programme/ }))
   expect(screen.getByText('Outcome 3a')).toBeDefined()
   await user.click(screen.getByRole('combobox', { name: /School grade/ }))
   await user.click(screen.getByRole('option', { name: 'Grade 2' }))

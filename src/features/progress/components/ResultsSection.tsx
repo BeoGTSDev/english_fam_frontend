@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import { languageOf } from '../../../shared/i18n/language'
 import { List, Row } from '../../../shared/ui/List'
-import { Badge, Card } from '../../../shared/ui/ui'
+import { Badge, Button, Card } from '../../../shared/ui/ui'
 import { dayFormat, type ProgressCopy } from '../progress.copy'
 import type { Results } from '../progress.types'
+
+const few = 4
 
 export function ResultsSection({
   results,
@@ -14,6 +17,7 @@ export function ResultsSection({
   c: ProgressCopy
 }) {
   const g = c.guardian
+  const [all, setAll] = useState(false)
   const language = languageOf(locale)
   const day = dayFormat(locale)
   const tests = [
@@ -41,7 +45,7 @@ export function ResultsSection({
         </Card>
       ) : (
         <List>
-          {tests.map((test) => (
+          {(all ? tests : tests.slice(0, few)).map((test) => (
             <Row
               key={test.key}
               title={test.title}
@@ -56,6 +60,11 @@ export function ResultsSection({
             />
           ))}
         </List>
+      )}
+      {!all && tests.length > few && (
+        <Button kind="soft" onClick={() => setAll(true)}>
+          {c.more(tests.length - few)}
+        </Button>
       )}
     </section>
   )

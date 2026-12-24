@@ -107,7 +107,7 @@ it('explains each practice answer and sends an uncertain answer again safely', a
   })
   open(request, 's1/practice')
   await screen.findByText('Question 1 of 2')
-  const check = () => screen.getByRole('button', { name: 'Check' })
+  const check = () => screen.getByRole('button', { name: 'Answer' })
   expect((check() as HTMLButtonElement).disabled).toBe(true)
   await user.click(screen.getByLabelText('one no'))
   await user.click(check())
@@ -211,9 +211,8 @@ it('shows the next lesson first, locks later ones and starts a lesson', async ()
     'POST learning-sessions': () => lesson('IN_PROGRESS'),
   })
   render(<LearningPathPage request={request} locale="en" />)
-  await screen.findByText('Up next')
-  expect(screen.getByText(/Opens after an earlier lesson/)).toBeDefined()
-  expect(screen.getByText('Known well')).toBeDefined()
+  await screen.findByRole('button', { name: 'Start' })
+  expect(screen.getByText('Not open yet')).toBeDefined()
   expect(screen.queryByText('Lesson 7')).toBeNull()
   await user.click(screen.getByRole('button', { name: 'Show all 6 lessons' }))
   expect(screen.getByText('Lesson 7')).toBeDefined()
@@ -238,10 +237,37 @@ it('explains a path that is not ready yet', async () => {
   await screen.findByText('Lộ trình của bạn chưa sẵn sàng')
 })
 
+const day = {
+  date: '2027-01-02',
+  lessons_completed: 0,
+  answers: 0,
+  correct_answers: 0,
+  texts_handed_in: 0,
+  words_answered: 0,
+  games_played: 0,
+  points: 0,
+  goal: 10,
+  goal_reached: false,
+}
+const home = {
+  student_id: 's',
+  display_name: 'An',
+  school_grade: 'GRADE_3',
+  next_step: 'LEARN',
+  placement_state: 'OVERRIDDEN',
+  plan: { actions: [] },
+  activity: { today: day, streak_days: 0, days: [day], last_active_on: null },
+  rewards: { stars: 0, badges: [] },
+  words_due: 3,
+  lessons: { completed: 0, available: 1 },
+  mastery: { learning: 0, needs_review: 0, mastered: 0 },
+}
+
 it('reviews due questions and says when there are none', async () => {
   const user = userEvent.setup()
   let due = [{ review_item_id: 'r1', question: question('old') }]
   const { request } = server({
+    'GET home': () => home,
     'GET review-queue?page_size=50': () => due,
     'POST review-queue/r1/complete': (body) => {
       due = []
@@ -250,13 +276,18 @@ it('reviews due questions and says when there are none', async () => {
   })
   render(<ReviewPage request={request} locale="en" />)
   await user.click(await screen.findByLabelText('old yes'))
-  await user.click(screen.getByRole('button', { name: 'Check' }))
+  await user.click(screen.getByRole('button', { name: 'Answer' }))
   await user.click(
     await screen.findByRole('button', { name: 'See how it went' }),
   )
   expect(screen.getByText('Excellent work!')).toBeDefined()
   await user.click(screen.getByRole('button', { name: 'More reviews' }))
-  await screen.findByText('Nothing to review today')
+  await screen.findByText('No questions to review')
+  expect(
+    (
+      await screen.findByRole('link', { name: '3 words to review' })
+    ).getAttribute('href'),
+  ).toBe('#/words')
 })
 
 describe('a listening question', () => {

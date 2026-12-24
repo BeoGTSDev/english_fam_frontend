@@ -116,9 +116,7 @@ it('opens each action of the daily plan at the right place', async () => {
         },
   )
   showHome(request as unknown as AuthorizedApiRequest)
-  await user.click(
-    await screen.findByRole('button', { name: /Learn: Lesson one/ }),
-  )
+  await user.click(await screen.findByRole('button', { name: 'Start' }))
   await waitFor(() => expect(window.location.hash).toBe('#/lesson/new'))
   await user.click(
     screen.getByRole('button', { name: /Take the quiz: Lesson two/ }),
@@ -194,12 +192,11 @@ it('shows the goal of the day and lets the student change it', async () => {
   })
   showHome(request as unknown as AuthorizedApiRequest)
   await screen.findByText('8 of 10 points')
-  screen.getByText('2 stars')
   await user.click(screen.getByRole('button', { name: 'Change the goal' }))
   await user.click(screen.getByLabelText(/Easy/))
   await screen.findByText(/The goal was not changed/)
   fail = false
   await user.click(screen.getByLabelText(/Easy/))
   await screen.findByText('Goal reached! You earned a star.')
-  screen.getByText('8 of 5 points')
+  screen.getByText('8 points')
 })

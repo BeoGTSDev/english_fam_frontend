@@ -82,7 +82,6 @@ export function WritingEditor({
       <textarea
         id="writing"
         lang="en"
-        rows={10}
         maxLength={6000}
         autoComplete="off"
         autoCorrect="off"
@@ -95,11 +94,12 @@ export function WritingEditor({
           setState('')
           setAsking(false)
         }}
-        className={`block w-full rounded-xl border-2 border-line bg-surface p-4 text-lg leading-relaxed ${focusRing}`}
+        className={`block field-sizing-content min-h-64 w-full resize-none rounded-xl border-2 border-line bg-surface p-4 text-lg leading-relaxed ${focusRing}`}
       />
       <div className="flex min-h-6 items-center justify-between gap-3 text-sm text-ink-soft">
         <span className={enough ? 'font-semibold text-success' : ''}>
-          {s.count(words)}
+          {s.count(words)} ·{' '}
+          {c.need(detail.task.minWords, detail.task.maxWords)}
         </span>
         <span role="status">
           {(state === 'saving' || state === 'saved') && s[state]}

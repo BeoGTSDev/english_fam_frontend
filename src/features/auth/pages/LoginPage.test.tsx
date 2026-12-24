@@ -57,10 +57,8 @@ describe('LoginPage', () => {
       <LoginPage onSignIn={unavailableSignIn} copy={vietnameseLoginCopy} />,
     )
 
-    expect(html).toContain('Chào mừng bạn trở lại')
-    expect(html).toContain(
-      'Đăng nhập bằng tài khoản do Quản trị viên cung cấp.',
-    )
+    expect(html).toContain('Quên mật khẩu?')
+    expect(html).toContain('Hỏi quản trị viên nhé.')
     expect(html).toContain('Tên đăng nhập')
     expect(html).toContain('Mật khẩu')
     expect(html).toContain('Nhập tên đăng nhập')
@@ -74,7 +72,8 @@ describe('LoginPage', () => {
     expect(html).not.toContain('Đăng ký')
     expect(html).not.toContain('Google')
     expect(html).not.toContain('Apple')
-    expect(html).not.toContain('Quên mật khẩu')
+    // Only the administrator gives a new password: there is nothing to press.
+    expect(html).not.toContain('<a')
   })
 
   it('supports explicit English copy configuration', () => {
@@ -82,10 +81,8 @@ describe('LoginPage', () => {
       <LoginPage onSignIn={unavailableSignIn} copy={englishLoginCopy} />,
     )
 
-    expect(html).toContain('Welcome back')
-    expect(html).toContain(
-      'Sign in with the account provided by your administrator.',
-    )
+    expect(html).toContain('Forgot your password?')
+    expect(html).toContain('Ask the administrator.')
     expect(html).toContain('Username')
     expect(html).toContain('Password')
   })

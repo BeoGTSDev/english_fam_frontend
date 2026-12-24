@@ -2,10 +2,30 @@ import { useState } from 'react'
 import { languageOf } from '../../../shared/i18n/language'
 import { Select } from '../../../shared/ui/Select'
 import { Stats } from '../../../shared/ui/Stats'
-import { Card } from '../../../shared/ui/ui'
+import { Button, Card } from '../../../shared/ui/ui'
 import type { ProgressCopy } from '../progress.copy'
 import type { Both, Week } from '../progress.types'
 import { DayStrip } from './DayStrip'
+
+const few = 3
+
+function Names({ names, c }: { names: string[]; c: ProgressCopy }) {
+  const [all, setAll] = useState(false)
+  return (
+    <>
+      <ul>
+        {(all ? names : names.slice(0, few)).map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ul>
+      {!all && names.length > few && (
+        <Button kind="soft" className="mt-1" onClick={() => setAll(true)}>
+          {c.more(names.length - few)}
+        </Button>
+      )}
+    </>
+  )
+}
 
 /** What a parent wants to know about a week, the current one first. */
 export function WeekSection({
@@ -64,7 +84,11 @@ export function WeekSection({
                   <div key={title}>
                     <dt className="text-sm text-ink-soft">{title}</dt>
                     <dd className="font-medium">
-                      {items.map((item) => item[language]).join(', ')}
+                      <Names
+                        key={week.startsOn}
+                        names={items.map((item) => item[language])}
+                        c={c}
+                      />
                     </dd>
                   </div>
                 ),

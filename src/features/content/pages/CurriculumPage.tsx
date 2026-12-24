@@ -10,7 +10,6 @@ import {
   Alert,
   Badge,
   Button,
-  Card,
   EmptyState,
   LoadFailed,
   Loading,
@@ -40,9 +39,15 @@ export function CurriculumPage({
   const version = versions.value?.[0]
   const grade = version?.grades[gradeIndex]
   const draft = version?.status === 'DRAFT'
+  /** The goals of the grade under the skills they belong to. */
+  const groups = new Map<string, NonNullable<typeof grade>['outcomes']>()
+  for (const outcome of grade?.outcomes ?? []) {
+    const skills = outcome.skills.map((skill) => skill[language]).join(' · ')
+    groups.set(skills, [...(groups.get(skills) ?? []), outcome])
+  }
 
   return (
-    <section aria-label={t.title} className="space-y-4">
+    <section aria-label={t.title} className="max-w-2xl space-y-4">
       <PageHeader title={t.title} />
       <div className="sticky top-16 z-10 lg:top-4">
         {command.notice && <Alert tone="success">{command.notice}</Alert>}
@@ -50,45 +55,46 @@ export function CurriculumPage({
       </div>
       {version && grade ? (
         <>
-          <Card className="space-y-4 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="font-semibold">{version.name[language]}</h3>
-              <Badge tone={draft ? 'warning' : 'success'}>
-                {c.status[version.status]}
-              </Badge>
-            </div>
-            {draft &&
-              (asking ? (
-                <Confirm
-                  question={t.confirm}
-                  yes={t.yes}
-                  no={c.cancel}
-                  busy={command.busy}
-                  onCancel={() => setAsking(false)}
-                  onConfirm={() =>
-                    void command
-                      .run(
-                        'approve',
-                        version.versionId,
-                        async (key) =>
-                          void (await api.approveCurriculum(
-                            version.versionId,
-                            key,
-                          )),
-                        t.done,
-                      )
-                      .then(() => {
-                        setAsking(false)
-                        versions.reload()
-                      })
-                  }
-                />
-              ) : (
-                <Button icon="check" onClick={() => setAsking(true)}>
-                  {t.approve}
-                </Button>
-              ))}
-          </Card>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-soft">
+            {version.name[language]}
+            <Badge plain tone={draft ? 'warning' : 'success'}>
+              {c.status[version.status]}
+            </Badge>
+          </p>
+          {draft &&
+            (asking ? (
+              <Confirm
+                question={t.confirm}
+                yes={t.yes}
+                no={c.cancel}
+                busy={command.busy}
+                onCancel={() => setAsking(false)}
+                onConfirm={() =>
+                  void command
+                    .run(
+                      'approve',
+                      version.versionId,
+                      async (key) =>
+                        void (await api.approveCurriculum(
+                          version.versionId,
+                          key,
+                        )),
+                      t.done,
+                    )
+                    .then(() => {
+                      setAsking(false)
+                      versions.reload()
+                    })
+                }
+              />
+            ) : (
+              <Button
+                className="w-full sm:w-auto"
+                onClick={() => setAsking(true)}
+              >
+                {t.approve}
+              </Button>
+            ))}
           <div className="sm:max-w-xs">
             <Select
               hideLabel
@@ -104,17 +110,16 @@ export function CurriculumPage({
           {(grade.number ?? 0) >= 10 && (
             <p className="text-ink-soft">{t.note}</p>
           )}
-          <List ordered>
-            {grade.outcomes.map((outcome) => (
-              <Row
-                key={outcome.code}
-                title={outcome.statement[language]}
-                note={outcome.skills
-                  .map((skill) => skill[language])
-                  .join(' · ')}
-              />
-            ))}
-          </List>
+          {[...groups].map(([skills, outcomes]) => (
+            <section key={skills} className="space-y-2">
+              <h3 className="font-semibold">{skills}</h3>
+              <List>
+                {outcomes.map((outcome) => (
+                  <Row key={outcome.code} title={outcome.statement[language]} />
+                ))}
+              </List>
+            </section>
+          ))}
         </>
       ) : versions.value ? (
         <EmptyState icon="book" title={t.empty} />

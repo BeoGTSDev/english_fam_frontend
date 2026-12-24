@@ -47,7 +47,7 @@ it('lists linked students with what matters first', async () => {
     '#/student/a',
     '#/student/b',
   ])
-  expect(links[0]!.textContent).toContain('On track')
+  expect(links[0]!.textContent).toContain('Last studied on')
   expect(links[1]!.textContent).toContain('1 thing to notice')
   expect(links[1]!.textContent).toContain('Has not studied yet')
 })
@@ -117,6 +117,16 @@ const answers = {
         passed: true,
         submitted_at: '2027-01-02T20:00:00Z',
       },
+      // Failed at first, then passed; and one that is still not passed.
+      ...(['A and the', 'Colours'] as const).map((title) => ({
+        kind: 'QUIZ',
+        title_en: title,
+        title_vi: title,
+        question_count: 4,
+        correct_count: 1,
+        passed: false,
+        submitted_at: '2027-01-01T20:00:00Z',
+      })),
     ],
   },
   [`${base}/progress`]: { activity, rewards, domains: [], skills: [] },
@@ -179,11 +189,12 @@ it('shows alerts, results and progress of one student', async () => {
     <GuardianStudentPage request={server(answers)} locale="en-GB" param="a" />,
   )
   await screen.findByText(/One skill is hard at the moment.*Articles\./)
-  expect(screen.getByText('Quiz: A and the')).toBeDefined()
+  screen.getByText(/The quiz “Colours” was not passed yet/)
+  expect(screen.queryByText(/The quiz “A and the”/)).toBeNull()
+  expect(screen.getAllByText('Quiz: A and the')).toHaveLength(2)
   // 20:00 UTC is already the next day for the family.
   expect(screen.getByText(/03\/01\/2027 · 4 of 4 correct/)).toBeDefined()
   expect(screen.getByText(/Not counted; can be taken again/)).toBeDefined()
-  expect(screen.getByText('No placement result yet.')).toBeDefined()
   // The week that just began has nothing yet; the one before does.
   screen.getByText('No study in this week.')
   await userEvent.click(screen.getByRole('combobox', { name: /Week/ }))

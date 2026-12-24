@@ -87,7 +87,10 @@ export function ChoiceQuestion({
                     value={option.key}
                     checked={chosen === option.key}
                     onChange={() => onSelect({ option_key: option.key })}
-                    className="size-5 shrink-0 accent-action"
+                    className={
+                      // The colors and marks say it all once it is answered.
+                      feedback ? 'sr-only' : 'size-5 shrink-0 accent-action'
+                    }
                   />
                   <span
                     lang={question.optionsIn ?? 'en'}

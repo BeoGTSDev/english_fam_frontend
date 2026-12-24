@@ -14,14 +14,13 @@ const en = {
   },
   path: {
     title: 'Learning path',
-    next: 'Up next',
     later: 'After that',
     done: 'Finished lessons',
     all: (count: number) => `Show all ${count} lessons`,
     start: 'Start',
     resume: 'Continue',
     again: 'Open again',
-    locked: 'Opens after an earlier lesson',
+    locked: 'Not open yet',
     empty: 'Your path is not ready yet',
     emptyText: 'Take the placement test first, so we know where to start.',
     emptyLink: 'Go to the home page',
@@ -51,7 +50,7 @@ const en = {
     progress: (current: number, total: number) =>
       `Question ${current} of ${total}`,
     choose: 'Choose one answer',
-    check: 'Check',
+    check: 'Answer',
     next: 'Next question',
     finish: 'See how it went',
     right: 'Correct!',
@@ -90,9 +89,11 @@ const en = {
   },
   review: {
     title: 'Review',
-    empty: 'Nothing to review today',
+    empty: 'No questions to review',
     emptyText: 'Questions come back here some days after you practise.',
     more: 'More reviews',
+    words: (count: number) =>
+      count === 1 ? '1 word to review' : `${count} words to review`,
     home: 'Back to home',
   },
 }
@@ -100,7 +101,7 @@ const vi: typeof en = {
   loading: 'Đang tải…',
   failed: 'Không tải được phần này.',
   retry: 'Thử lại',
-  level: 'Mức',
+  level: 'Cấp độ',
   listen: 'Nghe',
   errors: {
     network:
@@ -110,16 +111,15 @@ const vi: typeof en = {
   },
   path: {
     title: 'Lộ trình học',
-    next: 'Học tiếp',
     later: 'Sau đó',
     done: 'Bài đã học xong',
     all: (count: number) => `Xem cả ${count} bài`,
     start: 'Bắt đầu',
     resume: 'Học tiếp',
     again: 'Mở lại',
-    locked: 'Mở sau khi xong bài trước',
+    locked: 'Chưa mở',
     empty: 'Lộ trình của bạn chưa sẵn sàng',
-    emptyText: 'Hãy làm bài đánh giá đầu vào trước để biết nên bắt đầu từ đâu.',
+    emptyText: 'Hãy làm bài đầu vào trước để biết nên bắt đầu từ đâu.',
     emptyLink: 'Về trang chủ',
     allDone: 'Bạn đã học xong tất cả các bài hiện có',
     allDoneText: 'Hãy ôn tập để nhớ lâu. Sẽ có thêm bài mới.',
@@ -146,7 +146,7 @@ const vi: typeof en = {
   run: {
     progress: (current: number, total: number) => `Câu ${current} / ${total}`,
     choose: 'Chọn một đáp án',
-    check: 'Kiểm tra',
+    check: 'Trả lời',
     next: 'Câu tiếp theo',
     finish: 'Xem kết quả',
     right: 'Chính xác!',
@@ -187,9 +187,10 @@ const vi: typeof en = {
   },
   review: {
     title: 'Ôn tập',
-    empty: 'Hôm nay không có gì cần ôn',
+    empty: 'Không có câu hỏi cần ôn',
     emptyText: 'Vài ngày sau khi luyện tập, câu hỏi sẽ quay lại đây.',
     more: 'Ôn thêm',
+    words: (count: number) => `${count} từ vựng cần ôn`,
     home: 'Về trang chủ',
   },
 }

@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { Icon, type IconName } from '../../../shared/ui/Icon'
-import { focusRing } from '../../../shared/ui/ui'
+import { Button, focusRing } from '../../../shared/ui/ui'
 import type { AccountsCopy } from '../accounts.copy'
 import { suggestPassword } from '../suggest-password'
 
@@ -23,14 +23,6 @@ export function PasswordField({
       visible ? 'eyeOff' : 'eye',
       visible ? c.hidePassword : c.showPassword,
       () => setVisible(!visible),
-    ],
-    [
-      'repeat',
-      c.suggest,
-      () => {
-        onChange(suggestPassword())
-        setVisible(true)
-      },
     ],
   ]
   return (
@@ -66,9 +58,20 @@ export function PasswordField({
           </button>
         ))}
       </div>
-      <p id={`${id}-hint`} className="mt-1.5 text-sm text-ink-soft">
-        {c.passwordHint}
-      </p>
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <p id={`${id}-hint`} className="text-sm text-ink-soft">
+          {c.passwordHint}
+        </p>
+        <Button
+          kind="soft"
+          onClick={() => {
+            onChange(suggestPassword())
+            setVisible(true)
+          }}
+        >
+          {c.suggest}
+        </Button>
+      </div>
     </div>
   )
 }

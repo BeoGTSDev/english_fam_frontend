@@ -16,7 +16,7 @@ import { writingCopy } from '../writing.copy'
 
 const tones = {
   DRAFT: 'warning',
-  SUBMITTED: 'info',
+  SUBMITTED: 'neutral',
   MARKED: 'success',
 } as const
 
@@ -38,9 +38,13 @@ export function StudentWritingPage({
     ),
   )
   const own = (task: { grade: number }) => task.grade === tasks.value?.grade
+  // What is already marked comes last.
+  const sorted = [...(tasks.value?.tasks ?? [])].sort(
+    (a, b) => Number(a.status === 'MARKED') - Number(b.status === 'MARKED'),
+  )
   const groups = [
-    [s.own, tasks.value?.tasks.filter(own)],
-    [s.other, tasks.value?.tasks.filter((task) => !own(task))],
+    [s.own, sorted.filter(own)],
+    [s.other, sorted.filter((task) => !own(task))],
   ] as const
   return (
     <div className="space-y-6">
@@ -67,7 +71,6 @@ export function StudentWritingPage({
       ) : (
         groups.map(
           ([title, items]) =>
-            items &&
             items.length > 0 && (
               <section key={title} className="space-y-3">
                 <h3 className="text-lg font-semibold">{title}</h3>
@@ -76,7 +79,10 @@ export function StudentWritingPage({
                     <Row
                       key={task.id}
                       title={task.title[language]}
-                      note={`${c.grade(task.grade)} · ${c.words(task.minWords, task.maxWords)}`}
+                      note={[
+                        ...(own(task) ? [] : [c.grade(task.grade)]),
+                        c.words(task.minWords, task.maxWords),
+                      ].join(' · ')}
                       end={
                         task.status && (
                           <Badge tone={tones[task.status]}>

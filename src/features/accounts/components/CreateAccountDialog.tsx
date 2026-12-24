@@ -81,7 +81,6 @@ export function CreateAccountDialog({
               <span className="text-ink-soft">{emailDomain}</span>
             </span>
           </Field>
-          <p className="mt-1.5 text-sm text-ink-soft">{c.emailHint}</p>
         </div>
         <PasswordField
           label={c.password}

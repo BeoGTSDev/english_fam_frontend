@@ -20,8 +20,8 @@ export interface LoginCopy {
 
 export const englishLoginCopy: LoginCopy = {
   brandName: 'EnglishFam',
-  title: 'Welcome back',
-  subtitle: 'Sign in with the account provided by your administrator.',
+  title: 'Sign in',
+  subtitle: 'Forgot your password? Ask the administrator.',
   usernameLabel: 'Username',
   usernamePlaceholder: 'Enter your username',
   passwordLabel: 'Password',
@@ -41,8 +41,8 @@ export const englishLoginCopy: LoginCopy = {
 
 export const vietnameseLoginCopy: LoginCopy = {
   brandName: 'EnglishFam',
-  title: 'Chào mừng bạn trở lại',
-  subtitle: 'Đăng nhập bằng tài khoản do Quản trị viên cung cấp.',
+  title: 'Đăng nhập',
+  subtitle: 'Quên mật khẩu? Hỏi quản trị viên nhé.',
   usernameLabel: 'Tên đăng nhập',
   usernamePlaceholder: 'Nhập tên đăng nhập',
   passwordLabel: 'Mật khẩu',

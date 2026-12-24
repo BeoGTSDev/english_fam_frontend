@@ -4,13 +4,7 @@ import { languageOf, type AppLanguage } from '../../../shared/i18n/language'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { Dialog } from '../../../shared/ui/Dialog'
 import { Listen } from '../../../shared/ui/Speak'
-import {
-  Alert,
-  Badge,
-  Button,
-  LoadFailed,
-  Loading,
-} from '../../../shared/ui/ui'
+import { Alert, Button, LoadFailed, Loading } from '../../../shared/ui/ui'
 import type { ContentCopy } from '../content.copy'
 import type { Lesson, LessonExercise, LessonSummary } from '../content.types'
 import { AnswerKey } from './AnswerKey'
@@ -91,18 +85,26 @@ export function LessonPreview({
       title={summary.title[language]}
       closeLabel={c.close}
       onClose={onClose}
+      footer={
+        waiting &&
+        lesson.value && (
+          <Button className="w-full" onClick={onPublish}>
+            {c.lessons.publish}
+          </Button>
+        )
+      }
     >
       <div className="space-y-6">
         {notice && <Alert tone="success">{notice}</Alert>}
         <ApprovalProblem kind="lesson" locale={locale} />
-        <div className="flex flex-wrap gap-2">
-          <Badge tone="info">
-            {c.level} {summary.level}
-          </Badge>
-          {summary.skills.map((skill) => (
-            <Badge key={skill.code}>{skill[language]}</Badge>
-          ))}
-        </div>
+        <p className="text-sm text-ink-soft">
+          {[
+            `${c.level} ${summary.level}`,
+            ...summary.skills
+              .map((skill) => skill[language])
+              .filter((name) => name !== summary.title[language]),
+          ].join(' · ')}
+        </p>
         {lesson.value ? (
           <>
             <p className="text-ink-soft">{lesson.value.summary[language]}</p>
@@ -123,16 +125,6 @@ export function LessonPreview({
                 c={c}
               />
             ))}
-            {waiting && (
-              <div className="flex flex-wrap gap-3">
-                <Button icon="check" onClick={onPublish}>
-                  {c.lessons.publish}
-                </Button>
-                <Button kind="secondary" onClick={onClose}>
-                  {c.cancel}
-                </Button>
-              </div>
-            )}
           </>
         ) : lesson.failed ? (
           <LoadFailed

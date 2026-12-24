@@ -180,7 +180,8 @@
   -webkit-mask: var(--auth-brand-logo-image) center / contain no-repeat;
 }
 
-.auth-theme-toggle {
+.auth-theme-toggle,
+.auth-language-toggle {
   position: absolute;
   top: 16px;
   right: 16px;
@@ -200,18 +201,29 @@
     transform 150ms ease;
 }
 
-.auth-theme-toggle:hover {
+.auth-theme-toggle:hover,
+.auth-language-toggle:hover {
   background: var(--auth-interactive-hover);
   transform: scale(1.04);
 }
 
-.auth-theme-toggle:active {
+.auth-theme-toggle:active,
+.auth-language-toggle:active {
   transform: scale(0.96);
 }
 
-.auth-theme-toggle:focus-visible {
+.auth-theme-toggle:focus-visible,
+.auth-language-toggle:focus-visible {
   outline: 3px solid var(--auth-focus);
   outline-offset: 3px;
+}
+
+.auth-language-toggle {
+  right: 68px;
+  width: auto;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .auth-theme-toggle svg {
@@ -465,7 +477,8 @@
   .auth-wave,
   .auth-input-shell,
   .auth-submit,
-  .auth-theme-toggle {
+  .auth-theme-toggle,
+  .auth-language-toggle {
     transition: none;
   }
 

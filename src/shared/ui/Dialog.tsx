@@ -8,6 +8,7 @@ export function Dialog({
   closeLabel,
   onClose,
   side = false,
+  footer,
   children,
 }: {
   title: string
@@ -15,6 +16,8 @@ export function Dialog({
   onClose: () => void
   /** A panel along the right edge, from the very top to the very bottom. */
   side?: boolean
+  /** For something long to read: it fills a phone, and this stays in reach. */
+  footer?: ReactNode
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -48,18 +51,18 @@ export function Dialog({
       className={
         side
           ? 'drawer inset-0 m-0 ml-auto h-auto max-h-none w-[72vw] max-w-80 overflow-visible bg-surface shadow-panel'
-          : 'm-auto max-h-[92dvh] w-[calc(100vw-2rem)] max-w-xl rounded-3xl bg-surface shadow-panel'
+          : `m-auto w-[calc(100vw-2rem)] max-w-xl overflow-hidden rounded-3xl bg-surface shadow-panel ${footer === undefined ? 'max-h-[92dvh]' : 'max-h-[92dvh] max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none'}`
       }
     >
       <div
         className={
           side
             ? 'flex h-dvh flex-col overflow-y-auto px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]'
-            : 'p-5 sm:p-7'
+            : `flex flex-col ${footer === undefined ? 'max-h-[92dvh]' : 'max-h-[92dvh] max-sm:h-dvh max-sm:max-h-none'}`
         }
       >
         <div
-          className={`flex items-center justify-between gap-4 ${side ? 'mb-2 pl-3' : 'mb-4'}`}
+          className={`flex items-center justify-between gap-4 ${side ? 'mb-2 pl-3' : `px-5 sm:px-7 ${footer === undefined ? 'pt-5 pb-2 sm:pt-6' : 'border-b border-line-soft py-2'}`}`}
         >
           <h2
             id={heading}
@@ -78,7 +81,18 @@ export function Dialog({
             <Icon name="close" />
           </button>
         </div>
-        {children}
+        {side ? (
+          children
+        ) : (
+          <div className="min-h-0 grow overflow-y-auto px-5 pt-2 pb-5 sm:px-7 sm:pb-7">
+            {children}
+          </div>
+        )}
+        {footer && (
+          <div className="border-t border-line-soft px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-7">
+            {footer}
+          </div>
+        )}
       </div>
     </dialog>
   )

@@ -125,7 +125,7 @@ test('hands a text in once and then waits for the parent', async () => {
   const page = render(
     <WritingTaskPage request={request} locale="en" param="t" />,
   )
-  await screen.findByText('4 words')
+  await screen.findByText(/^4 words · /)
   await userEvent.click(button('Hand in'))
   expect(sent).toEqual([])
   await userEvent.click(button('Yes, hand in'))
@@ -187,11 +187,14 @@ test('a parent answers all five questions before sending', async () => {
   const answers = screen.getAllByLabelText('Well done')
   expect(answers).toHaveLength(5)
   for (const answer of answers.slice(1)) await userEvent.click(answer)
-  expect(button('Send the marks')).toHaveProperty('disabled', true)
+  expect(button('Answer all five questions first')).toHaveProperty(
+    'disabled',
+    true,
+  )
   await userEvent.click(screen.getAllByLabelText('Partly')[0]!)
   await userEvent.click(button('Send the marks'))
   await screen.findByText('Done. Lan can see the marks now.')
-  await screen.findByText('Nothing to mark now')
+  await screen.findByText(/Nothing to mark now/)
   await userEvent.click(button(/^Read: Lan/))
   screen.getByText('Not yet')
   expect(screen.queryByRole('radio')).toBeNull()
