@@ -41,6 +41,9 @@ const en = {
   QUIZ: 'Take the quiz',
   MASTERY_TEST: 'Check what you remember',
   REVIEW: 'Review',
+  WORDS: 'Review vocabulary',
+  words: (count: number) =>
+    count === 1 ? '1 word is waiting' : `${count} words are waiting`,
   due: (count: number) =>
     count === 1 ? '1 question is waiting' : `${count} questions are waiting`,
   failed: 'Your home page could not be loaded.',
@@ -76,6 +79,8 @@ const vi: typeof en = {
   QUIZ: 'Làm bài kiểm tra',
   MASTERY_TEST: 'Kiểm tra trí nhớ',
   REVIEW: 'Ôn tập',
+  WORDS: 'Ôn từ vựng',
+  words: (count: number) => `Có ${count} từ đang chờ`,
   due: (count: number) => `Có ${count} câu đang chờ`,
   failed: 'Không tải được trang chủ.',
   loading: 'Đang tải…',
@@ -154,11 +159,21 @@ export function StudentHomePage({
           <section className="space-y-3">
             <h3 className="text-lg font-semibold">{c.today}</h3>
             {lesson.error && <Alert tone="danger">{lesson.error}</Alert>}
-            {value.plan.length ? (
+            {value.plan.length || value.wordsDue ? (
               <ol className="space-y-2">
                 {value.plan.map((action) => (
                   <li key={action.id}>{card(action)}</li>
                 ))}
+                {value.wordsDue > 0 && (
+                  <li>
+                    <ActionCard
+                      href="#/words"
+                      icon="letters"
+                      title={c.WORDS}
+                      text={c.words(value.wordsDue)}
+                    />
+                  </li>
+                )}
               </ol>
             ) : (
               <EmptyState icon="star" title={c.done[0]!}>

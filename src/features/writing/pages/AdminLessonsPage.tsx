@@ -3,6 +3,7 @@ import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { Segmented } from '../../../shared/ui/Segmented'
 import { PageHeader } from '../../../shared/ui/ui'
 import { LessonsPanel } from '../../content'
+import { WordsPanel } from '../../words'
 import { writingCopy } from '../writing.copy'
 import { WritingTasksPanel } from './WritingTasksPanel'
 
@@ -12,7 +13,7 @@ export function AdminLessonsPage(context: {
   locale: string
 }) {
   const a = writingCopy(context.locale).admin
-  const [tab, setTab] = useState<'lessons' | 'tasks'>('lessons')
+  const [tab, setTab] = useState<'lessons' | 'tasks' | 'words'>('lessons')
   return (
     <div className="space-y-4">
       <PageHeader title={a.title} />
@@ -22,14 +23,17 @@ export function AdminLessonsPage(context: {
         options={[
           { value: 'lessons', text: a.lessons },
           { value: 'tasks', text: a.tasks },
+          { value: 'words', text: a.words },
         ]}
         value={tab}
         onChange={setTab}
       />
       {tab === 'lessons' ? (
         <LessonsPanel {...context} />
-      ) : (
+      ) : tab === 'tasks' ? (
         <WritingTasksPanel {...context} />
+      ) : (
+        <WordsPanel {...context} />
       )}
     </div>
   )

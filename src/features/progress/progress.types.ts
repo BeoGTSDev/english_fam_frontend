@@ -13,6 +13,8 @@ export interface StudyDay {
   answers: number
   correct: number
   texts: number
+  words: number
+  games: number
   points: number
   goal: number
   goalReached: boolean
@@ -21,10 +23,12 @@ export const badgeCodes = [
   'FIRST_LESSON',
   'STREAK_3',
   'FIRST_TEXT',
+  'WORDS_50',
   'STREAK_7',
   'LESSONS_10',
   'STARS_10',
   'CORRECT_100',
+  'WORDS_300',
   'STREAK_30',
   'STARS_50',
   'CORRECT_500',
@@ -48,6 +52,7 @@ export interface Week {
   answers: number
   correct: number
   texts: number
+  words: number
   days: StudyDay[]
   lessons: Both[]
   strong: Both[]
@@ -95,6 +100,8 @@ export interface Overview {
   plan: PlanAction[]
   activity: Activity
   rewards: Rewards
+  /** Words waiting in the vocabulary review. */
+  wordsDue: number
   lessons: { completed: number; available: number }
   mastery: { learning: number; needsReview: number; mastered: number }
 }

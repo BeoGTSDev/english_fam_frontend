@@ -13,6 +13,8 @@ const day = {
   answers: 4,
   correct_answers: 3,
   texts_handed_in: 0,
+  words_answered: 0,
+  games_played: 0,
   points: 8,
   goal: 10,
   goal_reached: false,
@@ -38,6 +40,7 @@ const home = {
     last_active_on: '2027-01-02',
   },
   rewards,
+  words_due: 0,
   lessons: { completed: 3, available: 9 },
   mastery: { learning: 2, needs_review: 0, mastered: 1 },
 }

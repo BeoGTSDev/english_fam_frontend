@@ -34,7 +34,7 @@ export function ChoiceQuestion({
     <div>
       <p
         id={`${question.id}-text`}
-        lang="en"
+        lang={question.textIn ? undefined : 'en'}
         className="mb-4 text-lg font-semibold whitespace-pre-line sm:text-xl"
       >
         {number !== undefined && `${number}. `}
@@ -89,7 +89,10 @@ export function ChoiceQuestion({
                     onChange={() => onSelect({ option_key: option.key })}
                     className="size-5 shrink-0 accent-action"
                   />
-                  <span lang="en" className="min-w-0 grow">
+                  <span
+                    lang={question.optionsIn ?? 'en'}
+                    className="min-w-0 grow"
+                  >
                     {option.text}
                   </span>
                   {right && (
@@ -115,7 +118,8 @@ export function ChoiceQuestion({
           </p>
           {!feedback.correct && answer && (
             <p className="mt-1">
-              {c.run.answer} <strong lang="en">{answer.text}</strong>.
+              {c.run.answer}{' '}
+              <strong lang={question.optionsIn ?? 'en'}>{answer.text}</strong>.
             </p>
           )}
           {feedback.explanation && (
