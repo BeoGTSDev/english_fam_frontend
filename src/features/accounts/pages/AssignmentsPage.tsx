@@ -167,7 +167,9 @@ export function AssignmentsPage({
   const load = useCallback((signal: AbortSignal) => api.list(signal), [api])
   const accounts = useLoad('accounts', load)
   const [guardianId, setGuardianId] = useState('')
-  const guardians = accounts.value?.filter((item) => item.role === 'GUARDIAN')
+  const guardians = accounts.value?.filter(
+    (item) => item.role === 'GUARDIAN' && item.account_status !== 'DISABLED',
+  )
   const guardian = guardians?.find((item) => item.profile_id === guardianId)
   return (
     <section aria-label={c.assignments} className="space-y-5">

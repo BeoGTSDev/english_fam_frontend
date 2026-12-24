@@ -33,6 +33,8 @@ export interface Account {
   account_status: AccountStatus
   placement_state: PlacementState | null
   school_grade: SchoolGrade | null
+  /** When a deleted account was deleted. */
+  closed_at: string | null
 }
 
 export interface Assignment {

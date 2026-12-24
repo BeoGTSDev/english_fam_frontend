@@ -3,7 +3,7 @@ import { Dialog } from '../../../shared/ui/Dialog'
 import { Alert, Button, Field, fieldClass } from '../../../shared/ui/ui'
 import type { AccountsCopy } from '../accounts.copy'
 import type { NewAccount } from '../accounts.types'
-import { suggestPassword } from '../suggest-password'
+import { PasswordField } from './PasswordField'
 
 export function CreateAccountDialog({
   busy,
@@ -25,7 +25,6 @@ export function CreateAccountDialog({
     initial_password: '',
     locale: 'vi-VN',
   })
-  const [visible, setVisible] = useState(false)
   const change = (next: Partial<NewAccount>) =>
     setValues((current) => ({ ...current, ...next }))
   const submit = (event: FormEvent) => {
@@ -82,48 +81,12 @@ export function CreateAccountDialog({
             onChange={(event) => change({ email: event.target.value })}
           />
         </Field>
-        <div>
-          <Field label={c.password}>
-            <input
-              className={fieldClass}
-              required
-              type={visible ? 'text' : 'password'}
-              minLength={12}
-              maxLength={256}
-              autoComplete="new-password"
-              aria-describedby="password-hint"
-              value={values.initial_password}
-              onChange={(event) =>
-                change({ initial_password: event.target.value })
-              }
-            />
-          </Field>
-          <p id="password-hint" className="mt-1.5 text-sm text-ink-soft">
-            {c.passwordHint}
-          </p>
-          <div className="mt-1 flex flex-wrap items-center gap-x-4">
-            <label className="inline-flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="size-4 accent-action"
-                checked={visible}
-                onChange={(event) => setVisible(event.target.checked)}
-              />
-              {c.showPassword}
-            </label>
-            <Button
-              kind="ghost"
-              icon="spark"
-              className="text-sm"
-              onClick={() => {
-                change({ initial_password: suggestPassword() })
-                setVisible(true)
-              }}
-            >
-              {c.suggest}
-            </Button>
-          </div>
-        </div>
+        <PasswordField
+          label={c.password}
+          value={values.initial_password}
+          onChange={(initial_password) => change({ initial_password })}
+          c={c}
+        />
         <Field label={c.language}>
           <select
             className={fieldClass}

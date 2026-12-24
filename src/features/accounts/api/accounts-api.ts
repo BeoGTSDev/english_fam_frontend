@@ -41,6 +41,7 @@ const account = (value: unknown): Account => {
     school_grade: nullable(row.school_grade, (grade) =>
       oneOf<SchoolGrade>(grade, schoolGrades),
     ),
+    closed_at: nullable(row.closed_at, text),
   }
 }
 const assignment = (value: unknown): Assignment => {
@@ -92,6 +93,12 @@ export function createAccountsApi(request: AuthorizedApiRequest) {
       input: { profile_id: string; account_status: Account['account_status'] },
       key: string,
     ) => post('auth/admin-set-account-status', input, key),
+    setPassword: (profileId: string, new_password: string, key: string) =>
+      post(
+        `admin/accounts/${encodeURIComponent(profileId)}/password`,
+        { new_password },
+        key,
+      ),
     setGrade: (studentId: string, school_grade: SchoolGrade, key: string) =>
       post(
         `admin/students/${encodeURIComponent(studentId)}/school-grade`,
