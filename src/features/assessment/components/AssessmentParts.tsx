@@ -63,15 +63,17 @@ export function ResultSummary({
               className="rounded-xl border border-slate-200 bg-white p-4"
             >
               <h3 className="font-semibold">
-                {d.domain === 'VOCABULARY'
-                  ? c.vocabulary
-                  : d.domain === 'GRAMMAR'
-                    ? c.grammar
-                    : d.domain === 'READING'
-                      ? c.reading
-                      : d.domain === 'LISTENING'
-                        ? c.listening
-                        : d.domain}
+                {(
+                  {
+                    VOCABULARY: c.vocabulary,
+                    GRAMMAR: c.grammar,
+                    READING: c.reading,
+                    LISTENING: c.listening,
+                    PRONUNCIATION: c.pronunciation,
+                    SPEAKING: c.speaking,
+                    WRITING: c.writing,
+                  } as Record<string, string>
+                )[d.domain] ?? d.domain}
               </h3>
               <dl className="mt-3 space-y-2">
                 <div>

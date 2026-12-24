@@ -329,7 +329,9 @@ it('shows unavailable configuration safely and offers retry without mock success
       new AppError('retryable-dependency', 'private configuration payload'),
     )
   render(<StudentAssessmentPage request={request} locale="vi-VN" />)
-  expect(await screen.findByRole('alert')).toBeDefined()
+  // The microphone notice of a browser without speech recognition is separate.
+  await screen.findByRole('button', { name: 'Khôi phục trạng thái hiện tại' })
+  expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
   expect(screen.queryByText('private configuration payload')).toBeNull()
   expect(screen.queryByText('Đã xác minh', { exact: true })).toBeNull()
 })

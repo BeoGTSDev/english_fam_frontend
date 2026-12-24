@@ -1,3 +1,4 @@
+import type { OpenPrompt } from '../../shared/question/answer'
 export type AssessmentStatus =
   | 'CREATED'
   | 'ACTIVE'
@@ -22,6 +23,7 @@ export type AssessmentItem = {
   prompt: {
     text: string
     listen: { text: string; rate: number } | null
+    open: OpenPrompt | null
   }
   options: { option_key: string; text: string; display_order: number }[]
   expires_at: string

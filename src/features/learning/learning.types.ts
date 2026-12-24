@@ -1,3 +1,4 @@
+import type { OpenPrompt } from '../../shared/question/answer'
 import type { LessonSection } from '../content'
 import type { MasteryState } from '../progress'
 
@@ -32,6 +33,7 @@ export interface Choice {
   id: string
   text: string
   listen: { text: string; rate: number } | null
+  open: OpenPrompt | null
   options: { key: string; text: string }[]
 }
 export interface Feedback {

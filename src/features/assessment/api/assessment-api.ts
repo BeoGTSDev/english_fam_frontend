@@ -1,4 +1,5 @@
 import { listeningScript } from '../../../shared/api/parse'
+import { openPrompt, type GivenAnswer } from '../../../shared/question/answer'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { AppError } from '../../../shared/errors/app-error'
 import type {
@@ -131,10 +132,12 @@ export function createAssessmentApi(
           status: status(r.status),
           complete: true,
         }
+      const prompt = record(r.prompt)
+      const open = openPrompt(prompt)
       if (
         r.question_type !== 'MULTIPLE_CHOICE' ||
         !Array.isArray(r.options) ||
-        r.options.length < 2 ||
+        (open ? r.options.length > 0 : r.options.length < 2) ||
         r.options.length > 20
       )
         return invalid()
@@ -144,8 +147,9 @@ export function createAssessmentApi(
         sequence_no: num(r.sequence_no),
         question_type: 'MULTIPLE_CHOICE',
         prompt: {
-          text: str(record(r.prompt).text),
-          listen: listeningScript(record(r.prompt)),
+          text: str(prompt.text),
+          listen: listeningScript(prompt),
+          open,
         },
         options: r.options.map((v) => {
           const o = record(v)
@@ -159,14 +163,14 @@ export function createAssessmentApi(
         server_time: date(r.server_time),
       }
     },
-    async answer(id: string, item: string, option: string, key: string) {
+    async answer(id: string, item: string, answer: GivenAnswer, key: string) {
       const r = data(
         await post(
           'assessment/answer',
           {
             session_id: id,
             exam_question_id: item,
-            response: { option_key: option },
+            response: answer,
             answer_revision_no: 1,
           },
           key,

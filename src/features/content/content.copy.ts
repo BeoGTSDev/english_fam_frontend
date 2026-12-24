@@ -13,6 +13,7 @@ const en = {
   waiting: 'Waiting for you',
   everything: 'Everything',
   answer: 'Correct answer',
+  accepted: 'Answers that count as right',
   status: {
     DRAFT: 'Waiting for you',
     PENDING_REVIEW: 'In review',
@@ -29,6 +30,12 @@ const en = {
     READING: 'Reading',
     LIS: 'Listening',
     LISTENING: 'Listening',
+    PRO: 'Pronunciation',
+    PRONUNCIATION: 'Pronunciation',
+    SPK: 'Speaking',
+    SPEAKING: 'Speaking',
+    WRI: 'Writing',
+    WRITING: 'Writing',
   } as Record<string, string>,
   questions: {
     title: 'Placement questions',
@@ -113,6 +120,7 @@ const vi: ContentCopy = {
   waiting: 'Đang chờ bạn',
   everything: 'Tất cả',
   answer: 'Đáp án đúng',
+  accepted: 'Các câu trả lời được tính là đúng',
   status: {
     DRAFT: 'Đang chờ bạn',
     PENDING_REVIEW: 'Đang duyệt',
@@ -129,6 +137,12 @@ const vi: ContentCopy = {
     READING: 'Đọc hiểu',
     LIS: 'Nghe',
     LISTENING: 'Nghe',
+    PRO: 'Phát âm',
+    PRONUNCIATION: 'Phát âm',
+    SPK: 'Nói',
+    SPEAKING: 'Nói',
+    WRI: 'Viết',
+    WRITING: 'Viết',
   },
   questions: {
     title: 'Câu hỏi đầu vào',

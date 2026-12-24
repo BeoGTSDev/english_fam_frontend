@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppError } from '../../../shared/errors/app-error'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
+import type { GivenAnswer } from '../../../shared/question/answer'
 import { createAssessmentApi } from '../api/assessment-api'
 import type {
   AssessmentItem,
@@ -12,7 +13,7 @@ import type {
 } from '../assessment.types'
 type Api = ReturnType<typeof createAssessmentApi>
 type Commit = (update: () => void) => void
-type PendingAnswer = { item: string; option: string; key: string }
+type PendingAnswer = { item: string; answer: GivenAnswer; key: string }
 export function useAssessmentController(request: AuthorizedApiRequest) {
   const [current, setCurrent] = useState<CurrentAssessment>({
     session_id: null,
@@ -183,12 +184,12 @@ export function useAssessmentController(request: AuthorizedApiRequest) {
     [current, load, run],
   )
   const submit = useCallback(
-    (option: string) =>
+    (answer: GivenAnswer) =>
       run(async (api, commit) => {
         if (!item || !current.session_id) return
         const payload = answerRef.current ?? {
           item: item.exam_question_id,
-          option,
+          answer,
           key: crypto.randomUUID(),
         }
         answerRef.current = payload
@@ -196,7 +197,7 @@ export function useAssessmentController(request: AuthorizedApiRequest) {
         const accepted = await api.answer(
           current.session_id,
           payload.item,
-          payload.option,
+          payload.answer,
           payload.key,
         )
         commit(() => {

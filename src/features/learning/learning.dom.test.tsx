@@ -292,9 +292,10 @@ describe('a listening question', () => {
           id: 'a1',
           text: listening.prompt.text,
           listen: listening.prompt.listen,
+          open: null,
           options: [{ key: 'A', text: 'Ben' }],
         }}
-        selected=""
+        selected={null}
         onSelect={() => {}}
         language="en"
         c={learningCopy('en')}
