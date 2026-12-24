@@ -12,6 +12,17 @@ const day = {
   lessons_completed: 1,
   answers: 4,
   correct_answers: 3,
+  texts_handed_in: 0,
+  points: 8,
+  goal: 10,
+  goal_reached: false,
+}
+const rewards = {
+  stars: 2,
+  badges: [
+    { code: 'FIRST_LESSON', value: 1, target: 1, earned: true },
+    { code: 'STREAK_3', value: 2, target: 3, earned: false },
+  ],
 }
 const home = {
   student_id: 'a',
@@ -26,6 +37,7 @@ const home = {
     days: [day],
     last_active_on: '2027-01-02',
   },
+  rewards,
   lessons: { completed: 3, available: 9 },
   mastery: { learning: 2, needs_review: 0, mastered: 1 },
 }

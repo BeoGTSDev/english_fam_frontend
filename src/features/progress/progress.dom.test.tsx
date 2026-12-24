@@ -11,6 +11,17 @@ const day = {
   lessons_completed: 1,
   answers: 8,
   correct_answers: 7,
+  texts_handed_in: 0,
+  points: 8,
+  goal: 10,
+  goal_reached: false,
+}
+const rewards = {
+  stars: 2,
+  badges: [
+    { code: 'FIRST_LESSON', value: 1, target: 1, earned: true },
+    { code: 'STREAK_3', value: 2, target: 3, earned: false },
+  ],
 }
 const domain = (code: string, lesson_count: number) => ({
   domain: code,
@@ -33,6 +44,7 @@ const outcome = (code: string, status: string, lesson_available: boolean) => ({
 const answers: Record<string, unknown> = {
   'student/progress': {
     activity: { today: day, streak_days: 3, days: [day], last_active_on: null },
+    rewards,
     domains: [domain('GRM', 5), domain('SPK', 0)],
     skills: [
       {
@@ -97,7 +109,7 @@ it('keeps skills, English level and school programme apart', async () => {
       locale="en"
     />,
   )
-  await screen.findByText('3 days in a row')
+  await screen.findAllByText('3 days in a row')
   expect(screen.getByText('Quiz: A and the')).toBeDefined()
   expect(screen.getByText('75% right · 4 answers')).toBeDefined()
   expect(screen.getByText('Lessons coming later: Speaking.')).toBeDefined()

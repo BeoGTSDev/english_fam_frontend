@@ -12,6 +12,46 @@ export interface StudyDay {
   lessons: number
   answers: number
   correct: number
+  texts: number
+  points: number
+  goal: number
+  goalReached: boolean
+}
+export const badgeCodes = [
+  'FIRST_LESSON',
+  'STREAK_3',
+  'FIRST_TEXT',
+  'STREAK_7',
+  'LESSONS_10',
+  'STARS_10',
+  'CORRECT_100',
+  'STREAK_30',
+  'STARS_50',
+  'CORRECT_500',
+] as const
+export type BadgeCode = (typeof badgeCodes)[number]
+export interface EarnedBadge {
+  code: BadgeCode
+  value: number
+  target: number
+  earned: boolean
+}
+export interface Rewards {
+  stars: number
+  badges: EarnedBadge[]
+}
+export interface Week {
+  startsOn: string
+  endsOn: string
+  studyDays: number
+  stars: number
+  answers: number
+  correct: number
+  texts: number
+  days: StudyDay[]
+  lessons: Both[]
+  strong: Both[]
+  toPractise: Both[]
 }
 export interface Activity {
   today: StudyDay
@@ -54,6 +94,7 @@ export interface Overview {
   nextStep: NextStep
   plan: PlanAction[]
   activity: Activity
+  rewards: Rewards
   lessons: { completed: number; available: number }
   mastery: { learning: number; needsReview: number; mastered: number }
 }
@@ -73,6 +114,7 @@ export interface SkillProgress {
 }
 export interface Progress {
   activity: Activity
+  rewards: Rewards
   domains: DomainProgress[]
   skills: SkillProgress[]
 }

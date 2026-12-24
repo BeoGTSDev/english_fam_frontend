@@ -166,7 +166,16 @@ export function StudentHomePage({
               </EmptyState>
             )}
           </section>
-          <ActivityCard activity={value.activity} locale={locale} c={words} />
+          <ActivityCard
+            activity={value.activity}
+            stars={value.rewards.stars}
+            onGoal={async (points) => {
+              await createProgressApi(request).setGoal(points)
+              home.reload()
+            }}
+            locale={locale}
+            c={words}
+          />
           <StatRow
             lessons={value.lessons.completed}
             mastered={value.mastery.mastered}

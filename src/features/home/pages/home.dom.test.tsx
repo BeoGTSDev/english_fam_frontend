@@ -15,6 +15,17 @@ const day = {
   lessons_completed: 1,
   answers: 8,
   correct_answers: 7,
+  texts_handed_in: 0,
+  points: 8,
+  goal: 10,
+  goal_reached: false,
+}
+const rewards = {
+  stars: 2,
+  badges: [
+    { code: 'FIRST_LESSON', value: 1, target: 1, earned: true },
+    { code: 'STREAK_3', value: 2, target: 3, earned: false },
+  ],
 }
 const home = (extra: object) => ({
   data: {
@@ -25,6 +36,7 @@ const home = (extra: object) => ({
     next_step: 'PLACEMENT',
     plan: { actions: [] },
     activity: { today: day, streak_days: 0, days: [day], last_active_on: null },
+    rewards,
     lessons: { completed: 0, available: 3 },
     mastery: { learning: 0, needs_review: 0, mastered: 0 },
     ...extra,
@@ -154,4 +166,37 @@ it('counts active people and offers a retry when loading fails', async () => {
     />,
   )
   expect(await screen.findByRole('button', { name: 'Try again' })).toBeDefined()
+})
+
+it('shows the goal of the day and lets the student change it', async () => {
+  const user = userEvent.setup()
+  let goal = 10
+  let fail = true
+  const request = vi.fn(async (path: string, init?: RequestInit) => {
+    if (path === 'student/daily-goal') {
+      if (fail) throw new AppError('unknown', 'private')
+      goal = JSON.parse(init!.body as string).points
+      return { data: { points: goal } }
+    }
+    const today = { ...day, goal, goal_reached: 8 >= goal }
+    return home({
+      next_step: 'LEARN',
+      activity: {
+        today,
+        streak_days: 1,
+        days: [today],
+        last_active_on: null,
+      },
+    })
+  })
+  showHome(request as unknown as AuthorizedApiRequest)
+  await screen.findByText('8 of 10 points')
+  screen.getByText('2 stars')
+  await user.click(screen.getByRole('button', { name: 'Change the goal' }))
+  await user.click(screen.getByLabelText(/Easy/))
+  await screen.findByText(/The goal was not changed/)
+  fail = false
+  await user.click(screen.getByLabelText(/Easy/))
+  await screen.findByText('Goal reached! You earned a star.')
+  screen.getByText('8 of 5 points')
 })

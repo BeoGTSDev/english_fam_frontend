@@ -11,6 +11,7 @@ import {
 import {
   actionTypes,
   alertCodes,
+  badgeCodes,
   masteryStates,
   nextSteps,
   placementStatuses,
@@ -24,7 +25,9 @@ import {
   type PlanAction,
   type Progress,
   type Results,
+  type Rewards,
   type StudyDay,
+  type Week,
 } from '../progress.types'
 
 const both = (row: Record<string, unknown>, name: string): Both => ({
@@ -45,6 +48,10 @@ const day = (value: unknown): StudyDay => {
     lessons: count(row.lessons_completed),
     answers: count(row.answers),
     correct: count(row.correct_answers),
+    texts: count(row.texts_handed_in),
+    points: count(row.points),
+    goal: count(row.goal),
+    goalReached: flag(row.goal_reached),
   }
 }
 export const activity = (value: unknown): Activity => {
@@ -54,6 +61,39 @@ export const activity = (value: unknown): Activity => {
     streak: count(row.streak_days),
     days: list(row.days).map(day),
     lastActiveOn: nullable(row.last_active_on, text),
+  }
+}
+const rewards = (value: unknown): Rewards => {
+  const row = record(value)
+  return {
+    stars: count(row.stars),
+    badges: list(row.badges).map((item) => {
+      const badge = record(item)
+      return {
+        code: oneOf(badge.code, badgeCodes),
+        value: count(badge.value),
+        target: count(badge.target),
+        earned: flag(badge.earned),
+      }
+    }),
+  }
+}
+const names = (value: unknown) =>
+  list(value).map((item) => both(record(item), 'name'))
+const week = (value: unknown): Week => {
+  const row = record(value)
+  return {
+    startsOn: text(row.starts_on),
+    endsOn: text(row.ends_on),
+    studyDays: count(row.study_days),
+    stars: count(row.stars),
+    answers: count(row.answers),
+    correct: count(row.correct_answers),
+    texts: count(row.texts_handed_in),
+    days: list(row.days).map(day),
+    lessons: names(row.lessons),
+    strong: names(row.strong),
+    toPractise: names(row.to_practise),
   }
 }
 const action = (value: unknown): PlanAction => {
@@ -81,6 +121,7 @@ export const overview = (value: unknown): Overview => {
     nextStep: oneOf(row.next_step, nextSteps),
     plan: list(record(row.plan).actions).map(action),
     activity: activity(row.activity),
+    rewards: rewards(row.rewards),
     lessons: {
       completed: count(lessons.completed),
       available: count(lessons.available),
@@ -96,6 +137,7 @@ const progress = (value: unknown): Progress => {
   const row = record(value)
   return {
     activity: activity(row.activity),
+    rewards: rewards(row.rewards),
     domains: list(row.domains).map((item) => {
       const domain = record(item)
       return {
@@ -242,6 +284,15 @@ export function createProgressApi(
     coverage: async () => coverage(await get('curriculum-coverage')),
     ability: async () => ability(await get('ability')),
     alerts: async () => list(record(await get('alerts')).alerts).map(alert),
+    weeks: async () => list(record(await get('weeks')).weeks).map(week),
+    setGoal: async (points: number) => {
+      await request(`${base}/daily-goal`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ points }),
+        signal,
+      })
+    },
     results: async () => results(await get('assessments')),
   }
 }
