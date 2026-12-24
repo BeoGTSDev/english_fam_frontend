@@ -1,53 +1,53 @@
+import type { ReactNode } from 'react'
 import { DateField } from '../../../shared/ui/DateField'
+import { Segmented } from '../../../shared/ui/Segmented'
 import { Select } from '../../../shared/ui/Select'
 import { Field, fieldClass } from '../../../shared/ui/ui'
 import type { AccountsCopy } from '../accounts.copy'
 import {
+  genders,
   schoolGrades,
-  type AccountLocale,
+  type Gender,
   type SchoolGrade,
 } from '../accounts.types'
 
 export interface PersonValues {
   /** Null while only a part of the date is chosen. */
   date_of_birth: string | null
+  gender: Gender | ''
   address: string
-  locale: AccountLocale
-  school_grade: SchoolGrade | ''
 }
 
-/** What a new and an existing account have in common, besides name and email. */
+/** Filled in by the person at the first sign-in, or by an administrator. */
 export function PersonFields({
-  student,
+  optional = false,
   values,
   onChange,
+  children,
   c,
 }: {
-  student: boolean
+  optional?: boolean
   values: PersonValues
   onChange: (next: Partial<PersonValues>) => void
+  /** Another question, before the address. */
+  children?: ReactNode
   c: AccountsCopy
 }) {
   return (
     <>
-      {student && (
-        <Select
-          label={c.gradeLabel}
-          placeholder={c.noGrade}
-          options={schoolGrades.map((value) => ({
-            value,
-            text: c.gradeName(value),
-          }))}
-          value={values.school_grade}
-          onChange={(school_grade) => onChange({ school_grade })}
-        />
-      )}
       <DateField
-        label={`${c.birth} (${c.optional})`}
+        label={optional ? `${c.birth} (${c.optional})` : c.birth}
         parts={c.dateParts}
         value={values.date_of_birth ?? ''}
         onChange={(date_of_birth) => onChange({ date_of_birth })}
       />
+      <Segmented
+        label={optional ? `${c.gender} (${c.optional})` : c.gender}
+        options={genders.map((value) => ({ value, text: c.genderName[value] }))}
+        value={values.gender}
+        onChange={(gender) => onChange({ gender })}
+      />
+      {children}
       <Field label={`${c.address} (${c.optional})`}>
         <input
           className={fieldClass}
@@ -57,15 +57,29 @@ export function PersonFields({
           onChange={(event) => onChange({ address: event.target.value })}
         />
       </Field>
-      <Select
-        label={c.language}
-        options={[
-          { value: 'vi-VN', text: 'Tiếng Việt' },
-          { value: 'en-US', text: 'English' },
-        ]}
-        value={values.locale}
-        onChange={(locale) => onChange({ locale })}
-      />
     </>
+  )
+}
+
+export function GradeField({
+  value,
+  onChange,
+  c,
+}: {
+  value: SchoolGrade | ''
+  onChange: (value: SchoolGrade) => void
+  c: AccountsCopy
+}) {
+  return (
+    <Select
+      label={c.gradeLabel}
+      placeholder={c.noGrade}
+      options={schoolGrades.map((grade) => ({
+        value: grade,
+        text: c.gradeName(grade),
+      }))}
+      value={value}
+      onChange={onChange}
+    />
   )
 }

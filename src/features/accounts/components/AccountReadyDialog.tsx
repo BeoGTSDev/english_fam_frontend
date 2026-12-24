@@ -1,7 +1,7 @@
 import { Dialog } from '../../../shared/ui/Dialog'
 import { Button } from '../../../shared/ui/ui'
 import type { AccountsCopy } from '../accounts.copy'
-import type { GuideAccount } from '../guide/account-guide'
+import type { NewAccount } from '../accounts.types'
 import { GuideButton } from './GuideButton'
 
 /** Shown once, right after creating an account. */
@@ -10,7 +10,7 @@ export function AccountReadyDialog({
   onClose,
   c,
 }: {
-  account: GuideAccount
+  account: NewAccount
   onClose: () => void
   c: AccountsCopy
 }) {
@@ -32,7 +32,10 @@ export function AccountReadyDialog({
             </dd>
           </div>
         </dl>
-        <GuideButton account={account} c={c} />
+        <GuideButton
+          account={{ ...account, password: account.initial_password }}
+          c={c}
+        />
         <Button className="w-full" onClick={onClose}>
           {c.done}
         </Button>

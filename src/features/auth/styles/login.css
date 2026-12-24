@@ -432,7 +432,8 @@
   }
 
   .auth-card {
-    margin-block: max(16px, 7vh);
+    /* Leaves room for the language button above the card. */
+    margin-block: max(56px, 7vh) 16px;
     padding: 28px 20px 32px;
     border-radius: 20px;
   }
@@ -454,7 +455,7 @@
   }
 
   .auth-card {
-    margin-block: 16px;
+    margin-block: 56px 16px;
   }
 }
 

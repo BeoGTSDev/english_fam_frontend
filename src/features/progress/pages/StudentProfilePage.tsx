@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, type ReactNode } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import {
@@ -15,9 +15,12 @@ import { progressCopy } from '../progress.copy'
 export function StudentProfilePage({
   request,
   locale,
+  children,
 }: {
   request: AuthorizedApiRequest
   locale: string
+  /** Shown between the name and the abilities. */
+  children?: ReactNode
 }) {
   const c = progressCopy(locale)
   const all = useLoad(
@@ -58,6 +61,7 @@ export function StudentProfilePage({
           </p>
         </div>
       </Card>
+      {children}
       <AbilitySection ability={ability} c={c} />
     </div>
   )

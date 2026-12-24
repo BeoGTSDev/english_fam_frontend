@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { Dialog } from '../../../shared/ui/Dialog'
+import { Select } from '../../../shared/ui/Select'
 import { Alert, Button, Field, fieldClass } from '../../../shared/ui/ui'
 import type { AccountsCopy } from '../accounts.copy'
 import type {
   AccountDetails,
+  AccountLocale,
   AccountWithDetails,
   SchoolGrade,
 } from '../accounts.types'
-import { PersonFields, type PersonValues } from './PersonFields'
+import { GradeField, PersonFields, type PersonValues } from './PersonFields'
 
 export function EditAccountDialog({
   account,
@@ -28,10 +30,15 @@ export function EditAccountDialog({
   const [email, setEmail] = useState(account.email ?? '')
   const [person, setPerson] = useState<PersonValues>({
     date_of_birth: account.date_of_birth ?? '',
+    gender: account.gender ?? '',
     address: account.address ?? '',
-    locale: account.locale.startsWith('en') ? 'en-US' : 'vi-VN',
-    school_grade: account.school_grade ?? '',
   })
+  const [locale, setLocale] = useState<AccountLocale>(
+    account.locale.startsWith('en') ? 'en-US' : 'vi-VN',
+  )
+  const [grade, setGrade] = useState<SchoolGrade | ''>(
+    account.school_grade ?? '',
+  )
   const [problem, setProblem] = useState('')
   return (
     <Dialog title={c.editTitle} closeLabel={c.closeForm} onClose={onClose}>
@@ -45,11 +52,12 @@ export function EditAccountDialog({
             {
               display_name: name.trim(),
               email: email.trim(),
-              locale: person.locale,
+              locale,
               date_of_birth: person.date_of_birth || null,
+              gender: person.gender || null,
               address: person.address.trim() || null,
             },
-            person.school_grade || null,
+            grade || null,
           )
         }}
       >
@@ -76,11 +84,23 @@ export function EditAccountDialog({
             onChange={(event) => setEmail(event.target.value)}
           />
         </Field>
+        {account.role === 'STUDENT' && (
+          <GradeField value={grade} onChange={setGrade} c={c} />
+        )}
         <PersonFields
-          student={account.role === 'STUDENT'}
+          optional
           values={person}
           onChange={(next) => setPerson((current) => ({ ...current, ...next }))}
           c={c}
+        />
+        <Select
+          label={c.language}
+          options={[
+            { value: 'vi-VN', text: 'Tiếng Việt' },
+            { value: 'en-US', text: 'English' },
+          ]}
+          value={locale}
+          onChange={setLocale}
         />
         {(problem || error) && <Alert tone="danger">{problem || error}</Alert>}
         <Button type="submit" className="w-full" disabled={busy}>

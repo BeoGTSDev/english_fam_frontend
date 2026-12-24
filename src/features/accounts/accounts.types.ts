@@ -39,14 +39,28 @@ export interface Account {
 
 export type AccountLocale = 'vi-VN' | 'en-US'
 
+export const genders = ['MALE', 'FEMALE', 'OTHER'] as const
+export type Gender = (typeof genders)[number]
+
+/** Filled in by the person at the first sign-in. */
+export interface PersonalDetails {
+  /** ISO date. */
+  date_of_birth: string | null
+  gender: Gender | null
+  address: string | null
+}
+
+export interface OwnDetails extends PersonalDetails {
+  school_grade: SchoolGrade | null
+  /** What the person still has to fill in. */
+  missing: ('date_of_birth' | 'gender' | 'school_grade')[]
+}
+
 /** What an administrator can change about a person. */
-export interface AccountDetails {
+export interface AccountDetails extends PersonalDetails {
   display_name: string
   email: string
   locale: string
-  /** ISO date. */
-  date_of_birth: string | null
-  address: string | null
 }
 
 export type AccountWithDetails = Account &
@@ -72,8 +86,4 @@ export interface NewAccount {
   initial_password: string
   display_name: string
   locale: AccountLocale
-  date_of_birth: string | null
-  address: string | null
-  /** Students only. */
-  school_grade: SchoolGrade | null
 }
