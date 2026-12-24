@@ -9,7 +9,7 @@ import {
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { AuthorizedApiRequest } from '../../shared/api/api-client'
-import { CurriculumPage, LessonsPage, PlacementQuestionsPage } from './index'
+import { CurriculumPage, LessonsPanel, PlacementQuestionsPage } from './index'
 
 afterEach(cleanup)
 
@@ -178,7 +178,7 @@ test('publishing a lesson continues with the next one', async () => {
       return {}
     },
   })
-  render(<LessonsPage request={request} locale="vi-VN" />)
+  render(<LessonsPanel request={request} locale="vi-VN" />)
   await user.click(
     await screen.findByRole('button', { name: 'Đọc và quyết định: Bài a' }),
   )
@@ -251,7 +251,7 @@ test('publishes every waiting lesson in groups and keeps what was done', async (
       return {}
     },
   })
-  render(<LessonsPage request={request} locale="vi-VN" />)
+  render(<LessonsPanel request={request} locale="vi-VN" />)
   const publishAll = async (count: number) => {
     await user.click(
       await screen.findByRole('button', { name: new RegExp(`\\b${count}\\b`) }),

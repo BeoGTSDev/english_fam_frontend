@@ -14,7 +14,6 @@ import {
   EmptyState,
   LoadFailed,
   Loading,
-  PageHeader,
 } from '../../../shared/ui/ui'
 import { createContentApi } from '../api/content-api'
 import { LessonPreview } from '../components/LessonPreview'
@@ -25,7 +24,7 @@ import type { LessonSummary } from '../content.types'
 // The server accepts at most 20 lessons at once.
 const groupSize = 10
 
-export function LessonsPage({
+export function LessonsPanel({
   request,
   locale,
 }: {
@@ -92,7 +91,6 @@ export function LessonsPage({
 
   return (
     <section aria-label={l.title} className="space-y-4">
-      <PageHeader title={l.title} />
       <div className="sticky top-16 z-10 lg:top-4">
         {progress && (
           <p

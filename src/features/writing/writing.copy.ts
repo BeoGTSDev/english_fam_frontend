@@ -1,0 +1,208 @@
+import { AppError } from '../../shared/errors/app-error'
+import { languageOf } from '../../shared/i18n/language'
+import type { Check, PieceStatus } from './writing.types'
+
+const en = {
+  loading: 'Loading…',
+  failed: 'This could not be loaded.',
+  retry: 'Try again',
+  close: 'Close',
+  cancel: 'Not yet',
+  grade: (n: number) => `Grade ${n}`,
+  words: (low: number, high: number) => `${low} to ${high} words`,
+  hints: 'Write about',
+  sample: 'An example',
+  mark: ['Not yet', 'Partly', 'Well done'],
+  check: {
+    topic: 'Is it about the topic?',
+    ideas: 'Are all the ideas from the list there?',
+    sentences: 'Do sentences start with a capital letter and end with a mark?',
+    accuracy: 'Are there few spelling and grammar mistakes?',
+    clear: 'Is it easy to understand?',
+  } satisfies Record<Check, string>,
+  comment: 'A few words from your parent',
+  student: {
+    title: 'Writing',
+    back: 'All writing tasks',
+    own: 'For your grade',
+    other: 'More to try',
+    none: 'New writing tasks are being prepared',
+    noneText: 'They will appear here when they are ready.',
+    early: 'Writing opens after the placement test',
+    earlyLink: 'Go to the home page',
+    status: {
+      DRAFT: 'Not finished',
+      SUBMITTED: 'Waiting for marks',
+      MARKED: 'Marked',
+    } satisfies Record<PieceStatus, string>,
+    label: 'Your text in English',
+    count: (n: number) => (n === 1 ? '1 word' : `${n} words`),
+    saving: 'Saving…',
+    saved: 'Saved',
+    unsaved: 'Not saved yet. Your text is still on this page.',
+    submit: 'Hand in',
+    confirm:
+      'Have you read it once more? You cannot change it until it is marked.',
+    yes: 'Yes, hand in',
+    waiting: 'Handed in. Your parent will mark it.',
+    noMarker:
+      'No parent is linked to you yet. Ask the administrator to link one, so that your text can be marked.',
+    marks: 'Your marks',
+    again: 'Write it again',
+    notSent: 'Your text was not handed in. Please try again.',
+  },
+  guardian: {
+    title: 'Mark writing',
+    waiting: (n: number) =>
+      n === 1 ? '1 text is waiting for you' : `${n} texts are waiting for you`,
+    none: 'Nothing to mark now',
+    noneText: 'When a child hands in a text, it appears here.',
+    marked: 'Already marked',
+    open: 'Read and mark',
+    view: 'Read',
+    text: (name: string) => `${name} wrote`,
+    comment: 'A few kind words (you may leave this empty)',
+    send: 'Send the marks',
+    rest: 'Answer all five questions first.',
+    done: (name: string) => `Done. ${name} can see the marks now.`,
+  },
+  admin: {
+    title: 'Lessons',
+    show: 'What to show',
+    lessons: 'Lessons',
+    tasks: 'Writing tasks',
+    done: 'Approved',
+    allGrades: 'All grades',
+    gradeLabel: 'Grade',
+    filter: 'Show',
+    waiting: 'Waiting for you',
+    everything: 'Everything',
+    status: {
+      DRAFT: 'Waiting for you',
+      APPROVED: 'Approved',
+      RETIRED: 'No longer used',
+    },
+    read: 'Read',
+    approve: 'Approve',
+    approved: 'Approved:',
+    all: (n: number) => `Approve these ${n} tasks`,
+    confirm: (n: number) =>
+      `You have read these ${n} tasks and they are right? An approved task can no longer be changed.`,
+    yes: 'Yes, approve',
+    allDone: (n: number) => `${n} tasks approved.`,
+    none: 'No task is waiting here.',
+    noneHint: 'Choose another grade, or show everything.',
+  },
+  errors: {
+    conflict: 'Something changed in the meantime. The list has been refreshed.',
+    forbidden: 'Your account is not allowed to do this.',
+    other: 'This could not be done. Please try again.',
+  },
+}
+export type WritingCopy = typeof en
+
+const vi: WritingCopy = {
+  loading: 'Đang tải…',
+  failed: 'Không tải được nội dung này.',
+  retry: 'Thử lại',
+  close: 'Đóng',
+  cancel: 'Để sau',
+  grade: (n) => `Lớp ${n}`,
+  words: (low, high) => `${low} đến ${high} từ`,
+  hints: 'Hãy viết về',
+  sample: 'Bài viết mẫu',
+  mark: ['Chưa', 'Một phần', 'Tốt'],
+  check: {
+    topic: 'Bài viết có đúng đề không?',
+    ideas: 'Có đủ các ý trong phần gợi ý không?',
+    sentences: 'Đầu câu có viết hoa và cuối câu có dấu không?',
+    accuracy: 'Bài có ít lỗi chính tả và ngữ pháp không?',
+    clear: 'Đọc vào có dễ hiểu không?',
+  },
+  comment: 'Lời nhắn của phụ huynh',
+  student: {
+    title: 'Viết',
+    back: 'Tất cả đề viết',
+    own: 'Dành cho lớp của bạn',
+    other: 'Thử thêm',
+    none: 'Đề viết đang được chuẩn bị',
+    noneText: 'Khi sẵn sàng, đề viết sẽ hiện ở đây.',
+    early: 'Phần viết mở sau bài đánh giá đầu vào',
+    earlyLink: 'Về trang chủ',
+    status: {
+      DRAFT: 'Đang viết',
+      SUBMITTED: 'Chờ chấm',
+      MARKED: 'Đã chấm',
+    },
+    label: 'Bài viết tiếng Anh của bạn',
+    count: (n) => `${n} từ`,
+    saving: 'Đang lưu…',
+    saved: 'Đã lưu',
+    unsaved: 'Chưa lưu được. Bài của bạn vẫn còn trên trang này.',
+    submit: 'Nộp bài',
+    confirm: 'Bạn đã đọc lại chưa? Nộp rồi thì chờ chấm xong mới sửa được.',
+    yes: 'Đúng, nộp bài',
+    waiting: 'Đã nộp. Phụ huynh sẽ chấm bài của bạn.',
+    noMarker:
+      'Bạn chưa được liên kết với phụ huynh nào. Nhờ quản trị viên liên kết để bài của bạn được chấm nhé.',
+    marks: 'Kết quả của bạn',
+    again: 'Viết lại',
+    notSent: 'Bài chưa nộp được. Bạn thử lại nhé.',
+  },
+  guardian: {
+    title: 'Chấm bài viết',
+    waiting: (n) => `Có ${n} bài viết đang chờ bạn chấm`,
+    none: 'Chưa có bài nào cần chấm',
+    noneText: 'Khi con nộp bài viết, bài sẽ hiện ở đây.',
+    marked: 'Đã chấm',
+    open: 'Đọc và chấm',
+    view: 'Đọc',
+    text: (name) => `Bài của ${name}`,
+    comment: 'Lời động viên (có thể để trống)',
+    send: 'Gửi kết quả',
+    rest: 'Hãy trả lời đủ năm câu hỏi.',
+    done: (name) => `Đã xong. ${name} xem được kết quả rồi.`,
+  },
+  admin: {
+    title: 'Bài học',
+    show: 'Nội dung hiển thị',
+    lessons: 'Bài học',
+    tasks: 'Đề viết',
+    done: 'Đã duyệt',
+    allGrades: 'Tất cả lớp',
+    gradeLabel: 'Lớp',
+    filter: 'Hiển thị',
+    waiting: 'Đang chờ bạn',
+    everything: 'Tất cả',
+    status: {
+      DRAFT: 'Đang chờ bạn',
+      APPROVED: 'Đã duyệt',
+      RETIRED: 'Không dùng nữa',
+    },
+    read: 'Đọc',
+    approve: 'Duyệt',
+    approved: 'Đã duyệt:',
+    all: (n) => `Duyệt ${n} đề này`,
+    confirm: (n) =>
+      `Bạn đã đọc ${n} đề này và thấy đúng chứ? Đề đã duyệt thì không sửa được nữa.`,
+    yes: 'Đúng, duyệt',
+    allDone: (n) => `Đã duyệt ${n} đề viết.`,
+    none: 'Không có đề nào đang chờ ở đây.',
+    noneHint: 'Chọn lớp khác hoặc hiển thị tất cả.',
+  },
+  errors: {
+    conflict: 'Có thay đổi trong lúc bạn đang xem. Danh sách đã được tải lại.',
+    forbidden: 'Tài khoản của bạn không được làm việc này.',
+    other: 'Chưa thực hiện được. Vui lòng thử lại.',
+  },
+}
+
+export const writingCopy = (locale: string): WritingCopy =>
+  languageOf(locale) === 'vi' ? vi : en
+
+export const writingError = (error: unknown, c: WritingCopy): string =>
+  error instanceof AppError && error.kind === 'conflict'
+    ? c.errors.conflict
+    : error instanceof AppError && error.kind === 'forbidden'
+      ? c.errors.forbidden
+      : c.errors.other

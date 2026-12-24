@@ -1,5 +1,5 @@
 export { CurriculumPage } from './pages/CurriculumPage'
-export { LessonsPage } from './pages/LessonsPage'
+export { LessonsPanel } from './pages/LessonsPanel'
 export { PlacementQuestionsPage } from './pages/PlacementQuestionsPage'
 export { LessonBody } from './components/LessonBody'
 export { lessonSections } from './lesson-content'

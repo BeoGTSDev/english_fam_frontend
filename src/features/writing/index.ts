@@ -1,0 +1,5 @@
+export { AdminLessonsPage } from './pages/AdminLessonsPage'
+export { GuardianWritingPage } from './pages/GuardianWritingPage'
+export { StudentWritingPage } from './pages/StudentWritingPage'
+export { WritingTaskPage } from './pages/WritingTaskPage'
+export { WaitingToMark } from './components/WaitingToMark'

@@ -11,6 +11,7 @@ import {
   Loading,
 } from '../../../shared/ui/ui'
 import { Welcome } from '../../../shared/ui/Welcome'
+import { WaitingToMark } from '../../writing'
 import { assignedStudents } from '../api/progress-api'
 import { dayFormat, progressCopy } from '../progress.copy'
 
@@ -36,6 +37,7 @@ export function GuardianStudentsPage({
   return (
     <div className="space-y-5">
       <Welcome title={`${g.hello}, ${displayName}!`} />
+      <WaitingToMark request={request} locale={locale} />
       <section className="space-y-3">
         <h3 className="text-lg font-semibold">{g.list}</h3>
         {students.failed ? (
