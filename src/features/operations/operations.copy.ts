@@ -1,4 +1,4 @@
-import { familyTimeZone, languageOf } from '../../shared/i18n/language'
+import { dayOf, familyTimeZone, languageOf } from '../../shared/i18n/language'
 import type { ChangeGroup, WarningKind } from './operations-api'
 
 const en = {
@@ -468,10 +468,6 @@ export function operationsFormat(locale: string, c: OperationsCopy) {
   }
 }
 export type OperationsFormat = ReturnType<typeof operationsFormat>
-
-/** The calendar day in Vietnam, such as 2026-12-24. */
-export const dayOf = (value: string | number) =>
-  new Date(value).toLocaleDateString('sv-SE', { timeZone: familyTimeZone })
 
 /** "Duyệt 123 câu hỏi đầu vào": how many it was belongs into the sentence. */
 export function changeTitle(

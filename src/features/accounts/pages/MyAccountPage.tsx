@@ -39,7 +39,6 @@ export function MyAccountPage({
   const details = own.value
   const information = {
     title: c.information,
-    hint: c.whoSees,
     content: details ? (
       <PersonRows
         api={api}

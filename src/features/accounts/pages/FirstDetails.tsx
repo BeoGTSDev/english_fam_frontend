@@ -58,7 +58,6 @@ export function FirstDetails({
             onSaved={found.reload}
             c={c}
           />
-          <p className="text-center text-sm text-ink-soft">{c.whoSees}</p>
         </Card>
       ) : (
         <Loading label={c.loading} />
