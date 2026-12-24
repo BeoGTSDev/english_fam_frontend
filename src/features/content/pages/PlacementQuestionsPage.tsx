@@ -1,16 +1,18 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
-import { ApproveAll, useApprovals } from '../../../shared/approvals'
+import {
+  ApproveAll,
+  NothingWaiting,
+  useApprovals,
+} from '../../../shared/approvals'
 import { useCommand } from '../../../shared/hooks/useCommand'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
+import { Groups, Row } from '../../../shared/ui/List'
 import { Select } from '../../../shared/ui/Select'
-import { Listen } from '../../../shared/ui/Speak'
 import {
   Alert,
   Button,
-  Card,
-  EmptyState,
   LoadFailed,
   Loading,
   PageHeader,
@@ -137,43 +139,29 @@ export function PlacementQuestionsPage({
                 onApprove={approve}
               />
             )}
-            <ol className="space-y-3">
-              {shown.slice(0, length).map((item) => (
-                <li key={item.versionId}>
-                  <Card>
-                    <p className="mb-2 text-sm text-ink-soft">
-                      {[
-                        `${c.level} ${item.level}`,
-                        ...item.skills.map((skill) => skill[language]),
-                        ...(waitingOnly
-                          ? []
-                          : [
-                              c.status[
-                                isApproved(item) ? 'APPROVED' : item.status
-                              ],
-                            ]),
-                      ].join(' · ')}
-                    </p>
-                    <p
-                      lang="en"
-                      className="mb-2 font-medium whitespace-pre-line"
-                    >
+            <Groups
+              items={shown.slice(0, length)}
+              by={(item) => `${c.level} ${item.level}`}
+            >
+              {(item) => (
+                <Row
+                  key={item.versionId}
+                  title={
+                    <span lang="en" className="whitespace-pre-line">
                       {item.text}
-                    </p>
-                    {item.listen && (
-                      <Listen script={item.listen} language={language} reveal />
-                    )}
-                    <AnswerKey
-                      answers={item.answers}
-                      answersLabel={c.accepted}
-                      options={item.options}
-                      correct={item.correct}
-                      label={c.answer}
-                    />
-                  </Card>
-                </li>
-              ))}
-            </ol>
+                    </span>
+                  }
+                  note={[
+                    ...item.skills.map((skill) => skill[language]),
+                    ...(waitingOnly || isApproved(item)
+                      ? []
+                      : [c.status[item.status]]),
+                  ].join(' · ')}
+                >
+                  <AnswerKey item={item} c={c} />
+                </Row>
+              )}
+            </Groups>
             {shown.length > length && (
               <Button kind="soft" onClick={() => setLength(length + screenful)}>
                 {c.more(Math.min(screenful, shown.length - length))}
@@ -181,17 +169,11 @@ export function PlacementQuestionsPage({
             )}
           </>
         ) : (
-          <>
-            <EmptyState
-              icon="check"
-              title={area === 'ALL' && !level ? q.allDone : q.none}
-            />
-            {waitingOnly && (
-              <Button kind="secondary" onClick={() => setWaitingOnly(false)}>
-                {q.seeAll}
-              </Button>
-            )}
-          </>
+          <NothingWaiting
+            title={area === 'ALL' && !level ? q.allDone : q.none}
+            seeAll={q.seeAll}
+            onSeeAll={waitingOnly ? () => setWaitingOnly(false) : undefined}
+          />
         )
       ) : questions.failed ? (
         <LoadFailed message={c.failed} retry={c.retry} onRetry={refresh} />

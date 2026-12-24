@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { languageOf } from '../../../shared/i18n/language'
 import { optionOf, type GivenAnswer } from '../../../shared/question/answer'
+import { Choices } from '../../../shared/ui/Choices'
 import { OpenAnswer } from '../../../shared/ui/OpenAnswer'
 import { Listen } from '../../../shared/ui/Speak'
 import { Button, buttonClass, Card, PageHeader } from '../../../shared/ui/ui'
@@ -27,14 +28,31 @@ export function StudentAssessmentPage({
     setAnswer(null)
     heading.current?.focus()
   }, [state.item?.exam_question_id])
-  const minutes =
-    state.remaining === null
+  const { remaining } = state
+  const clock =
+    remaining === null
       ? '—'
-      : `${Math.floor(state.remaining / 60)}:${String(state.remaining % 60).padStart(2, '0')}`
+      : // The seconds only matter near the end.
+        remaining > 300
+        ? c.minutes(Math.ceil(remaining / 60))
+        : `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`
   const { result } = state
+  const started =
+    Boolean(state.current.session_id) &&
+    state.current.status !== 'RETEST_REQUIRED'
   return (
     <div className="space-y-5" aria-busy={state.busy}>
-      {!state.item && <PageHeader title={result ? c.result : c.title} />}
+      {!state.item && (
+        <PageHeader
+          title={
+            result?.status === 'RETEST_REQUIRED'
+              ? c.again
+              : result
+                ? c.result
+                : c.title
+          }
+        />
+      )}
       <ErrorNotice error={state.error} c={c} />
       {state.busy && <p role="status">{c.working}</p>}
       {result ? (
@@ -75,7 +93,7 @@ export function StudentAssessmentPage({
               {c.title} · {c.question} {state.item.sequence_no}
             </h2>
             <p className="tabular-nums">
-              {c.remaining} {minutes}
+              {c.remaining} {clock}
             </p>
           </div>
           <form
@@ -119,24 +137,15 @@ export function StudentAssessmentPage({
               ) : (
                 <p className="text-sm text-ink-soft">{c.choose}</p>
               )}
-              {state.item.options.map((o) => (
-                <label
-                  key={o.option_key}
-                  className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-4 has-checked:border-action has-checked:bg-brand-subtle"
-                >
-                  <input
-                    type="radio"
-                    name="assessment-option"
-                    value={o.option_key}
-                    checked={
-                      optionOf(state.pending?.answer ?? answer) === o.option_key
-                    }
-                    onChange={() => setAnswer({ option_key: o.option_key })}
-                    className="mt-1 size-4 accent-action"
-                  />
-                  <span className="whitespace-pre-wrap">{o.text}</span>
-                </label>
-              ))}
+              <Choices
+                name="assessment-option"
+                options={state.item.options.map((option) => ({
+                  key: option.option_key,
+                  text: option.text,
+                }))}
+                chosen={optionOf(state.pending?.answer ?? answer)}
+                onChoose={(key) => setAnswer({ option_key: key })}
+              />
             </fieldset>
             {state.pending && !state.busy && (
               <p role="status" className="my-4">
@@ -176,12 +185,15 @@ export function StudentAssessmentPage({
         </>
       ) : (
         <Card className="space-y-5">
-          <p>{c.intro}</p>
-          <div className="space-y-3 rounded-xl bg-brand-subtle p-4">
+          <div>
+            <p>{c.intro}</p>
+            {!started && <p className="mt-1 font-semibold">{c.clock}</p>}
+          </div>
+          <div className="space-y-3 border-t border-line-soft pt-5">
             <p>{c.sound}</p>
             <Listen script={soundCheck} language={languageOf(locale)} />
           </div>
-          <div className="space-y-3 rounded-xl bg-brand-subtle p-4">
+          <div className="space-y-3 border-y border-line-soft py-5">
             <p>{c.microphone}</p>
             <OpenAnswer
               id="microphone-check"
@@ -192,7 +204,6 @@ export function StudentAssessmentPage({
               language={languageOf(locale)}
             />
           </div>
-          <p className="text-sm text-ink-soft">{c.retention}</p>
           {state.error && (
             <Button
               kind="secondary"
@@ -205,15 +216,9 @@ export function StudentAssessmentPage({
           <Button
             className="w-full sm:w-auto"
             disabled={state.busy || !state.discovered}
-            onClick={() =>
-              void (state.current.session_id &&
-              state.current.status !== 'RETEST_REQUIRED'
-                ? state.resume()
-                : state.start())
-            }
+            onClick={() => void (started ? state.resume() : state.start())}
           >
-            {state.current.session_id &&
-            state.current.status !== 'RETEST_REQUIRED'
+            {started
               ? c.resume
               : state.current.status === 'RETEST_REQUIRED'
                 ? c.startAgain
@@ -221,8 +226,8 @@ export function StudentAssessmentPage({
           </Button>
           {document.fullscreenEnabled && (
             <Button
-              kind="secondary"
-              className="w-full sm:ml-3 sm:w-auto"
+              kind="soft"
+              className="sm:ml-3"
               onClick={() =>
                 void document.documentElement
                   .requestFullscreen()
@@ -232,6 +237,7 @@ export function StudentAssessmentPage({
               {c.fullscreen}
             </Button>
           )}
+          <p className="text-sm text-ink-soft">{c.retention}</p>
         </Card>
       )}
     </div>

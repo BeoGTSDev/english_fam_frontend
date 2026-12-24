@@ -135,11 +135,11 @@ it('runs the student flow with server acknowledgments and safe projected content
   await user.click(screen.getByRole('button', { name: 'Start placement' }))
   expect(await screen.findByText('Choose the suitable word.')).toBeDefined()
   expect(
-    (screen.getByRole('button', { name: 'Submit answer' }) as HTMLButtonElement)
+    (screen.getByRole('button', { name: 'Answer' }) as HTMLButtonElement)
       .disabled,
   ).toBe(true)
   await user.click(screen.getByRole('radio', { name: 'Two' }))
-  await user.click(screen.getByRole('button', { name: 'Submit answer' }))
+  await user.click(screen.getByRole('button', { name: 'Answer' }))
   expect(await screen.findByText(/Your lessons follow/)).toBeDefined()
   expect(screen.queryByText('hidden')).toBeNull()
   const answer = request.mock.calls.find(
@@ -186,7 +186,7 @@ it('freezes an uncertain answer and retries exactly the same command/key', async
   await user.click(screen.getByRole('button', { name: 'Resume assessment' }))
   await screen.findByRole('radio', { name: 'Two' })
   await user.click(screen.getByRole('radio', { name: 'Two' }))
-  await user.click(screen.getByRole('button', { name: 'Submit answer' }))
+  await user.click(screen.getByRole('button', { name: 'Answer' }))
   const retry = await screen.findByRole('button', {
     name: 'Retry the same answer',
   })
@@ -309,7 +309,7 @@ it('renders an Admin review with bounded evidence and an audited decision', asyn
   await user.click(
     screen.getByRole('button', { name: 'Open review: Synthetic Learner' }),
   )
-  await screen.findByText('Waiting for you')
+  await screen.findByRole('textbox', { name: /^Why/ })
   await user.type(
     screen.getByRole('textbox', { name: /^Why/ }),
     'Reviewed the synthetic evidence.',
@@ -344,6 +344,6 @@ it('tells an excused Student that no placement test is needed', async () => {
       envelope({ session_id: null, placement_state: 'OVERRIDDEN' }),
     )
   render(<StudentAssessmentPage request={request} locale="en" />)
-  await screen.findByText(/You do not need to take the placement test/)
+  await screen.findByText(/You do not need this test/)
   expect(screen.queryByRole('button', { name: 'Start placement' })).toBeNull()
 })

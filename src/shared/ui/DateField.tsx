@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Select } from './Select'
 
 const daysIn = (year: string, month: string) =>
@@ -15,7 +15,7 @@ export function DateField({
   value,
   onChange,
   hideLabel = false,
-  tallLabel = false,
+  children,
 }: {
   label: string
   parts: { day: string; month: string; year: string; none: string }
@@ -23,8 +23,8 @@ export function DateField({
   onChange: (value: string | null) => void
   /** The label is then only read by screen readers. */
   hideLabel?: boolean
-  /** On phones the line of the label has room for one more field. */
-  tallLabel?: boolean
+  /** One more field in the same line, such as the time. */
+  children?: ReactNode
 }) {
   const [date, setDate] = useState(() => {
     const [year = '', month = '', day = ''] = value.split('-')
@@ -54,16 +54,12 @@ export function DateField({
   ]
   return (
     <fieldset className="min-w-0">
-      <legend
-        className={
-          hideLabel
-            ? 'sr-only'
-            : `text-sm font-semibold ${tallLabel ? 'max-sm:leading-11' : ''}`
-        }
-      >
+      <legend className={hideLabel ? 'sr-only' : 'text-sm font-semibold'}>
         {label}
       </legend>
-      <div className="mt-1.5 grid grid-cols-[1fr_1.1fr_1fr] gap-2">
+      <div
+        className={`mt-1.5 grid gap-2 ${children ? 'grid-cols-[1fr_1fr_1.35fr_1.35fr]' : 'grid-cols-[1fr_1.1fr_1fr]'}`}
+      >
         {(
           [
             ['day', numbers(1, daysIn(date.year, date.month))],
@@ -81,6 +77,7 @@ export function DateField({
             onChange={(next) => change({ [part]: next })}
           />
         ))}
+        {children}
       </div>
     </fieldset>
   )

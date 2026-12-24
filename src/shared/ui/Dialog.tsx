@@ -8,6 +8,7 @@ export function Dialog({
   closeLabel,
   onClose,
   side = false,
+  wide = false,
   footer,
   children,
 }: {
@@ -16,6 +17,8 @@ export function Dialog({
   onClose: () => void
   /** A panel along the right edge, from the very top to the very bottom. */
   side?: boolean
+  /** Room for two columns on a computer. */
+  wide?: boolean
   /** For something long to read: it fills a phone, and this stays in reach. */
   footer?: ReactNode
   children: ReactNode
@@ -51,7 +54,7 @@ export function Dialog({
       className={
         side
           ? 'drawer inset-0 m-0 ml-auto h-auto max-h-none w-[72vw] max-w-80 overflow-visible bg-surface shadow-panel'
-          : `m-auto w-[calc(100vw-2rem)] max-w-xl overflow-hidden rounded-3xl bg-surface shadow-panel ${footer === undefined ? 'max-h-[92dvh]' : 'max-h-[92dvh] max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none'}`
+          : `m-auto w-[calc(100vw-2rem)] max-w-xl ${wide ? 'lg:max-w-5xl' : ''} overflow-hidden rounded-3xl bg-surface shadow-panel ${footer === undefined ? 'max-h-[92dvh]' : 'max-h-[92dvh] max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none'}`
       }
     >
       <div

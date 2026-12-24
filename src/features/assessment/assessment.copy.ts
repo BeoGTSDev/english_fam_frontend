@@ -13,18 +13,19 @@ const copy = {
       WRITING: 'Writing',
     } as Record<string, string>,
     intro:
-      'It finds the right place for you to start. Answer one question at a time. The clock keeps running if you leave.',
+      'It finds the right place for you to start. Answer one question at a time.',
+    clock: 'You have 75 minutes. The clock keeps running if you leave.',
     start: 'Start placement',
     toPath: 'Open your learning path',
-    excused:
-      'You do not need to take the placement test. Your administrator has excused you.',
+    excused: 'You do not need this test. Go straight to your lessons.',
     resume: 'Resume assessment',
     retry: 'Reload the test',
-    answer: 'Submit answer',
+    answer: 'Answer',
     retryAnswer: 'Retry the same answer',
     choose: 'Choose one answer',
     question: 'Question',
     remaining: 'Time left',
+    minutes: (count: number) => `${count} minutes`,
     working: 'Working…',
     error:
       'The assessment is unavailable. Retry or ask your administrator for help.',
@@ -33,6 +34,7 @@ const copy = {
     pending:
       'It is not clear whether your answer arrived. Send it again or reload the test.',
     result: 'Placement result',
+    again: 'Take the placement test again',
     /** What the student reads, for each state of the test. */
     states: {
       VERIFIED: 'Your lessons follow these levels.',
@@ -57,7 +59,7 @@ const copy = {
     reviewTitle: 'Placement results',
     empty: 'Nothing is waiting for review.',
     open: 'Open review',
-    reason: 'Why? Only administrators see this.',
+    reason: 'Why? (required, only administrators see it)',
     more: 'Load more',
     refreshQueue: 'Reload',
     back: 'All tests waiting',
@@ -69,13 +71,19 @@ const copy = {
       INVALIDATED: 'Not accepted',
       other: 'Being marked',
     } as Record<string, string>,
-    noLevels:
-      'No skill has enough answers to find a level, so another try is best.',
-    someLevels: (known: number, all: number) =>
-      `${known} of ${all} skills have a level.`,
+    advice: {
+      accept: 'Every skill has a level, so you can accept the result.',
+      some: 'Some skills have too few answers. Another try gives a full result.',
+      none: 'No skill has enough answers for a level, so another try is best.',
+    },
+    state: 'Decision',
+    levels: 'Skills with a level',
+    honesty: 'Honesty',
+    time: 'Time',
+    someLevels: (known: number, all: number) => `${known} of ${all}`,
     noSigns: 'No sign of cheating.',
     signs: (count: number, score: number) =>
-      `Left the page, copied or pasted: ${count} times. Honesty score ${score}/100.`,
+      `${score}/100. Left the page, copied or pasted ${count} times.`,
     choices: {
       verify: [
         'Accept the result',
@@ -90,7 +98,8 @@ const copy = {
         'The test does not count, and the lessons stay closed.',
       ],
     },
-    confirmInvalidate: 'Not accept this test?',
+    confirmInvalidate:
+      'Not accept this test? The lessons of this student stay closed.',
     cancel: 'Cancel',
     technical: 'Technical details',
     reference: 'Test reference',
@@ -106,12 +115,11 @@ const copy = {
       SESSION_REFRESH: 'Assessment page reloaded',
     },
     microphone:
-      'Some questions are for speaking. Try the microphone here, so the browser asks for permission before the test starts.',
+      'Some questions are for speaking. The microphone only turns your voice into words. The app does not keep your voice.',
     sound:
       'Some questions are for listening. Turn the sound on and try it here first.',
     fullscreen: 'Enter fullscreen',
-    retention:
-      'The test notes when you leave the page. It never records video or sound.',
+    retention: 'The test notes when you leave the page. It never films you.',
   },
   vi: {
     title: 'Bài đầu vào',
@@ -124,24 +132,26 @@ const copy = {
       SPEAKING: 'Nói',
       WRITING: 'Viết',
     },
-    intro:
-      'Bài này giúp tìm chỗ bắt đầu hợp với bạn. Trả lời từng câu một. Đồng hồ vẫn chạy khi bạn thoát ra.',
+    intro: 'Bài này giúp tìm chỗ bắt đầu hợp với bạn. Trả lời từng câu một.',
+    clock: 'Bạn có 75 phút. Đồng hồ vẫn chạy khi bạn thoát ra.',
     start: 'Bắt đầu làm bài',
     toPath: 'Mở lộ trình học',
-    excused: 'Bạn không cần làm bài đầu vào. Quản trị viên đã miễn cho bạn.',
+    excused: 'Bạn không cần làm bài này. Vào học luôn nhé.',
     resume: 'Làm tiếp',
     retry: 'Tải lại bài',
-    answer: 'Gửi câu trả lời',
+    answer: 'Trả lời',
     retryAnswer: 'Gửi lại câu trả lời',
     choose: 'Chọn một đáp án',
     question: 'Câu',
-    remaining: 'Còn lại',
+    remaining: 'Còn',
+    minutes: (count: number) => `${count} phút`,
     working: 'Đang xử lý…',
     error: 'Bài đầu vào chưa sẵn sàng. Hãy thử lại hoặc liên hệ quản trị viên.',
     conflict: 'Bài đã thay đổi. Hãy tải lại bài để làm tiếp.',
     permission: 'Tài khoản của bạn không được thực hiện thao tác này.',
     pending: 'Chưa chắc câu trả lời đã tới nơi. Hãy gửi lại hoặc tải lại bài.',
     result: 'Kết quả bài đầu vào',
+    again: 'Làm lại bài đầu vào',
     states: {
       VERIFIED: 'Bài học của bạn đi theo các cấp độ này.',
       FLAGGED_FOR_REVIEW: 'Bài của bạn đã tới nơi. Quản trị viên sẽ xem trước.',
@@ -164,7 +174,7 @@ const copy = {
     reviewTitle: 'Kết quả đầu vào',
     empty: 'Không có bài nào đang chờ duyệt.',
     open: 'Mở bài',
-    reason: 'Lý do (chỉ quản trị viên xem được)',
+    reason: 'Lý do (bắt buộc, chỉ quản trị viên xem được)',
     more: 'Tải thêm',
     refreshQueue: 'Tải lại',
     back: 'Tất cả bài đang chờ',
@@ -175,13 +185,19 @@ const copy = {
       INVALIDATED: 'Không công nhận',
       other: 'Đang chấm',
     },
-    noLevels:
-      'Chưa kỹ năng nào đủ câu trả lời để biết cấp độ, nên cho thi lại là hợp nhất.',
-    someLevels: (known: number, all: number) =>
-      `${known}/${all} kỹ năng đã có cấp độ.`,
+    advice: {
+      accept: 'Kỹ năng nào cũng có cấp độ, bạn công nhận được rồi.',
+      some: 'Vài kỹ năng còn thiếu câu trả lời. Cho thi lại thì kết quả đầy đủ hơn.',
+      none: 'Chưa kỹ năng nào đủ câu trả lời để biết cấp độ, nên cho thi lại là hợp nhất.',
+    },
+    state: 'Quyết định',
+    levels: 'Kỹ năng đã có cấp độ',
+    honesty: 'Mức nghiêm túc',
+    time: 'Thời gian',
+    someLevels: (known: number, all: number) => `${known} / ${all}`,
     noSigns: 'Không có dấu hiệu gian lận.',
     signs: (count: number, score: number) =>
-      `Rời trang, sao chép hoặc dán ${count} lần. Mức nghiêm túc ${score}/100.`,
+      `${score}/100. Rời trang, sao chép hoặc dán ${count} lần.`,
     choices: {
       verify: [
         'Công nhận kết quả',
@@ -196,7 +212,8 @@ const copy = {
         'Bài này không được tính, bài học vẫn chưa mở.',
       ],
     },
-    confirmInvalidate: 'Không công nhận bài này?',
+    confirmInvalidate:
+      'Không công nhận bài này? Bài học của học sinh vẫn chưa mở.',
     cancel: 'Hủy',
     technical: 'Chi tiết kỹ thuật',
     reference: 'Mã bài',
@@ -212,11 +229,10 @@ const copy = {
       SESSION_REFRESH: 'Tải lại trang làm bài',
     },
     microphone:
-      'Có một số câu cần nói. Hãy thử micro ở đây để trình duyệt xin phép trước khi vào bài.',
+      'Có một số câu cần nói. Micro chỉ để đổi giọng nói thành chữ, ứng dụng không lưu giọng của bạn.',
     sound: 'Có một số câu cần nghe. Hãy bật âm thanh và nghe thử ở đây trước.',
     fullscreen: 'Mở toàn màn hình',
-    retention:
-      'Bài có ghi lại lúc bạn rời trang, nhưng không quay hình hay thu âm.',
+    retention: 'Bài có ghi lại lúc bạn rời trang, nhưng không quay hình.',
   },
 }
 export type AssessmentCopy = typeof copy.en

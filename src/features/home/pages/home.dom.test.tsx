@@ -136,7 +136,7 @@ it('opens each action of the daily plan at the right place', async () => {
   window.location.hash = ''
 })
 
-it('counts active people and offers a retry when loading fails', async () => {
+it('counts the people in use and offers a retry when loading fails', async () => {
   const row = (id: string, role: string, account_status = 'ACTIVE') => ({
     profile_id: id,
     role,
@@ -159,8 +159,8 @@ it('counts active people and offers a retry when loading fails', async () => {
   )
   await screen.findByText('Chưa làm bài đầu vào')
   expect(
-    [...view.container.querySelectorAll('dd')].map((item) => item.textContent),
-  ).toEqual(['1', '1', '1'])
+    [...view.container.querySelectorAll('li')].map((item) => item.textContent),
+  ).toEqual(['Học sinh2', 'Phụ huynh1', 'Chưa làm bài đầu vào2'])
   cleanup()
   const broken = vi
     .fn()
@@ -197,12 +197,12 @@ it('shows the goal of the day and lets the student change it', async () => {
     })
   })
   showHome(request as unknown as AuthorizedApiRequest)
-  await screen.findByText('8 of 10 points')
+  await screen.findByText('8 / 10 points')
   await user.click(screen.getByRole('button', { name: 'Change the goal' }))
   await user.click(screen.getByLabelText(/Easy/))
   await screen.findByText(/The goal was not changed/)
   fail = false
   await user.click(screen.getByLabelText(/Easy/))
-  await screen.findByText('Goal reached! You earned a star.')
-  screen.getByText('8 points')
+  await screen.findByText('Goal reached!')
+  screen.getByText('8 / 5 points')
 })

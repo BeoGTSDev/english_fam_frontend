@@ -18,6 +18,7 @@
   --color-danger: #b42318;
   --color-on-action: #ffffff;
   --color-surface: #ffffff;
+  --color-raised: #ffffff;
   --color-hover: #f1f5f9;
   --color-track: #e2e8f0;
   --color-success-soft: #f0fdf4;
@@ -94,6 +95,7 @@
   --color-danger: #f98a80;
   --color-on-action: #041a2c;
   --color-surface: #0d1b28;
+  --color-raised: #28455c;
   --color-hover: #16293a;
   --color-track: #20394d;
   --color-success-soft: #0c2a1c;

@@ -18,7 +18,6 @@ const en = {
   noneLink: 'Open the learning path',
   due: (count: number) =>
     count === 1 ? '1 word for today' : `${count} words for today`,
-  dueText: 'Words come back just before you forget them.',
   start: 'Start',
   done: 'All reviewed for today',
   doneText: 'New words and reviews come back tomorrow.',
@@ -30,7 +29,7 @@ const en = {
   } satisfies Record<Game, [string, string]>,
   mine: 'My words',
   groups: { learning: 'Learning', fresh: 'New', known: 'Known well' },
-  showAll: (count: number) => `Show all ${count} words`,
+  showMore: (left: number) => `Show ${left} more`,
   empty: {
     learning: 'Words you are learning appear here.',
     fresh: 'No new words are waiting.',
@@ -52,6 +51,7 @@ const en = {
     meanings: 'Meanings',
     right: 'Right!',
     wrong: 'Not a pair. Try again.',
+    found: (found: number, all: number) => `${found} / ${all} pairs`,
   },
   letters: {
     clear: 'Start this word again',
@@ -88,8 +88,8 @@ const en = {
     confirm: (words: number) =>
       `You have read these ${words} words and they are right? An approved word can no longer be changed.`,
     yes: 'Yes, approve',
-    none: 'No words are waiting here.',
-    noneHint: 'Choose another level, or show everything.',
+    none: 'Every word here is approved',
+    seeAll: 'Show all words',
   },
   errors: {
     conflict: 'Something changed in the meantime. The list has been refreshed.',
@@ -114,7 +114,6 @@ const vi: WordsCopy = {
   noneText: 'Học xong một bài, các từ của bài đó sẽ hiện ở đây.',
   noneLink: 'Mở lộ trình học',
   due: (count) => `${count} từ hôm nay`,
-  dueText: 'Mỗi từ quay lại đúng lúc bạn sắp quên.',
   start: 'Bắt đầu',
   done: 'Hôm nay đã ôn xong',
   doneText: 'Ngày mai sẽ có từ mới và từ cần ôn.',
@@ -126,7 +125,7 @@ const vi: WordsCopy = {
   },
   mine: 'Từ của tôi',
   groups: { learning: 'Đang học', fresh: 'Từ mới', known: 'Nhớ tốt' },
-  showAll: (count) => `Xem cả ${count} từ`,
+  showMore: (left) => `Xem thêm ${left} từ`,
   empty: {
     learning: 'Những từ bạn đang học sẽ hiện ở đây.',
     fresh: 'Không có từ mới nào đang chờ.',
@@ -148,6 +147,7 @@ const vi: WordsCopy = {
     meanings: 'Nghĩa',
     right: 'Đúng rồi!',
     wrong: 'Chưa đúng đôi. Thử lại nhé.',
+    found: (found, all) => `${found} / ${all} cặp`,
   },
   letters: {
     clear: 'Xếp lại từ đầu',
@@ -183,8 +183,8 @@ const vi: WordsCopy = {
     confirm: (words) =>
       `Bạn đã đọc ${words} từ này và thấy đúng chứ? Từ đã duyệt thì không sửa được nữa.`,
     yes: 'Đúng, duyệt',
-    none: 'Không có từ nào đang chờ ở đây.',
-    noneHint: 'Chọn cấp độ khác hoặc hiển thị tất cả.',
+    none: 'Đã duyệt hết từ vựng ở đây',
+    seeAll: 'Xem tất cả từ vựng',
   },
   errors: {
     conflict: 'Có thay đổi trong lúc bạn đang xem. Danh sách đã được tải lại.',

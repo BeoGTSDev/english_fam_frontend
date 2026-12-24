@@ -1,6 +1,6 @@
 import type { AppLanguage } from '../../../shared/i18n/language'
-import { Icon } from '../../../shared/ui/Icon'
 import { optionOf, type GivenAnswer } from '../../../shared/question/answer'
+import { Choices } from '../../../shared/ui/Choices'
 import { OpenAnswer } from '../../../shared/ui/OpenAnswer'
 import { Listen } from '../../../shared/ui/Speak'
 import type { LearningCopy } from '../learning.copy'
@@ -26,7 +26,6 @@ export function ChoiceQuestion({
   language: AppLanguage
   c: LearningCopy
 }) {
-  const chosen = optionOf(selected)
   const answer = question.options.find(
     (option) => option.key === feedback?.correctKey,
   )
@@ -64,50 +63,14 @@ export function ChoiceQuestion({
           disabled={disabled || Boolean(feedback)}
           className="min-w-0"
         >
-          <div className="grid gap-3 sm:grid-cols-2">
-            {question.options.map((option) => {
-              const right = feedback && option.key === feedback.correctKey
-              const wrong = feedback && !right && option.key === chosen
-              return (
-                <label
-                  key={option.key}
-                  className={`flex min-h-14 items-center gap-3 rounded-xl border-2 px-4 py-3 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus ${
-                    right
-                      ? 'border-success bg-success-soft'
-                      : wrong
-                        ? 'border-danger bg-danger-soft'
-                        : feedback
-                          ? 'border-line-soft'
-                          : 'cursor-pointer border-line hover:border-action has-checked:border-action has-checked:bg-brand-subtle'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name={question.id}
-                    value={option.key}
-                    checked={chosen === option.key}
-                    onChange={() => onSelect({ option_key: option.key })}
-                    className={
-                      // The colors and marks say it all once it is answered.
-                      feedback ? 'sr-only' : 'size-5 shrink-0 accent-action'
-                    }
-                  />
-                  <span
-                    lang={question.optionsIn ?? 'en'}
-                    className="min-w-0 grow"
-                  >
-                    {option.text}
-                  </span>
-                  {right && (
-                    <Icon name="check" className="size-5 text-success" />
-                  )}
-                  {wrong && (
-                    <Icon name="close" className="size-5 text-danger" />
-                  )}
-                </label>
-              )
-            })}
-          </div>
+          <Choices
+            name={question.id}
+            options={question.options}
+            chosen={optionOf(selected)}
+            onChoose={(key) => onSelect({ option_key: key })}
+            correct={feedback?.correctKey}
+            language={question.optionsIn}
+          />
         </fieldset>
       )}
       {feedback && (

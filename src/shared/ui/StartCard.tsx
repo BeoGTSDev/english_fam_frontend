@@ -15,7 +15,7 @@ export function StartCard({
 } & ({ href: string } | { onStart: () => void })) {
   const wide = 'w-full sm:w-auto'
   return (
-    <Card className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-4">
+    <Card className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
       <div className="min-w-0 grow basis-64">
         <p className="text-lg font-bold">{title}</p>
         {text && <p className="text-sm text-ink-soft">{text}</p>}

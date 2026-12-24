@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
-import { List, Row } from '../../../shared/ui/List'
+import { FirstFew, List, Row } from '../../../shared/ui/List'
 import { Segmented } from '../../../shared/ui/Segmented'
 import { StartCard } from '../../../shared/ui/StartCard'
 import {
@@ -40,7 +40,6 @@ export function WordsPage({
     ),
   )
   const [chosen, setChosen] = useState<Group | null>(null)
-  const [showAll, setShowAll] = useState(false)
   const value = load.value
   if (!value || !value.words.length)
     return (
@@ -85,12 +84,11 @@ export function WordsPage({
       {value.due ? (
         <StartCard
           title={c.due(value.due)}
-          text={c.dueText}
           action={c.start}
           href="#/word-practice"
         />
       ) : (
-        <Card className="p-4">
+        <Card>
           <p className="font-bold">{c.done}</p>
           <p className="text-sm text-ink-soft">{c.doneText}</p>
         </Card>
@@ -121,20 +119,22 @@ export function WordsPage({
           onChange={setChosen}
         />
         {groups[group].length ? (
-          <List>
-            {groups[group]
-              .slice(0, showAll ? undefined : firstShown)
-              .map((word) => (
-                <WordLine key={word.id} word={word} c={c} />
-              ))}
-          </List>
+          <FirstFew
+            key={group}
+            items={groups[group]}
+            few={firstShown}
+            more={c.showMore}
+          >
+            {(shown) => (
+              <List>
+                {shown.map((word) => (
+                  <WordLine key={word.id} word={word} c={c} />
+                ))}
+              </List>
+            )}
+          </FirstFew>
         ) : (
           <p className="px-1 text-ink-soft">{c.empty[group]}</p>
-        )}
-        {!showAll && groups[group].length > firstShown && (
-          <Button kind="secondary" onClick={() => setShowAll(true)}>
-            {c.showAll(groups[group].length)}
-          </Button>
         )}
       </section>
     </div>

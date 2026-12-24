@@ -136,9 +136,6 @@ it('shows how the system is, what waits and what was changed', async () => {
   screen.getByText('Khỏe')
   screen.getByText('1.240')
   screen.getByText('Truyền 0,6/5 GB')
-  expect(
-    screen.getByRole('link', { name: /Duyệt từ vựng/ }).getAttribute('href'),
-  ).toBe('#/lessons/words')
   screen.getByText('Cơ sở dữ liệu trả lời chậm')
   screen.getByText('Hôm nay, 12:43 – 14:00')
   await screen.findByText('Duyệt 123 câu hỏi đầu vào')

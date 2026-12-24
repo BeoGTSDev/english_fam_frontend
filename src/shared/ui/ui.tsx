@@ -13,19 +13,22 @@ const large = 'min-h-11 rounded-xl px-4 py-2'
 const small =
   'relative min-h-9 rounded-full px-3.5 text-sm whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-1'
 const buttons = {
-  primary: `${large} bg-action text-on-action hover:bg-action-hover`,
-  secondary: `${large} border border-line bg-surface text-ink hover:bg-hover`,
-  danger: `${large} border border-danger bg-surface text-danger hover:bg-danger-soft`,
+  // It stays readable while something is still missing.
+  primary: `${large} bg-action text-on-action hover:bg-action-hover disabled:bg-track disabled:text-ink-soft`,
+  secondary: `${large} border border-line bg-surface text-ink hover:bg-hover disabled:opacity-50`,
+  /** Where one starts by listening or speaking. */
+  tinted: `${large} bg-action/12 text-action-hover hover:bg-action/20 disabled:opacity-50`,
+  danger: `${large} border border-danger bg-surface text-danger hover:bg-danger-soft disabled:opacity-50`,
   /** The last step of something that cannot be missed. */
-  dangerFinal: `${large} bg-danger text-on-action hover:opacity-90`,
-  soft: `${small} bg-brand-subtle text-action-hover hover:bg-action/20`,
-  softDanger: `${small} bg-danger-soft text-danger hover:bg-danger/20`,
+  dangerFinal: `${large} bg-danger text-on-action hover:opacity-90 disabled:opacity-50`,
+  soft: `${small} bg-brand-subtle text-action-hover hover:bg-action/20 disabled:opacity-50`,
+  softDanger: `${small} bg-danger-soft text-danger hover:bg-danger/20 disabled:opacity-50`,
 }
 export type ButtonKind = keyof typeof buttons
 
 /** For a link that should look like a button. */
 export const buttonClass = (kind: ButtonKind = 'primary') =>
-  `inline-flex shrink-0 items-center justify-center gap-2 font-semibold transition active:scale-[0.97] motion-reduce:transform-none disabled:pointer-events-none disabled:opacity-50 ${buttons[kind]} ${focusRing}`
+  `inline-flex shrink-0 items-center justify-center gap-2 font-semibold transition active:scale-[0.97] motion-reduce:transform-none disabled:pointer-events-none ${buttons[kind]} ${focusRing}`
 
 export function Button({
   kind,
@@ -53,7 +56,7 @@ export function Button({
 }
 
 // At least 16px: Safari on iPhone zooms the page in for smaller text.
-export const fieldClass = `mt-1.5 block min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2 text-base font-normal text-ink user-invalid:border-danger ${focusRing}`
+export const fieldClass = `mt-1.5 block min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2 text-base font-normal text-ink user-invalid:border-danger user-invalid:outline-danger ${focusRing}`
 
 const wrong = {
   en: {
@@ -128,7 +131,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-2xl border border-line-soft bg-surface p-5 shadow-card sm:p-6 ${className}`}
+      className={`rounded-2xl border border-line-soft bg-surface p-4 sm:p-5 ${className}`}
     >
       {children}
     </div>
@@ -158,7 +161,10 @@ export function Badge({
     <span
       className={`inline-flex shrink-0 items-center gap-1.5 font-medium whitespace-nowrap ${plain ? '' : 'rounded-full px-2.5 py-0.5 text-sm'} ${plain ? tones[tone].split(' ')[1] : tones[tone]}`}
     >
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+      {/* A plain fact gives no signal. */}
+      {!(plain && tone === 'neutral') && (
+        <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+      )}
       {children}
     </span>
   )
@@ -178,7 +184,7 @@ export function Avatar({
   return (
     <span
       aria-hidden="true"
-      className={`grid shrink-0 place-items-center rounded-full bg-action font-semibold text-on-action ${large ? 'size-20 text-3xl' : 'size-11'}`}
+      className={`grid shrink-0 place-items-center rounded-full font-semibold ${large ? 'size-20 bg-action text-3xl text-on-action' : 'size-11 bg-brand-subtle text-action-hover'}`}
     >
       {initial ?? '?'}
     </span>
@@ -195,7 +201,7 @@ export function PageHeader({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2 [a+&]:min-h-0">
       <div className="max-w-2xl">
         <h2 className="text-xl font-bold tracking-tight sm:text-3xl">
           {title}
@@ -217,10 +223,10 @@ export function Alert({
   return (
     <p
       role={tone === 'danger' ? 'alert' : 'status'}
-      className={`flex items-start gap-3 rounded-xl border bg-surface p-4 font-medium shadow-card ${
+      className={`flex items-start gap-3 rounded-xl p-4 font-medium ${
         tone === 'danger'
-          ? 'border-danger text-danger'
-          : 'border-success text-success'
+          ? 'bg-danger-soft text-danger'
+          : 'bg-success-soft text-success'
       }`}
     >
       <Icon

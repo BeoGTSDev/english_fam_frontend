@@ -1,11 +1,8 @@
-import { useState } from 'react'
-import { languageOf } from '../../../shared/i18n/language'
-import { List, Row } from '../../../shared/ui/List'
-import { Badge, Button, Card } from '../../../shared/ui/ui'
-import { dayFormat, type ProgressCopy } from '../progress.copy'
+import { dayFormat, languageOf } from '../../../shared/i18n/language'
+import { FirstFew, List, Row } from '../../../shared/ui/List'
+import { Badge, Card } from '../../../shared/ui/ui'
+import { type ProgressCopy } from '../progress.copy'
 import type { Results } from '../progress.types'
-
-const few = 4
 
 export function ResultsSection({
   results,
@@ -17,7 +14,6 @@ export function ResultsSection({
   c: ProgressCopy
 }) {
   const g = c.guardian
-  const [all, setAll] = useState(false)
   const language = languageOf(locale)
   const day = dayFormat(locale)
   const tests = [
@@ -40,31 +36,30 @@ export function ResultsSection({
     <section className="space-y-3">
       <h3 className="text-lg font-semibold">{g.results}</h3>
       {tests.length === 0 ? (
-        <Card className="p-4">
+        <Card>
           <p className="text-ink-soft">{g.noResults}</p>
         </Card>
       ) : (
-        <List>
-          {(all ? tests : tests.slice(0, few)).map((test) => (
-            <Row
-              key={test.key}
-              title={test.title}
-              note={`${day(test.at)} · ${test.text}`}
-              end={
-                test.badge !== null && (
-                  <Badge tone={test.badge ? 'success' : 'warning'}>
-                    {test.badge ? g.passed : g.notPassed}
-                  </Badge>
-                )
-              }
-            />
-          ))}
-        </List>
-      )}
-      {!all && tests.length > few && (
-        <Button kind="soft" onClick={() => setAll(true)}>
-          {c.more(tests.length - few)}
-        </Button>
+        <FirstFew items={tests} few={4} more={c.more}>
+          {(shown) => (
+            <List>
+              {shown.map((test) => (
+                <Row
+                  key={test.key}
+                  title={test.title}
+                  note={`${day(test.at)} · ${test.text}`}
+                  end={
+                    test.badge !== null && (
+                      <Badge tone={test.badge ? 'success' : 'warning'}>
+                        {test.badge ? g.passed : g.notPassed}
+                      </Badge>
+                    )
+                  }
+                />
+              ))}
+            </List>
+          )}
+        </FirstFew>
       )}
     </section>
   )

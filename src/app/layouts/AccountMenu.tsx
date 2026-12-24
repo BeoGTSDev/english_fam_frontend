@@ -27,7 +27,7 @@ export function AccountMenu({
 }) {
   return (
     <div
-      className={`flex items-center gap-2.5 rounded-xl py-2 pl-2 ${current ? 'bg-brand-subtle' : ''}`}
+      className={`flex items-center gap-2.5 rounded-xl py-2 pl-2 ${current ? 'bg-brand-subtle [&>:first-child]:bg-surface' : ''}`}
     >
       <Avatar name={name} />
       <div className="min-w-0 grow leading-tight">

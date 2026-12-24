@@ -1,12 +1,16 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
-import { ApproveAll, useApprovals } from '../../../shared/approvals'
+import {
+  ApproveAll,
+  NothingWaiting,
+  useApprovals,
+} from '../../../shared/approvals'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { useReadAhead } from '../../../shared/hooks/useReadAhead'
 import { languageOf } from '../../../shared/i18n/language'
-import { List, Row } from '../../../shared/ui/List'
+import { Groups, Row } from '../../../shared/ui/List'
 import { Meter } from '../../../shared/ui/Meter'
-import { Badge, EmptyState, LoadFailed, Loading } from '../../../shared/ui/ui'
+import { Badge, LoadFailed, Loading } from '../../../shared/ui/ui'
 import { createContentApi } from '../api/content-api'
 import { LessonPreview } from '../components/LessonPreview'
 import { LevelFilter } from '../components/LevelFilter'
@@ -115,8 +119,8 @@ export function LessonsPanel({
             />
           )}
           {shown.length ? (
-            <List>
-              {shown.map((item) => {
+            <Groups items={shown} by={(item) => `${c.level} ${item.level}`}>
+              {(item) => {
                 const title = item.title[language]
                 const skills = item.skills
                   .map((skill) => skill[language])
@@ -125,7 +129,7 @@ export function LessonsPanel({
                   <Row
                     key={item.versionId}
                     title={title}
-                    note={[`${c.level} ${item.level}`, ...skills].join(' · ')}
+                    note={skills.join(' · ')}
                     end={
                       !waitingOnly && (
                         <Badge tone={isPublished(item) ? 'success' : 'warning'}>
@@ -144,12 +148,14 @@ export function LessonsPanel({
                     }}
                   />
                 )
-              })}
-            </List>
+              }}
+            </Groups>
           ) : (
-            <EmptyState icon="check" title={l.none}>
-              {l.noneHint}
-            </EmptyState>
+            <NothingWaiting
+              title={l.none}
+              seeAll={l.seeAll}
+              onSeeAll={waitingOnly ? () => setWaitingOnly(false) : undefined}
+            />
           )}
         </>
       ) : lessons.failed ? (

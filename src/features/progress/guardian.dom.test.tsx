@@ -212,7 +212,7 @@ it('shows alerts, results and progress of one student', async () => {
   screen.getByText('Numbers')
   screen.getByText('4/5')
   screen.getByText('1 text handed in')
-  screen.getByText('3 words reviewed')
+  expect(screen.getByText('Words reviewed').nextSibling?.textContent).toBe('3')
   expect(screen.queryByText('Needs practice')).toBeNull()
   expect(screen.queryByText('Change the goal')).toBeNull()
 })

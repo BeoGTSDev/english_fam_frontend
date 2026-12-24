@@ -37,3 +37,7 @@ export const openAnswers = (
   const { text: main, accept } = record(target)
   return [text(main), ...(accept === undefined ? [] : list(accept).map(text))]
 }
+
+/** An answer that is only a picture, such as an emoji, is shown larger. */
+export const isPicture = (text: string) =>
+  /\p{Extended_Pictographic}/u.test(text) && !/[\p{L}\d]/u.test(text)

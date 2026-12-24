@@ -68,7 +68,7 @@ export function AssessmentReviewPage({
         title={c.reviewTitle}
         action={
           <Button
-            kind="secondary"
+            kind="soft"
             icon="repeat"
             disabled={state.busy}
             onClick={() => void state.refresh()}
@@ -172,27 +172,38 @@ function Case({
   const decide = (action: Action) => void state.review(action, reason.trim())
   return (
     <>
-      <div className="space-y-1">
-        <p>
-          <Badge
-            plain
-            tone={
-              flagged
-                ? 'warning'
-                : detail.status === 'VERIFIED'
-                  ? 'success'
-                  : 'neutral'
+      {flagged && (
+        <p className="font-medium">
+          {c.advice[all ? 'accept' : known ? 'some' : 'none']}
+        </p>
+      )}
+      <List>
+        {!flagged && (
+          <Row
+            detail
+            title={c.state}
+            note={
+              <Badge
+                plain
+                tone={detail.status === 'VERIFIED' ? 'success' : 'neutral'}
+              >
+                {c.adminStates[detail.status] ?? c.adminStates.other}
+              </Badge>
             }
-          >
-            {c.adminStates[detail.status] ?? c.adminStates.other}
-          </Badge>
-        </p>
-        <p>
-          {known ? c.someLevels(known, detail.domains.length) : c.noLevels}{' '}
-          {signs ? c.signs(signs, detail.integrity_score) : c.noSigns}
-          {detail.timed_out && ` ${c.timeout}`}
-        </p>
-      </div>
+          />
+        )}
+        <Row
+          detail
+          title={c.levels}
+          note={c.someLevels(known, detail.domains.length)}
+        />
+        <Row
+          detail
+          title={c.honesty}
+          note={signs ? c.signs(signs, detail.integrity_score) : c.noSigns}
+        />
+        {detail.timed_out && <Row detail title={c.time} note={c.timeout} />}
+      </List>
       <SkillLevels result={detail} c={c} />
       {state.pending ? (
         <Button

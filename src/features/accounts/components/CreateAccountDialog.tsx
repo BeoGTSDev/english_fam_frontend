@@ -66,7 +66,7 @@ export function CreateAccountDialog({
         </Field>
         <div>
           <Field label={c.email}>
-            <span className="mt-1.5 flex min-h-11 items-center rounded-xl border border-line bg-surface pr-3 text-base font-normal has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
+            <span className="mt-1.5 flex min-h-11 items-center rounded-xl border border-line bg-surface text-base font-normal has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
               <input
                 className="min-w-0 grow rounded-xl bg-transparent px-3 py-2 outline-none"
                 required
@@ -78,7 +78,9 @@ export function CreateAccountDialog({
                 value={emailName}
                 onChange={(event) => setOwnEmail(event.target.value)}
               />
-              <span className="text-ink-soft">{emailDomain}</span>
+              <span className="flex min-h-11 items-center rounded-r-xl border-l border-line bg-hover px-3 text-ink-soft">
+                {emailDomain}
+              </span>
             </span>
           </Field>
         </div>
@@ -88,7 +90,7 @@ export function CreateAccountDialog({
           onChange={setPassword}
           c={c}
         />
-        <p className="text-sm text-ink-soft">{c.ownDetailsLater}</p>
+        <p className="text-sm text-ink-soft">{c.ownDetailsLater(c[role])}</p>
         {error && <Alert tone="danger">{error}</Alert>}
         <Button type="submit" className="w-full" disabled={busy}>
           {busy ? c.working : c.submitCreate}

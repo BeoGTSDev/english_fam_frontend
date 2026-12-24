@@ -296,16 +296,14 @@ it('moves a deleted account to its own list and restores it', async () => {
   await menu(user, 'Synthetic student', 'Delete')
   await user.click(screen.getByRole('button', { name: 'Delete account' }))
   await screen.findByText('Account deleted: Synthetic student.')
-  await user.click(
-    await screen.findByRole('button', { name: 'Deleted accounts (1)' }),
-  )
-  const cards = screen.getByRole('region', { name: 'Deleted accounts' })
+  await user.click(await screen.findByRole('radio', { name: 'Deleted · 1' }))
+  const cards = screen.getByRole('region', { name: 'Deleted' })
   expect(within(cards).getAllByRole('link')).toHaveLength(1)
   expect(within(cards).getByText('Deleted on Dec 24, 2026')).toBeDefined()
   await menu(user, 'Synthetic student', 'Restore')
   await screen.findByText('Account restored: Synthetic student.')
   await screen.findByText('No deleted accounts.')
-  await user.click(screen.getByRole('button', { name: 'In use (4)' }))
+  await user.click(screen.getByRole('radio', { name: 'In use · 4' }))
   expect(screen.getByText('Synthetic student')).toBeDefined()
 })
 
@@ -325,7 +323,7 @@ it('finds accounts without accents and by type', async () => {
   )
   expect(screen.getByText('Bé Đức')).toBeDefined()
   expect(screen.queryByText('Mẹ Hoa')).toBeNull()
-  await choose(user, /^Show/, 'Guardian')
+  await choose(user, /^Account type/, 'Guardian')
   expect(screen.getByText('No account matches.')).toBeDefined()
 })
 
@@ -598,9 +596,7 @@ it('deletes permanently only with the 6-digit code', async () => {
   })
   const user = userEvent.setup()
   render(<AccountsPage request={request} locale="en" />)
-  await user.click(
-    await screen.findByRole('button', { name: 'Deleted accounts (1)' }),
-  )
+  await user.click(await screen.findByRole('radio', { name: 'Deleted · 1' }))
   await menu(user, 'Synthetic student', 'Delete permanently')
   const link = await screen.findByRole('link', { name: 'Set a deletion code' })
   expect(link.getAttribute('href')).toBe('#/profile')

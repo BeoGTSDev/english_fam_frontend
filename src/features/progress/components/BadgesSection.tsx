@@ -39,30 +39,30 @@ export function BadgesSection({
   return (
     <section className="space-y-3">
       <h3 className="text-lg font-semibold">{b.title}</h3>
-      <Card className="p-4">
-        <ul className="flex flex-wrap gap-x-3 gap-y-4">
+      <Card className="@container">
+        <ul className="grid grid-cols-3 gap-x-3 gap-y-4">
           {shown.map((badge) => (
             <li
               key={badge.code}
-              className="flex w-23 flex-col items-center text-center"
+              className="flex flex-col items-center gap-1.5 text-center @xl:flex-row @xl:gap-3 @xl:text-left"
             >
               <span
-                className={`grid size-12 place-items-center rounded-full ${badge.earned ? 'bg-linear-to-br from-action to-focus text-on-action' : 'bg-hover text-ink-soft'}`}
+                className={`grid size-12 shrink-0 place-items-center rounded-full ${badge.earned ? 'bg-linear-to-br from-action to-focus text-on-action' : 'bg-hover text-ink-soft'}`}
               >
                 <Icon name={icons[badge.code]} className="size-6" />
               </span>
               <span
-                className={`mt-1.5 text-sm leading-tight ${badge.earned ? 'font-semibold' : 'text-ink-soft'}`}
+                className={`min-w-0 text-sm leading-tight ${badge.earned ? 'font-semibold' : 'text-ink-soft'}`}
               >
                 {b.names[badge.code]}
+                {badge.earned ? (
+                  <span className="sr-only"> {b.earned}</span>
+                ) : (
+                  <span className="mt-0.5 block tabular-nums">
+                    {badge.value}/{badge.target}
+                  </span>
+                )}
               </span>
-              {badge.earned ? (
-                <span className="sr-only">{b.earned}</span>
-              ) : (
-                <span className="text-sm text-ink-soft tabular-nums">
-                  {badge.value}/{badge.target}
-                </span>
-              )}
             </li>
           ))}
         </ul>

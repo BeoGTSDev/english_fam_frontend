@@ -63,25 +63,29 @@ function Banner({
           </ol>
         )}
         {onCheck && (
-          <div className="mt-2 flex flex-wrap gap-2 [&>*]:bg-surface">
-            <Button kind="soft" onClick={onCheck}>
-              {c.checkNow}
-            </Button>
-            {look === 'critical' && steps && !open && (
-              <Button kind="soft" onClick={() => setOpen(true)}>
-                {c.details}
-              </Button>
-            )}
+          <div className="mt-3 flex flex-wrap items-center gap-3">
             {open && link && (
               <a
                 href={link}
                 target="_blank"
                 rel="noreferrer"
-                className={buttonClass('soft')}
+                className={buttonClass('primary')}
               >
                 {c.open(link)}
               </a>
             )}
+            {look === 'critical' && steps && !open && (
+              <Button
+                kind="soft"
+                className="bg-surface"
+                onClick={() => setOpen(true)}
+              >
+                {c.details}
+              </Button>
+            )}
+            <Button kind="soft" className="bg-surface" onClick={onCheck}>
+              {c.checkNow}
+            </Button>
           </div>
         )}
       </div>

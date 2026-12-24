@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
-import { List, Row } from '../../../shared/ui/List'
+import { StartCard } from '../../../shared/ui/StartCard'
 import {
   Button,
   EmptyState,
@@ -40,23 +40,31 @@ export function ReviewPage({
     ),
   )
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="space-y-6">
       <PageHeader title={c.review.title} />
       {due.failed ? (
         <LoadFailed message={c.failed} retry={c.retry} onRetry={due.reload} />
       ) : !due.value ? (
         <Loading label={c.loading} />
       ) : due.value.length === 0 ? (
-        <>
+        wordsDue.value ? (
+          <>
+            <StartCard
+              title={c.review.words}
+              text={c.review.wordsDue(wordsDue.value)}
+              action={c.path.start}
+              href="#/words"
+            />
+            <section className="space-y-1">
+              <h3 className="text-lg font-semibold">{c.review.questions}</h3>
+              <p className="text-ink-soft">{c.review.emptyText}</p>
+            </section>
+          </>
+        ) : (
           <EmptyState icon="check" title={c.review.empty}>
             {c.review.emptyText}
           </EmptyState>
-          {wordsDue.value ? (
-            <List>
-              <Row title={c.review.words(wordsDue.value)} href="#/words" />
-            </List>
-          ) : null}
-        </>
+        )
       ) : (
         <QuestionRun
           key={due.value.map((item) => item.id).join()}

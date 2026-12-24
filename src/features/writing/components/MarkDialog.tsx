@@ -28,33 +28,45 @@ export function MarkDialog({
   const g = c.guardian
   const [marks, setMarks] = useState<Partial<Marks>>({})
   const [comment, setComment] = useState('')
-  const complete = checks.every((check) => marks[check] !== undefined)
+  const left = checks.filter((check) => marks[check] === undefined).length
   return (
     <Dialog
       title={g.text(piece.studentName)}
       closeLabel={c.close}
       onClose={onClose}
+      wide
       footer={
         !piece.marks && (
           <div className="space-y-2">
             {error && <Alert tone="danger">{error}</Alert>}
-            <Button
-              className="w-full"
-              disabled={busy || !complete}
-              onClick={() => onSend(marks as Marks, comment)}
-            >
-              {complete ? g.send : g.rest}
-            </Button>
+            <div className="flex items-center justify-end gap-4">
+              {left > 0 && (
+                <p role="status" className="text-ink-soft">
+                  {g.rest(left)}
+                </p>
+              )}
+              <Button
+                disabled={busy || left > 0}
+                onClick={() => onSend(marks as Marks, comment)}
+              >
+                {g.send}
+              </Button>
+            </div>
           </div>
         )
       }
     >
-      <div className="space-y-6">
-        <TaskText brief task={piece.task} language={language} c={c} />
-        <EnglishText text={piece.body} />
-        <More title={c.sample}>
-          <EnglishText text={piece.task.sampleAnswer} />
-        </More>
+      <div className="grid gap-6 pt-3 lg:grid-cols-2 lg:gap-8">
+        {/* On a wide screen the text stays beside the questions. */}
+        <div className="space-y-4 lg:sticky lg:top-0 lg:self-start">
+          <TaskText brief task={piece.task} language={language} c={c} />
+          <div className="rounded-xl bg-canvas p-4">
+            <EnglishText text={piece.body} />
+          </div>
+          <More title={c.sample}>
+            <EnglishText text={piece.task.sampleAnswer} />
+          </More>
+        </div>
         {piece.marks ? (
           <div>
             <MarksList marks={piece.marks} c={c} />
@@ -65,7 +77,7 @@ export function MarkDialog({
             )}
           </div>
         ) : (
-          <>
+          <div className="space-y-6">
             <div className="space-y-4">
               {checks.map((check) => (
                 <Segmented
@@ -91,10 +103,10 @@ export function MarkDialog({
                 maxLength={1000}
                 value={comment}
                 onChange={({ target }) => setComment(target.value)}
-                className={fieldClass}
+                className={`${fieldClass} resize-none`}
               />
             </Field>
-          </>
+          </div>
         )}
       </div>
     </Dialog>

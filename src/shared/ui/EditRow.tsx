@@ -130,7 +130,9 @@ export function EditRow({
       title={label}
       note={
         <span className="flex flex-wrap items-center gap-x-3">
-          {value ?? <span className="text-ink-soft">{words.empty}</span>}
+          {value ?? (
+            <span className="font-normal text-ink-soft">{words.empty}</span>
+          )}
           {saved}
         </span>
       }

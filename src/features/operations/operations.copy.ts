@@ -475,15 +475,11 @@ export function changeTitle(
   { action, items, actor, target }: ChangeGroup,
 ) {
   const text = c.actions[action] ?? c.other
-  const many = items > 1
-  const counted = text.includes('{n}')
-  const title = counted ? text.replace('{n} ', many ? `${items} ` : '') : text
+  const title = text.replace('{n} ', items > 1 ? `${items} ` : '')
   // The name is not repeated for what people do to their own account.
-  const about =
-    target && target !== actor && action !== 'ACCOUNT_ERASED'
-      ? `${title}: ${personName(c, target)}`
-      : title
-  return many && !counted ? `${about}, ${c.times(items)}` : about
+  return target && target !== actor && action !== 'ACCOUNT_ERASED'
+    ? `${title}: ${personName(c, target)}`
+    : title
 }
 
 /** The name the server leaves when an account was deleted permanently. */

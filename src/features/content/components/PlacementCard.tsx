@@ -25,7 +25,7 @@ export function PlacementCard({
       </Badge>
     )
   return (
-    <Card className="space-y-4 p-4">
+    <Card className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-semibold">{p.title}</h3>
         <Badge plain tone="warning">

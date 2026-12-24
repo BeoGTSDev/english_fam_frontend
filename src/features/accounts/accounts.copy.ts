@@ -20,7 +20,7 @@ const en = {
   search: 'Search by name or email',
   searchShort: 'Name or email',
   show: 'Show',
-  all: 'All',
+  anyRole: 'Every role',
   noMatch: 'No account matches.',
   noMatchHint: 'Try another name, or show all account types.',
   showPassword: 'Show password',
@@ -57,8 +57,8 @@ const en = {
   gender: 'Gender',
   genderName: { MALE: 'Male', FEMALE: 'Female', OTHER: 'Other' },
   askedNext: 'The app asks for what is missing at the next sign-in.',
-  ownDetailsLater:
-    'The person fills in birth date, gender and address at the first sign-in. You choose a student’s grade on the account page.',
+  ownDetailsLater: (person: string) =>
+    `The ${person.toLowerCase()} fills in the other details at the first sign-in.`,
   hello: 'Hello',
   firstDetails: 'Please fill this in before you start. You do this only once.',
   start: 'Start',
@@ -117,7 +117,7 @@ const en = {
     'The old password stops working, and this person is signed out everywhere.',
   newPasswordSaved: 'New password set for',
   inUse: 'In use',
-  deleted: 'Deleted accounts',
+  deleted: 'Deleted',
   noDeleted: 'No deleted accounts.',
   deletedOn: 'Deleted on',
   removeSaved: 'Account deleted:',
@@ -245,7 +245,7 @@ const vi: AccountsCopy = {
   search: 'Tìm theo tên hoặc email',
   searchShort: 'Tên hoặc email',
   show: 'Hiển thị',
-  all: 'Tất cả',
+  anyRole: 'Mọi vai trò',
   noMatch: 'Không có tài khoản nào khớp.',
   noMatchHint: 'Thử tên khác, hoặc hiện tất cả loại tài khoản.',
   showPassword: 'Hiện mật khẩu',
@@ -280,8 +280,8 @@ const vi: AccountsCopy = {
   gender: 'Giới tính',
   genderName: { MALE: 'Nam', FEMALE: 'Nữ', OTHER: 'Khác' },
   askedNext: 'Ứng dụng sẽ hỏi phần còn thiếu ở lần đăng nhập tới.',
-  ownDetailsLater:
-    'Ngày sinh, giới tính và chỗ ở do người dùng tự điền khi đăng nhập lần đầu. Lớp của học sinh do bạn chọn ở trang tài khoản.',
+  ownDetailsLater: (person) =>
+    `${person} tự điền các thông tin khác khi đăng nhập lần đầu.`,
   hello: 'Chào',
   firstDetails:
     'Điền vài thông tin trước khi bắt đầu nhé. Chỉ cần điền một lần.',
@@ -330,7 +330,7 @@ const vi: AccountsCopy = {
   pauseEffect:
     'Người này bị đăng xuất và không đăng nhập được cho tới khi bạn mở lại.',
   removeEffect:
-    'Người này bị đăng xuất và không đăng nhập được. Dữ liệu học vẫn được giữ, và bạn khôi phục được trong mục Tài khoản đã xóa.',
+    'Người này bị đăng xuất và không đăng nhập được. Dữ liệu học vẫn được giữ, và bạn khôi phục được trong mục Đã xóa.',
   remove: 'Xóa',
   removeAccount: 'Xóa tài khoản',
   reactivate: 'Mở lại',
@@ -341,7 +341,7 @@ const vi: AccountsCopy = {
     'Mật khẩu cũ sẽ không dùng được nữa, và người này bị đăng xuất ở mọi nơi.',
   newPasswordSaved: 'Đã đặt mật khẩu mới cho',
   inUse: 'Đang dùng',
-  deleted: 'Tài khoản đã xóa',
+  deleted: 'Đã xóa',
   noDeleted: 'Chưa có tài khoản nào bị xóa.',
   deletedOn: 'Đã xóa ngày',
   removeSaved: 'Đã xóa tài khoản:',

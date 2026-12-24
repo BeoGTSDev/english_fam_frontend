@@ -212,9 +212,9 @@ it('shows the next lesson first, locks later ones and starts a lesson', async ()
   })
   render(<LearningPathPage request={request} locale="en" />)
   await screen.findByRole('button', { name: 'Start' })
-  expect(screen.getByText('Not open yet')).toBeDefined()
+  expect(screen.getByText('Opens after the lessons before it')).toBeDefined()
   expect(screen.queryByText('Lesson 7')).toBeNull()
-  await user.click(screen.getByRole('button', { name: 'Show all 6 lessons' }))
+  await user.click(screen.getByRole('button', { name: 'Show 1 more' }))
   expect(screen.getByText('Lesson 7')).toBeDefined()
   await user.click(screen.getByRole('button', { name: 'Start' }))
   await waitFor(() => expect(window.location.hash).toBe('#/lesson/s1'))
@@ -282,12 +282,8 @@ it('reviews due questions and says when there are none', async () => {
   )
   expect(screen.getByText('Excellent work!')).toBeDefined()
   await user.click(screen.getByRole('button', { name: 'More reviews' }))
-  await screen.findByText('No questions to review')
-  expect(
-    (
-      await screen.findByRole('link', { name: '3 words to review' })
-    ).getAttribute('href'),
-  ).toBe('#/words')
+  await screen.findByText('3 words are waiting')
+  expect(screen.getByRole('link').getAttribute('href')).toBe('#/words')
 })
 
 describe('a listening question', () => {

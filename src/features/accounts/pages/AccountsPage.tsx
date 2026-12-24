@@ -4,8 +4,9 @@ import { useCommand } from '../../../shared/hooks/useCommand'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { plainText } from '../../../shared/i18n/plain-text'
 import { Icon } from '../../../shared/ui/Icon'
-import { List } from '../../../shared/ui/List'
+import { Groups } from '../../../shared/ui/List'
 import { MoreMenu, type MoreAction } from '../../../shared/ui/MoreMenu'
+import { Segmented } from '../../../shared/ui/Segmented'
 import { Select } from '../../../shared/ui/Select'
 import {
   Avatar,
@@ -25,6 +26,8 @@ import { CreateAccountDialog } from '../components/CreateAccountDialog'
 import { Notices } from '../components/Notices'
 import { StatusBadge } from '../components/StatusBadge'
 import { useAccountActions } from '../components/useAccountActions'
+
+const roles = ['STUDENT', 'GUARDIAN', 'ADMIN'] as const
 
 /** The whole line opens the account; the three dots are for quick actions. */
 function AccountRow({
@@ -103,10 +106,6 @@ export function AccountsPage({
   const [showDeleted, setShowDeleted] = useState(false)
   const isDeleted = (item: Account) => item.account_status === 'DISABLED'
   const deletedCount = accounts.value?.filter(isDeleted).length ?? 0
-  const views = [
-    [false, c.inUse, (accounts.value?.length ?? 0) - deletedCount],
-    [true, c.deleted, deletedCount],
-  ] as const
   const shown = accounts.value
     ?.filter(
       (item) =>
@@ -200,63 +199,52 @@ export function AccountsPage({
             </div>
             <Select
               hideLabel
-              label={c.show}
+              label={c.role}
               options={[
-                { value: 'ALL', text: c.all },
-                { value: 'STUDENT', text: c.STUDENT },
-                { value: 'GUARDIAN', text: c.GUARDIAN },
-                { value: 'ADMIN', text: c.ADMIN },
+                { value: 'ALL', text: c.anyRole },
+                ...roles.map((value) => ({ value, text: c[value] })),
               ]}
               value={role}
               onChange={setRole}
             />
           </div>
-          <div
-            role="group"
-            aria-label={c.accounts}
-            className="grid grid-cols-2 gap-1 rounded-xl bg-hover p-1 sm:max-w-md"
-          >
-            {views.map(([deleted, label, count]) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={showDeleted === deleted}
-                className="min-h-10 rounded-lg px-2 text-sm font-semibold text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-focus aria-pressed:bg-surface aria-pressed:text-action-hover aria-pressed:shadow-card"
-                onClick={() => setShowDeleted(deleted)}
-              >
-                {label} ({count})
-              </button>
-            ))}
+          <div className="sm:max-w-md">
+            <Segmented
+              hideLabel
+              label={c.show}
+              options={[
+                {
+                  value: 'inUse',
+                  text: `${c.inUse} · ${accounts.value!.length - deletedCount}`,
+                },
+                { value: 'deleted', text: `${c.deleted} · ${deletedCount}` },
+              ]}
+              value={showDeleted ? 'deleted' : 'inUse'}
+              onChange={(value) => setShowDeleted(value === 'deleted')}
+            />
           </div>
           {shown.length ? (
             <section
               aria-label={showDeleted ? c.deleted : c.accounts}
               className="space-y-5"
             >
-              {(['STUDENT', 'GUARDIAN', 'ADMIN'] as const).map((kind) => {
-                const people = shown.filter((item) => item.role === kind)
-                return (
-                  people.length > 0 && (
-                    <section key={kind} className="space-y-2">
-                      <h3 className="font-semibold text-ink-soft">
-                        {c[kind]} · {people.length}
-                      </h3>
-                      <List>
-                        {people.map((account) => (
-                          <AccountRow
-                            key={account.profile_id}
-                            account={account}
-                            withEmail={sameName(account)}
-                            actions={actions.menu(account)}
-                            locale={locale}
-                            c={c}
-                          />
-                        ))}
-                      </List>
-                    </section>
-                  )
-                )
-              })}
+              <Groups
+                items={roles.flatMap((kind) =>
+                  shown.filter((item) => item.role === kind),
+                )}
+                by={(account) => c[account.role]}
+              >
+                {(account) => (
+                  <AccountRow
+                    key={account.profile_id}
+                    account={account}
+                    withEmail={sameName(account)}
+                    actions={actions.menu(account)}
+                    locale={locale}
+                    c={c}
+                  />
+                )}
+              </Groups>
             </section>
           ) : showDeleted && !deletedCount ? (
             <EmptyState icon="users" title={c.noDeleted} />

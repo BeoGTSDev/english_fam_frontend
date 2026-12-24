@@ -1,3 +1,3 @@
-export { ApproveAll } from './ApproveAll'
+export { ApproveAll, NothingWaiting } from './ApproveAll'
 export { ApprovalProblem, ApprovalProvider } from './ApprovalProvider'
 export { useApprovals } from './use-approvals'

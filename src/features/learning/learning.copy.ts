@@ -16,11 +16,11 @@ const en = {
     title: 'Learning path',
     later: 'After that',
     done: 'Finished lessons',
-    all: (count: number) => `Show all ${count} lessons`,
+    more: (left: number) => `Show ${left} more`,
     start: 'Start',
     resume: 'Continue',
     again: 'Open again',
-    locked: 'Not open yet',
+    locked: 'Opens after the lessons before it',
     empty: 'Your path is not ready yet',
     emptyText: 'Take the placement test first, so we know where to start.',
     emptyLink: 'Go to the home page',
@@ -90,10 +90,13 @@ const en = {
   review: {
     title: 'Review',
     empty: 'No questions to review',
-    emptyText: 'Questions come back here some days after you practise.',
+    questions: 'Questions',
+    emptyText:
+      'None is waiting. What you practised comes back after a few days.',
     more: 'More reviews',
-    words: (count: number) =>
-      count === 1 ? '1 word to review' : `${count} words to review`,
+    words: 'Review vocabulary',
+    wordsDue: (count: number) =>
+      count === 1 ? '1 word is waiting' : `${count} words are waiting`,
     home: 'Back to home',
   },
 }
@@ -113,11 +116,11 @@ const vi: typeof en = {
     title: 'Lộ trình học',
     later: 'Sau đó',
     done: 'Bài đã học xong',
-    all: (count: number) => `Xem cả ${count} bài`,
+    more: (left: number) => `Xem thêm ${left} bài`,
     start: 'Bắt đầu',
     resume: 'Học tiếp',
     again: 'Mở lại',
-    locked: 'Chưa mở',
+    locked: 'Mở khi học xong bài trước',
     empty: 'Lộ trình của bạn chưa sẵn sàng',
     emptyText: 'Hãy làm bài đầu vào trước để biết nên bắt đầu từ đâu.',
     emptyLink: 'Về trang chủ',
@@ -188,9 +191,11 @@ const vi: typeof en = {
   review: {
     title: 'Ôn tập',
     empty: 'Không có câu hỏi cần ôn',
-    emptyText: 'Vài ngày sau khi luyện tập, câu hỏi sẽ quay lại đây.',
+    questions: 'Câu hỏi',
+    emptyText: 'Chưa có câu nào cần ôn. Câu đã luyện sẽ quay lại sau vài ngày.',
     more: 'Ôn thêm',
-    words: (count: number) => `${count} từ vựng cần ôn`,
+    words: 'Ôn từ vựng',
+    wordsDue: (count: number) => `Có ${count} từ đang chờ`,
     home: 'Về trang chủ',
   },
 }

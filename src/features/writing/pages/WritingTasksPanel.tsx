@@ -3,19 +3,19 @@ import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import {
   ApprovalProblem,
   ApproveAll,
+  NothingWaiting,
   useApprovals,
 } from '../../../shared/approvals'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import { Dialog } from '../../../shared/ui/Dialog'
-import { List, Row } from '../../../shared/ui/List'
+import { Groups, Row } from '../../../shared/ui/List'
 import { Meter } from '../../../shared/ui/Meter'
 import { Select } from '../../../shared/ui/Select'
 import {
   Alert,
   Badge,
   Button,
-  EmptyState,
   LoadFailed,
   Loading,
 } from '../../../shared/ui/ui'
@@ -154,12 +154,12 @@ export function WritingTasksPanel({
         />
       )}
       {shown.length ? (
-        <List>
-          {shown.map((task) => (
+        <Groups items={shown} by={(task) => c.grade(task.grade)}>
+          {(task) => (
             <Row
               key={task.id}
               title={task.title[language]}
-              note={`${c.grade(task.grade)} · ${task.skill[language]}`}
+              note={task.skill[language]}
               end={
                 !waitingOnly && (
                   <Badge tone={isApproved(task) ? 'success' : 'warning'}>
@@ -173,12 +173,14 @@ export function WritingTasksPanel({
                 setOpen(task)
               }}
             />
-          ))}
-        </List>
+          )}
+        </Groups>
       ) : (
-        <EmptyState icon="check" title={a.none}>
-          {a.noneHint}
-        </EmptyState>
+        <NothingWaiting
+          title={a.none}
+          seeAll={a.seeAll}
+          onSeeAll={waitingOnly ? () => setWaitingOnly(false) : undefined}
+        />
       )}
     </section>
   )

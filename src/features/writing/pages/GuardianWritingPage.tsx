@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useCommand } from '../../../shared/hooks/useCommand'
 import { useLoad } from '../../../shared/hooks/useLoad'
-import { languageOf } from '../../../shared/i18n/language'
+import { dayFormat, languageOf } from '../../../shared/i18n/language'
 import { List, Row } from '../../../shared/ui/List'
 import {
   Alert,
@@ -14,7 +14,7 @@ import {
 import { createWritingApi } from '../api/writing-api'
 import { MarkDialog } from '../components/MarkDialog'
 import { writingCopy, writingError } from '../writing.copy'
-import type { PieceToMark } from '../writing.types'
+import { checks, type PieceToMark } from '../writing.types'
 
 export function GuardianWritingPage({
   request,
@@ -26,6 +26,7 @@ export function GuardianWritingPage({
   const c = writingCopy(locale)
   const g = c.guardian
   const language = languageOf(locale)
+  const day = dayFormat(locale)
   const pieces = useLoad(
     'children-writing',
     useCallback(
@@ -47,7 +48,18 @@ export function GuardianWritingPage({
           key={piece.id}
           lead={<Avatar name={piece.studentName} />}
           title={piece.studentName}
-          note={piece.task.title[language]}
+          note={[
+            piece.task.title[language],
+            day(piece.submittedAt),
+            ...(piece.marks
+              ? [
+                  g.good(
+                    checks.filter((check) => piece.marks![check] === 2).length,
+                    checks.length,
+                  ),
+                ]
+              : []),
+          ].join(' · ')}
           label={`${action}: ${piece.studentName}, ${piece.task.title[language]}`}
           onClick={() => {
             command.clear()
@@ -92,7 +104,10 @@ export function GuardianWritingPage({
       {pieces.value ? (
         <>
           {waiting.length ? (
-            rows(waiting, g.open)
+            <section className="space-y-3">
+              <h3 className="text-lg font-semibold">{g.toMark}</h3>
+              {rows(waiting, g.open)}
+            </section>
           ) : (
             <p className="text-ink-soft">
               {g.none}. {g.noneText}

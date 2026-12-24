@@ -189,7 +189,7 @@
   width: 44px;
   height: 44px;
   place-items: center;
-  border: 1px solid var(--auth-primary);
+  border: 1px solid var(--auth-border);
   border-radius: 12px;
   color: var(--auth-primary);
   background: var(--auth-toggle-surface);

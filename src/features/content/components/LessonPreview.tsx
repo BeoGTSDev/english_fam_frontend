@@ -3,12 +3,14 @@ import { ApprovalProblem } from '../../../shared/approvals'
 import { languageOf, type AppLanguage } from '../../../shared/i18n/language'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { Dialog } from '../../../shared/ui/Dialog'
-import { Listen } from '../../../shared/ui/Speak'
 import { Alert, Button, LoadFailed, Loading } from '../../../shared/ui/ui'
 import type { ContentCopy } from '../content.copy'
 import type { Lesson, LessonExercise, LessonSummary } from '../content.types'
 import { AnswerKey } from './AnswerKey'
 import { LessonBody } from './LessonBody'
+
+const repeats = ({ explanation, answers }: LessonExercise) =>
+  Boolean(answers && explanation?.vi.endsWith(`: "${answers[0]}"`))
 
 function Exercises({
   title,
@@ -22,29 +24,18 @@ function Exercises({
   c: ContentCopy
 }) {
   return (
-    <section>
-      <h3 className="mb-3 text-lg font-semibold">{title}</h3>
-      <ol className="space-y-4">
+    <section className="border-t border-line pt-6">
+      <h3 className="text-xl font-bold">{title}</h3>
+      <ol className="divide-y divide-line-soft">
         {items.map((item, index) => (
-          <li
-            key={item.id}
-            className="rounded-2xl border border-line-soft p-4 sm:p-5"
-          >
-            <p lang="en" className="mb-2 font-medium whitespace-pre-line">
+          <li key={item.id} className="space-y-2 py-4">
+            <p lang="en" className="font-medium whitespace-pre-line">
               {index + 1}. {item.text}
             </p>
-            {item.listen && (
-              <Listen script={item.listen} language={language} reveal />
-            )}
-            <AnswerKey
-              answers={item.answers}
-              answersLabel={c.accepted}
-              options={item.options}
-              correct={item.correct}
-              label={c.answer}
-            />
-            {item.explanation && (
-              <p className="mt-3 text-sm text-ink-soft">
+            <AnswerKey item={item} c={c} />
+            {/* Many tips only repeat the answer above. */}
+            {item.explanation && !repeats(item) && (
+              <p className="text-sm text-ink-soft">
                 {item.explanation[language]}
               </p>
             )}

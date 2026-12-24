@@ -58,13 +58,16 @@ const en = {
       n === 1 ? '1 text is waiting for you' : `${n} texts are waiting for you`,
     none: 'Nothing to mark now',
     noneText: 'When a child hands in a text, it appears here.',
+    toMark: 'Waiting for marks',
     marked: 'Already marked',
+    good: (good: number, all: number) => `${good} of ${all} well done`,
     open: 'Read and mark',
     view: 'Read',
     text: (name: string) => `${name} wrote`,
     comment: 'A few kind words (you may leave this empty)',
     send: 'Send the marks',
-    rest: 'Answer all five questions first',
+    rest: (count: number) =>
+      count === 1 ? '1 question left' : `${count} questions left`,
     done: (name: string) => `Done. ${name} can see the marks now.`,
   },
   admin: {
@@ -91,8 +94,8 @@ const en = {
     confirm: (n: number) =>
       `You have read these ${n} tasks and they are right? An approved task can no longer be changed.`,
     yes: 'Yes, approve',
-    none: 'No task is waiting here.',
-    noneHint: 'Choose another grade, or show everything.',
+    none: 'Every writing task here is approved',
+    seeAll: 'Show all writing tasks',
   },
   errors: {
     conflict: 'Something changed in the meantime. The list has been refreshed.',
@@ -156,13 +159,15 @@ const vi: WritingCopy = {
     waiting: (n) => `Có ${n} bài viết đang chờ bạn chấm`,
     none: 'Chưa có bài nào cần chấm',
     noneText: 'Khi con nộp bài viết, bài sẽ hiện ở đây.',
+    toMark: 'Chờ chấm',
     marked: 'Đã chấm',
+    good: (good, all) => `${good}/${all} ý tốt`,
     open: 'Đọc và chấm',
     view: 'Đọc',
     text: (name) => `Bài của ${name}`,
     comment: 'Lời động viên (có thể để trống)',
     send: 'Gửi kết quả',
-    rest: 'Trả lời đủ năm câu rồi gửi',
+    rest: (count) => `Còn ${count} câu`,
     done: (name) => `Đã xong. ${name} xem được kết quả rồi.`,
   },
   admin: {
@@ -189,8 +194,8 @@ const vi: WritingCopy = {
     confirm: (n) =>
       `Bạn đã đọc ${n} đề này và thấy đúng chứ? Đề đã duyệt thì không sửa được nữa.`,
     yes: 'Đúng, duyệt',
-    none: 'Không có đề nào đang chờ ở đây.',
-    noneHint: 'Chọn lớp khác hoặc hiển thị tất cả.',
+    none: 'Đã duyệt hết đề viết ở đây',
+    seeAll: 'Xem tất cả đề viết',
   },
   errors: {
     conflict: 'Có thay đổi trong lúc bạn đang xem. Danh sách đã được tải lại.',

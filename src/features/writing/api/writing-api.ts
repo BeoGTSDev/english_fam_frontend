@@ -121,6 +121,7 @@ export function createWritingApi(
         return {
           ...piece(value),
           studentName: text(row.student_name),
+          submittedAt: text(row.submitted_at),
           task: {
             ...task(row.task),
             sampleAnswer: text(record(row.task).sample_answer),

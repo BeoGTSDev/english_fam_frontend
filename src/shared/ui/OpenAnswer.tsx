@@ -49,7 +49,7 @@ const copy = {
     exact: 'Nhớ viết hoa đúng chỗ và có dấu ở cuối câu.',
     noticeTitle: 'Trước khi nói',
     notice:
-      'Hãng làm ra trình duyệt (như Google, Apple hoặc Microsoft) sẽ đổi giọng nói thành chữ. EnglishFam không ghi âm và không lưu giọng nói. Các con hãy hỏi người lớn trước nhé.',
+      'Hãng làm ra trình duyệt (như Google, Apple hoặc Microsoft) sẽ đổi giọng nói thành chữ. EnglishFam không ghi âm và không lưu giọng nói. Nếu còn nhỏ, bạn hỏi người lớn trước nhé.',
     agree: 'Đồng ý, dùng micro',
     missing:
       'Trình duyệt này chưa kiểm tra được phần nói. Hãy mở EnglishFam bằng Chrome hoặc Edge, hoặc Safari trên iPhone, iPad.',
@@ -71,7 +71,7 @@ type Props = {
 // Asked once after each page load, before the microphone is used.
 let agreed = false
 
-const linkButton = `min-h-11 rounded-lg px-2 font-medium text-action underline-offset-4 hover:underline disabled:text-ink-soft ${focusRing}`
+const linkButton = `-ml-2 min-h-11 rounded-lg px-2 font-medium text-action underline-offset-4 hover:underline disabled:text-ink-soft ${focusRing}`
 
 function Spoken({
   words,
@@ -137,7 +137,7 @@ function Spoken({
       ) : (
         <Button
           type="button"
-          kind={heard ? 'secondary' : 'primary'}
+          kind="tinted"
           icon="mic"
           onClick={() => (agreed ? listen() : setState('notice'))}
         >

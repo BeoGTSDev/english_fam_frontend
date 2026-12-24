@@ -3,21 +3,16 @@ import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import {
   ApprovalProblem,
   ApproveAll,
+  NothingWaiting,
   useApprovals,
 } from '../../../shared/approvals'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import { Dialog } from '../../../shared/ui/Dialog'
-import { List, Row } from '../../../shared/ui/List'
+import { Groups, List, Row } from '../../../shared/ui/List'
 import { Meter } from '../../../shared/ui/Meter'
 import { Select } from '../../../shared/ui/Select'
-import {
-  Alert,
-  Button,
-  EmptyState,
-  LoadFailed,
-  Loading,
-} from '../../../shared/ui/ui'
+import { Alert, Button, LoadFailed, Loading } from '../../../shared/ui/ui'
 import type { Both } from '../../learning'
 import { createWordsApi } from '../api/words-api'
 import { wordsCopy } from '../words.copy'
@@ -180,13 +175,12 @@ export function WordsPanel({
         />
       )}
       {shown.length ? (
-        <List>
-          {shown.map((lesson) => (
+        <Groups items={shown} by={(lesson) => a.level(lesson.level ?? 0)}>
+          {(lesson) => (
             <Row
               key={lesson.id}
               title={lesson.title[language]}
               note={[
-                ...(lesson.level ? [a.level(lesson.level)] : []),
                 a.words(lesson.words.length),
                 ...(draftsOf([lesson]).length ? [] : [a.approved]),
               ].join(' · ')}
@@ -196,12 +190,14 @@ export function WordsPanel({
                 setOpen(lesson)
               }}
             />
-          ))}
-        </List>
+          )}
+        </Groups>
       ) : (
-        <EmptyState icon="check" title={a.none}>
-          {a.noneHint}
-        </EmptyState>
+        <NothingWaiting
+          title={a.none}
+          seeAll={a.seeAll}
+          onSeeAll={waitingOnly ? () => setWaitingOnly(false) : undefined}
+        />
       )}
     </section>
   )

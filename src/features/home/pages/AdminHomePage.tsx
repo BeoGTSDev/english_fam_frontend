@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
+import { List, Row } from '../../../shared/ui/List'
 import { LoadFailed, Loading } from '../../../shared/ui/ui'
 import { createAccountsApi } from '../../accounts'
 import {
@@ -10,12 +11,12 @@ import {
   operationsFormat,
   WaitingWork,
 } from '../../operations'
-import { Stats } from '../../../shared/ui/Stats'
 import { Welcome } from '../../../shared/ui/Welcome'
 
 const copy = {
   en: {
     hello: 'Hello',
+    people: 'People',
     students: 'Students',
     guardians: 'Guardians',
     waiting: 'Placement test not started',
@@ -25,6 +26,7 @@ const copy = {
   },
   vi: {
     hello: 'Xin chào',
+    people: 'Thành viên',
     students: 'Học sinh',
     guardians: 'Phụ huynh',
     waiting: 'Chưa làm bài đầu vào',
@@ -55,47 +57,58 @@ export function AdminHomePage({
       [request],
     ),
   )
-  const count = (keep: (item: NonNullable<typeof list>[number]) => boolean) =>
-    list?.filter(keep).length ?? 0
-  const list = accounts.value
-  const active = (role: string) =>
-    count((item) => item.role === role && item.account_status === 'ACTIVE')
-  const numbers = [
-    [c.students, active('STUDENT')],
-    [c.guardians, active('GUARDIAN')],
-    [
-      c.waiting,
-      count(
-        (item) =>
-          item.placement_state === 'REQUIRED' &&
-          item.account_status === 'ACTIVE',
-      ),
-    ],
-  ] as const
+  const list = accounts.value?.filter(
+    (item) => item.account_status !== 'DISABLED',
+  )
+  const count = (role: string, state?: string) =>
+    list!.filter(
+      (item) =>
+        item.role === role && (!state || item.placement_state === state),
+    ).length
+  const numbers = list && [
+    [c.students, count('STUDENT')] as const,
+    [c.guardians, count('GUARDIAN')] as const,
+    [c.waiting, count('STUDENT', 'REQUIRED')] as const,
+  ]
   return (
     <div className="space-y-5">
       <Welcome hello={c.hello} name={displayName} locale={locale} />
-      {health.value && (
+      <div className="grid items-start gap-5 lg:grid-cols-[3fr_2fr]">
+        {health.value && (
+          <section className="space-y-3">
+            <h3 className="text-lg font-semibold">{work.todo}</h3>
+            <WaitingWork
+              waiting={health.value.waiting}
+              c={work}
+              format={operationsFormat(locale, work)}
+            />
+          </section>
+        )}
         <section className="space-y-3">
-          <h3 className="text-lg font-semibold">{work.todo}</h3>
-          <WaitingWork
-            waiting={health.value.waiting}
-            c={work}
-            format={operationsFormat(locale, work)}
-          />
+          <h3 className="text-lg font-semibold">{c.people}</h3>
+          {numbers ? (
+            <List>
+              {numbers.map(([title, number]) => (
+                <Row
+                  key={title}
+                  title={title}
+                  end={
+                    <span className="font-semibold tabular-nums">{number}</span>
+                  }
+                />
+              ))}
+            </List>
+          ) : accounts.failed ? (
+            <LoadFailed
+              message={c.failed}
+              retry={c.retry}
+              onRetry={accounts.reload}
+            />
+          ) : (
+            <Loading label={c.loading} />
+          )}
         </section>
-      )}
-      {list ? (
-        <Stats items={numbers} />
-      ) : accounts.failed ? (
-        <LoadFailed
-          message={c.failed}
-          retry={c.retry}
-          onRetry={accounts.reload}
-        />
-      ) : (
-        <Loading label={c.loading} />
-      )}
+      </div>
     </div>
   )
 }

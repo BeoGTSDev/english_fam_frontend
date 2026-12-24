@@ -23,12 +23,12 @@ export function Stats({
 }) {
   return (
     <dl
-      className={`grid gap-px overflow-hidden rounded-2xl border border-line-soft bg-line-soft shadow-card ${items.length === 3 ? 'grid-cols-3' : 'grid-cols-2 lg:grid-cols-4'}`}
+      className={`grid gap-px overflow-hidden rounded-2xl border border-line-soft bg-line-soft ${items.length === 3 ? 'grid-cols-3' : 'grid-cols-2 lg:grid-cols-4'}`}
     >
       {items.map(([label, value, note]) => (
         <div
           key={label}
-          className={`flex flex-col px-4 py-3 ${(note && alarming[note.tone]) ?? 'bg-surface'}`}
+          className={`flex flex-col px-4 py-3 sm:px-5 ${(note && alarming[note.tone]) ?? 'bg-surface'}`}
         >
           <dt className="order-1 text-sm text-ink-soft">{label}</dt>
           <dd className="text-xl font-bold tabular-nums">{value}</dd>

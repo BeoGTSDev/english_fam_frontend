@@ -41,7 +41,7 @@ export function CurriculumPage({
   const draft = version?.status === 'DRAFT'
 
   return (
-    <section aria-label={t.title} className="max-w-2xl space-y-4">
+    <section aria-label={t.title} className="space-y-4">
       <PageHeader title={t.title} />
       <div className="sticky top-16 z-10 lg:top-4">
         {command.notice && <Alert tone="success">{command.notice}</Alert>}
@@ -109,14 +109,16 @@ export function CurriculumPage({
               <Row
                 key={outcome.code}
                 title={
-                  <>
-                    <span className="block text-sm font-normal text-ink-soft">
+                  <span className="lg:grid lg:grid-cols-[16rem_1fr] lg:gap-6">
+                    <span className="font-semibold">
                       {outcome.skills
                         .map((skill) => skill[language])
                         .join(' · ')}
                     </span>
-                    {outcome.statement[language]}
-                  </>
+                    <span className="block font-normal max-lg:text-ink-soft">
+                      {outcome.statement[language]}
+                    </span>
+                  </span>
                 }
               />
             ))}

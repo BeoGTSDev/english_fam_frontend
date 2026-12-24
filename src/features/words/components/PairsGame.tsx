@@ -59,7 +59,7 @@ export function PairsGame({
                       ? 'border-danger bg-danger-soft'
                       : 'border-action bg-brand-subtle'
                     : 'border-line bg-surface hover:border-action'
-              } text-[17px] font-semibold`}
+              } text-[17px] ${side === 'word' ? 'font-bold' : 'font-medium'}`}
             >
               <span className="min-w-0 break-words">
                 {side === 'word' ? item.word : item.meaning}
@@ -71,7 +71,10 @@ export function PairsGame({
     </ul>
   )
   return (
-    <div>
+    <div className="max-w-3xl">
+      <p className="mb-2 text-right text-sm font-semibold text-ink-soft">
+        {c.pairs.found(found.length, words.length)}
+      </p>
       <div className="grid grid-cols-2 gap-3">
         {column('word', words)}
         {column('meaning', meanings)}

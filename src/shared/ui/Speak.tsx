@@ -33,7 +33,15 @@ const copy = {
 }
 
 /** Reads one English example aloud. */
-export function Speak({ text, label }: { text: string; label: string }) {
+export function Speak({
+  text,
+  label,
+  rate = 0.85,
+}: {
+  text: string
+  label: string
+  rate?: number
+}) {
   useEffect(() => stopSpeaking, [])
   if (!canSpeak()) return null
   return (
@@ -41,12 +49,22 @@ export function Speak({ text, label }: { text: string; label: string }) {
       type="button"
       aria-label={`${label}: ${text}`}
       title={label}
-      className={`grid size-11 shrink-0 place-items-center rounded-full bg-surface text-action shadow-card hover:bg-canvas ${focusRing}`}
-      onClick={() => speak({ text, rate: 0.85 })}
+      className={`grid size-11 shrink-0 place-items-center rounded-full bg-action/12 text-action-hover hover:bg-action/20 ${focusRing}`}
+      onClick={() => speak({ text, rate })}
     >
       <Icon name="volume" />
     </button>
   )
+}
+
+/** What is read aloud, with a face for each of two speakers. */
+export function SpokenLines({ text }: { text: string }) {
+  return speechLines(text).map((line, index) => (
+    <p key={index} lang="en">
+      {text.includes('\n') && (line.second ? '👩 ' : '👦 ')}
+      {line.text}
+    </p>
+  ))
 }
 
 /** The sound of a listening question. The words stay hidden until `reveal`. */
@@ -69,13 +87,13 @@ export function Listen({
     return stopSpeaking
   }, [script.text])
   return (
-    <div className="mb-5 space-y-3">
+    <div className="mb-5 space-y-3 last:mb-0">
       {missing ? (
         <Alert tone="danger">{c.missing}</Alert>
       ) : (
         <Button
           type="button"
-          kind="secondary"
+          kind="tinted"
           icon="volume"
           onClick={() => {
             setState('playing')
@@ -96,12 +114,7 @@ export function Listen({
       {reveal && (
         <div className="rounded-xl bg-canvas px-4 py-3">
           <p className="text-sm text-ink-soft">{c.words}</p>
-          {speechLines(script.text).map((line, index) => (
-            <p key={index} lang="en">
-              {script.text.includes('\n') && (line.second ? '👩 ' : '👦 ')}
-              {line.text}
-            </p>
-          ))}
+          <SpokenLines text={script.text} />
         </div>
       )}
     </div>
