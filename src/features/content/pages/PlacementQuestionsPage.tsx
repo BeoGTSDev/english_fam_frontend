@@ -24,6 +24,9 @@ import { PlacementCard } from '../components/PlacementCard'
 import { contentCopy, contentError } from '../content.copy'
 import { areas, type Area } from '../content.types'
 
+// The server accepts at most 100 questions at once.
+const groupSize = 100
+
 export function PlacementQuestionsPage({
   request,
   locale,
@@ -65,7 +68,14 @@ export function PlacementQuestionsPage({
     const done = await command.run(
       'approve',
       ids,
-      async (key) => void (await api.approveQuestions(ids, key)),
+      async () => {
+        // Each group is complete by itself, so a stop in the middle loses nothing.
+        for (let from = 0; from < ids.length; from += groupSize)
+          await api.approveQuestions(
+            ids.slice(from, from + groupSize),
+            crypto.randomUUID(),
+          )
+      },
       q.approved(ids.length),
     )
     if (done) setAsking(false)
