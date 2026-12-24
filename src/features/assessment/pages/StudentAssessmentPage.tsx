@@ -66,7 +66,11 @@ export function StudentAssessmentPage({
       ) : state.item ? (
         <>
           <div className="my-5 flex flex-wrap items-center justify-between gap-3">
-            <h3 tabIndex={-1} ref={heading} className="text-lg font-semibold">
+            <h3
+              tabIndex={-1}
+              ref={heading}
+              className="text-lg font-semibold outline-none"
+            >
               {c.question} {state.item.sequence_no}
             </h3>
             <p className="font-mono">
@@ -150,13 +154,15 @@ export function StudentAssessmentPage({
               >
                 {state.pending ? c.retryAnswer : c.answer}
               </Button>
-              <Button
-                kind="secondary"
-                disabled={state.busy}
-                onClick={() => void state.resume()}
-              >
-                {c.retry}
-              </Button>
+              {(state.error || state.pending || state.remaining === 0) && (
+                <Button
+                  kind="secondary"
+                  disabled={state.busy}
+                  onClick={() => void state.resume()}
+                >
+                  {c.retry}
+                </Button>
+              )}
             </div>
           </form>
         </>
