@@ -18,7 +18,6 @@ export const ChangePassword = (props: Props) => (
     label={props.c.password}
     changing={props.c.changePassword}
     value="••••••••"
-    action={props.c.change}
   >
     {(close) => <PasswordForm {...props} onSaved={close} />}
   </EditRow>

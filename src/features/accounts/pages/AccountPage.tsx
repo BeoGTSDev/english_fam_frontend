@@ -132,90 +132,76 @@ export function AccountPage({
       </>
     ),
   }
-  const sections = [
-    signIn,
-    ...(isStudent
-      ? [
-          {
-            title: c.learning,
-            content: (
-              <>
-                <FieldRow<SchoolGrade | ''>
-                  label={c.gradeLabel}
-                  value={
-                    account.school_grade && c.gradeName(account.school_grade)
-                  }
-                  start={account.school_grade ?? ''}
-                  check={(value) => (value ? '' : c.needGrade)}
-                  save={async (value, key) => {
-                    await api.setGrade(id, value as SchoolGrade, key)
-                    found.reload()
-                  }}
-                  messageFor={(error) => errorMessage(error, c)}
+  const learning = {
+    title: c.learning,
+    content: (
+      <>
+        <FieldRow<SchoolGrade | ''>
+          label={c.gradeLabel}
+          value={account.school_grade && c.gradeName(account.school_grade)}
+          start={account.school_grade ?? ''}
+          check={(value) => (value ? '' : c.needGrade)}
+          save={async (value, key) => {
+            await api.setGrade(id, value as SchoolGrade, key)
+            found.reload()
+          }}
+          messageFor={(error) => errorMessage(error, c)}
+        >
+          {(value, onChange) => (
+            <GradeField hideLabel value={value} onChange={onChange} c={c} />
+          )}
+        </FieldRow>
+        {placement && (
+          <Row
+            detail
+            title={c.placementTest}
+            note={c.placement[placement]}
+            end={
+              change &&
+              account.account_status === 'ACTIVE' && (
+                <RowAction
+                  aria-label={c[change]}
+                  onClick={() => actions.start(account, change)}
                 >
-                  {(value, onChange) => (
-                    <GradeField
-                      hideLabel
-                      value={value}
-                      onChange={onChange}
-                      c={c}
-                    />
-                  )}
-                </FieldRow>
-                {placement && (
-                  <Row
-                    detail
-                    title={c.placementTest}
-                    note={c.placement[placement]}
-                    end={
-                      change &&
-                      account.account_status === 'ACTIVE' && (
-                        <RowAction
-                          aria-label={c[change]}
-                          onClick={() => actions.start(account, change)}
-                        >
-                          {change === 'skip' ? c.skipShort : c.unskipShort}
-                        </RowAction>
-                      )
-                    }
-                  />
-                )}
-              </>
-            ),
-          },
-        ]
-      : []),
-    {
-      title: isStudent ? c.guardians : c.students,
-      content: (
-        <LinkedPeople
+                  {change === 'skip' ? c.skipShort : c.unskipShort}
+                </RowAction>
+              )
+            }
+          />
+        )}
+      </>
+    ),
+  }
+  const people = {
+    title: isStudent ? c.guardians : c.students,
+    content: (
+      <LinkedPeople
+        api={api}
+        account={account}
+        onChanged={found.reload}
+        c={c}
+      />
+    ),
+  }
+  const information = {
+    title: c.information,
+    hint:
+      missing && account.account_status !== 'DISABLED'
+        ? c.askedNext
+        : undefined,
+    content: (
+      <>
+        <PersonRows
           api={api}
-          account={account}
-          onChanged={found.reload}
+          isAdmin
+          person={account}
+          save={save}
+          locale={locale}
           c={c}
         />
-      ),
-    },
-    {
-      title: c.information,
-      hint:
-        missing && account.account_status !== 'DISABLED'
-          ? c.askedNext
-          : undefined,
-      content: (
-        <>
-          <PersonRows
-            api={api}
-            isAdmin
-            person={account}
-            save={save}
-            locale={locale}
-            c={c}
-          />
-        </>
-      ),
-    },
-  ]
+      </>
+    ),
+  }
   return (
     <section aria-label={account.display_name} className="space-y-4">
       {back}
@@ -223,7 +209,14 @@ export function AccountPage({
       <PersonPage
         name={account.display_name}
         note={roleAndGrade(account, c)}
-        sections={managed ? sections : [signIn]}
+        columns={
+          managed
+            ? [
+                [signIn, people],
+                [...(isStudent ? [learning] : []), information],
+              ]
+            : [[signIn]]
+        }
         c={c}
       >
         {danger!.map(({ text, label, disabled, onSelect }) => (

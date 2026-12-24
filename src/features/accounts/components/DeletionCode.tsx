@@ -22,10 +22,7 @@ export function DeletionCode({
   return (
     <EditRow
       label={c.codeCard}
-      value={
-        isSet.value === undefined ? '…' : isSet.value ? c.codeSet : c.codeNotSet
-      }
-      action={isSet.value ? c.change : c.add}
+      value={isSet.value === undefined ? '…' : isSet.value ? c.codeSet : null}
     >
       {(close) => (
         <CodeForm

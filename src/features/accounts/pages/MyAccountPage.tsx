@@ -1,7 +1,7 @@
 import { useCallback, useMemo, type ReactNode } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
-import { LoadFailed, Loading, PageHeader } from '../../../shared/ui/ui'
+import { LoadFailed, Loading } from '../../../shared/ui/ui'
 import { accountsCopy } from '../accounts.copy'
 import type { AccountRole } from '../accounts.types'
 import { createAccountsApi } from '../api/accounts-api'
@@ -69,9 +69,17 @@ export function MyAccountPage({
       </li>
     ),
   }
+  const security = {
+    title: c.security,
+    content: (
+      <>
+        <ChangePassword api={api} role={role} c={c} />
+        {role === 'ADMIN' && <DeletionCode api={api} c={c} />}
+      </>
+    ),
+  }
   return (
-    <section aria-label={c.myProfile} className="space-y-6">
-      <PageHeader title={c.myProfile} />
+    <section aria-label={c.myProfile}>
       <PersonPage
         name={displayName}
         note={
@@ -79,19 +87,19 @@ export function MyAccountPage({
             ? `${c[role]} · ${c.gradeName(details.school_grade)}`
             : c[role]
         }
-        sections={[
-          ...(children ? [{ title: c.learning, content: children }] : []),
-          ...(role === 'ADMIN' ? [] : [information]),
-          {
-            title: c.security,
-            content: (
-              <>
-                <ChangePassword api={api} role={role} c={c} />
-                {role === 'ADMIN' && <DeletionCode api={api} c={c} />}
-              </>
-            ),
-          },
-        ]}
+        columns={
+          role === 'ADMIN'
+            ? [[security]]
+            : [
+                [information],
+                [
+                  ...(children
+                    ? [{ title: c.learning, content: children }]
+                    : []),
+                  security,
+                ],
+              ]
+        }
         c={c}
       />
     </section>
