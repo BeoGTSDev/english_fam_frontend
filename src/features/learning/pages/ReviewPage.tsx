@@ -30,7 +30,7 @@ export function ReviewPage({
   )
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <PageHeader title={c.review.title} intro={c.review.intro} />
+      <PageHeader title={c.review.title} />
       {due.failed ? (
         <LoadFailed message={c.failed} retry={c.retry} onRetry={due.reload} />
       ) : !due.value ? (

@@ -13,6 +13,7 @@ export function Dialog({
   title: string
   closeLabel: string
   onClose: () => void
+  /** A panel along the right edge, from the very top to the very bottom. */
   side?: boolean
   children: ReactNode
 }) {
@@ -22,7 +23,12 @@ export function Dialog({
     const dialog = ref.current!
     const opener = document.activeElement
     dialog.showModal()
-    dialog.querySelector<HTMLElement>('[data-first-focus]')?.focus()
+    // Without a first field, the title takes focus: a ring around the close
+    // button would look like a choice somebody made.
+    const first =
+      dialog.querySelector<HTMLElement>('[data-first-focus]') ??
+      dialog.querySelector<HTMLElement>('[data-dialog-title]')
+    first?.focus()
     return () => {
       dialog.close()
       if (opener instanceof HTMLElement) opener.focus()
@@ -41,19 +47,32 @@ export function Dialog({
       }}
       className={
         side
-          ? 'm-0 h-dvh max-h-none w-72 max-w-[85vw] bg-white shadow-panel'
-          : 'm-auto max-h-[92dvh] w-[calc(100vw-2rem)] max-w-xl rounded-3xl bg-white shadow-panel'
+          ? 'drawer inset-0 m-0 ml-auto h-auto max-h-none w-[72vw] max-w-80 overflow-visible bg-surface shadow-panel'
+          : 'm-auto max-h-[92dvh] w-[calc(100vw-2rem)] max-w-xl rounded-3xl bg-surface shadow-panel'
       }
     >
-      <div className={side ? 'flex min-h-full flex-col p-4' : 'p-5 sm:p-7'}>
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 id={heading} className="text-xl font-bold">
+      <div
+        className={
+          side
+            ? 'flex h-dvh flex-col overflow-y-auto px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]'
+            : 'p-5 sm:p-7'
+        }
+      >
+        <div
+          className={`flex items-center justify-between gap-4 ${side ? 'mb-2 pl-3' : 'mb-4'}`}
+        >
+          <h2
+            id={heading}
+            data-dialog-title
+            tabIndex={-1}
+            className={`font-bold outline-none ${side ? '' : 'text-xl'}`}
+          >
             {title}
           </h2>
           <button
             type="button"
             aria-label={closeLabel}
-            className={`grid size-11 place-items-center rounded-xl text-ink-soft hover:bg-slate-100 ${focusRing}`}
+            className={`grid size-11 place-items-center rounded-xl text-ink-soft hover:bg-hover ${focusRing}`}
             onClick={onClose}
           >
             <Icon name="close" />

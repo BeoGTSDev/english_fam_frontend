@@ -205,7 +205,7 @@ function Typed({
         onChange={({ target }) =>
           onChange(target.value.trim() ? { typed: target.value } : null)
         }
-        className={`min-h-12 w-full rounded-xl border-2 border-line bg-white px-4 text-lg ${focusRing}`}
+        className={`min-h-12 w-full rounded-xl border-2 border-line bg-surface px-4 text-lg ${focusRing}`}
       />
       {exact && (
         <p id={`${id}-help`} className="text-sm text-ink-soft">

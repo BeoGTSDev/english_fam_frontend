@@ -33,11 +33,48 @@ export interface Account {
   account_status: AccountStatus
   placement_state: PlacementState | null
   school_grade: SchoolGrade | null
+  /** When a deleted account was deleted. */
+  closed_at: string | null
 }
+
+export type AccountLocale = 'vi-VN' | 'en-US'
+
+export const genders = ['MALE', 'FEMALE', 'OTHER'] as const
+export type Gender = (typeof genders)[number]
+
+/** Filled in by the person at the first sign-in. */
+export interface PersonalDetails {
+  /** ISO date. */
+  date_of_birth: string | null
+  gender: Gender | null
+  address: string | null
+}
+
+export interface OwnDetails extends PersonalDetails {
+  school_grade: SchoolGrade | null
+  /** What the person still has to fill in. */
+  missing: ('date_of_birth' | 'gender' | 'school_grade')[]
+}
+
+/** What an administrator can change about a person. */
+export interface AccountDetails extends PersonalDetails {
+  display_name: string
+  email: string
+  locale: string
+}
+
+export type AccountWithDetails = Account &
+  Omit<AccountDetails, 'email'> & { assignments: Assignment[] }
+
+/** Why a password can or cannot be shown. */
+export type ShownPassword =
+  | { status: 'READABLE'; password: string }
+  | { status: 'NOT_STORED' | 'NOT_CONFIGURED' }
 
 export interface Assignment {
   assignment_id: string
   guardian_id: string
+  guardian_name: string
   student_id: string
   student_name: string
   assignment_status: 'ACTIVE' | 'REVOKED'
@@ -48,5 +85,5 @@ export interface NewAccount {
   email: string
   initial_password: string
   display_name: string
-  locale: 'vi-VN' | 'en-US'
+  locale: AccountLocale
 }

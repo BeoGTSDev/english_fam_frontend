@@ -16,8 +16,96 @@
   --color-success: #15803d;
   --color-warning: #b45309;
   --color-danger: #b42318;
+  --color-on-action: #ffffff;
+  --color-surface: #ffffff;
+  --color-hover: #f1f5f9;
+  --color-track: #e2e8f0;
+  --color-success-soft: #f0fdf4;
+  --color-warning-soft: #fffbeb;
+  --color-danger-soft: #fef2f2;
+  --color-hero-from: #175cd3;
+  --color-hero-to: #0b5cff;
+  --color-wave-one: #12cfe8;
+  --color-wave-two: #a8dfff;
+  --color-veil: rgb(226 232 240 / 72%);
   --shadow-card: 0 1px 2px rgb(15 23 42 / 6%), 0 4px 12px rgb(15 23 42 / 5%);
   --shadow-panel: 0 12px 32px rgb(15 23 42 / 12%);
+}
+
+/*
+ * The other parts of the day, in the tones of the sign-in page. Success,
+ * warning and danger stay green, amber and red, away from the main color.
+ */
+:root[data-theme='sunrise'] {
+  --color-action: #be185d;
+  --color-action-hover: #9d174d;
+  --color-brand-subtle: #fdeaf1;
+  --color-focus: #9d174d;
+  --color-ink: #1a0810;
+  --color-ink-soft: #64475a;
+  --color-canvas: #fff7f9;
+  --color-line: #dfc6d1;
+  --color-line-soft: #f2e2ea;
+  --color-hover: #f9edf2;
+  --color-track: #f0dde6;
+  --color-hero-from: #be123c;
+  --color-hero-to: #be185d;
+  --color-wave-one: #fb7185;
+  --color-wave-two: #fecdd3;
+  --color-veil: rgb(242 226 234 / 72%);
+}
+
+:root[data-theme='sunset'] {
+  --color-action: #c2410c;
+  --color-action-hover: #9a3412;
+  --color-brand-subtle: #fff0e3;
+  --color-focus: #9a3412;
+  --color-ink: #1c1105;
+  --color-ink-soft: #6b5c47;
+  --color-canvas: #fffbf5;
+  --color-line: #ddd3c3;
+  --color-line-soft: #f0e8dc;
+  --color-hover: #f8f1e7;
+  --color-track: #eee3d3;
+  --color-warning: #854d0e;
+  --color-warning-soft: #fefce8;
+  --color-danger: #b3123f;
+  --color-danger-soft: #fff1f3;
+  --color-hero-from: #b5390c;
+  --color-hero-to: #c2410c;
+  --color-wave-one: #fb923c;
+  --color-wave-two: #fde68a;
+  --color-veil: rgb(240 232 220 / 72%);
+}
+
+:root[data-theme='night'] {
+  color-scheme: dark;
+  --color-action: #38bdf8;
+  --color-action-hover: #7dd3fc;
+  --color-brand-subtle: #102c42;
+  --color-focus: #38bdf8;
+  --color-ink: #e8f4fc;
+  --color-ink-soft: #a3bfd1;
+  --color-canvas: #060e16;
+  --color-line: #2f4f69;
+  --color-line-soft: #1a3042;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-danger: #f98a80;
+  --color-on-action: #041a2c;
+  --color-surface: #0d1b28;
+  --color-hover: #16293a;
+  --color-track: #20394d;
+  --color-success-soft: #0c2a1c;
+  --color-warning-soft: #2c220b;
+  --color-danger-soft: #331816;
+  --color-hero-from: #0c3a5a;
+  --color-hero-to: #0b4f78;
+  --color-wave-one: #38bdf8;
+  --color-wave-two: #0a6a9c;
+  --color-veil: rgb(6 14 22 / 72%);
+  --shadow-card: 0 0 0 1px #1a3042;
+  --shadow-panel: 0 12px 32px rgb(0 0 0 / 60%);
 }
 
 :root {
@@ -30,8 +118,8 @@
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-  color: #0f172a;
-  background: #f8fafc;
+  color: var(--color-ink);
+  background: var(--color-canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -49,28 +137,65 @@ html {
 
 body {
   margin: 0;
+  /* The page reaches under the iPhone's rounded edges; its content does not. */
+  padding-right: env(safe-area-inset-right);
+  padding-left: env(safe-area-inset-left);
   min-width: 320px;
   min-height: 100vh;
 }
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
+@layer base {
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
 }
 
 dialog {
   color: inherit;
 }
 
+/* The page behind the phone menu stays where it is. */
+html:has(dialog.drawer[open]) {
+  overflow: hidden;
+}
+
 dialog::backdrop {
   background: rgb(7 18 43 / 45%);
+}
+
+/*
+ * Safari on iPhone gives the strip behind the clock and the area behind its
+ * floating address bar one color each. The panel goes on below the visible
+ * page, and the page beside it fades to a light tone, so nothing clashes.
+ */
+dialog.drawer::after {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 50vh;
+  background: inherit;
+  content: '';
+}
+
+dialog.drawer::backdrop {
+  background: var(--color-veil);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] {
     animation: dialog-in 160ms ease-out;
+  }
+
+  dialog.drawer[open] {
+    animation: drawer-in 200ms ease-out;
+  }
+
+  @keyframes drawer-in {
+    from {
+      transform: translateX(100%);
+    }
   }
 
   @keyframes dialog-in {

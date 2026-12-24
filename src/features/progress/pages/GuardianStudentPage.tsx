@@ -76,7 +76,7 @@ export function GuardianStudentPage({
     )
   const { overview, alerts, results, progress, ability, coverage } = all.value
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
         {back}
         <PageHeader
@@ -85,18 +85,18 @@ export function GuardianStudentPage({
         />
       </div>
       <section className="space-y-3">
-        <h3 className="text-xl font-semibold">{g.alerts}</h3>
+        <h3 className="text-lg font-semibold">{g.alerts}</h3>
         {alerts.length === 0 ? (
-          <Card className="flex items-center gap-3">
+          <Card className="flex items-center gap-3 p-4">
             <Icon name="check" className="size-6 text-success" />
             <p>{g.noAlerts}</p>
           </Card>
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-2">
             {alerts.map((alert) => (
               <li
                 key={alert.code}
-                className={`flex items-start gap-3 rounded-2xl p-4 ${alert.warning ? 'bg-amber-50' : 'bg-brand-subtle'}`}
+                className={`flex items-start gap-3 rounded-2xl px-4 py-3 ${alert.warning ? 'bg-warning-soft' : 'bg-brand-subtle'}`}
               >
                 <Icon
                   name="alert"

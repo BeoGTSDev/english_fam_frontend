@@ -16,7 +16,7 @@ export function Score({
   return (
     <Card className="text-center">
       <span
-        className={`mx-auto grid size-16 place-items-center rounded-full ${good ? 'bg-amber-50 text-warning' : 'bg-brand-subtle text-action'}`}
+        className={`mx-auto grid size-16 place-items-center rounded-full ${good ? 'bg-warning-soft text-warning' : 'bg-brand-subtle text-action'}`}
       >
         <Icon name={good ? 'star' : 'spark'} className="size-8" />
       </span>

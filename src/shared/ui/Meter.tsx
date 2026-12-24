@@ -19,7 +19,7 @@ export function Meter({
       </p>
       <div
         aria-hidden="true"
-        className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200"
+        className="mt-1.5 h-2 overflow-hidden rounded-full bg-track"
       >
         <div
           className={`h-full rounded-full transition-[width] ${percent === 100 ? 'bg-success' : 'bg-action'}`}

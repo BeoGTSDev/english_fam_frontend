@@ -5,8 +5,12 @@ import { afterEach, expect, it, vi } from 'vitest'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { AppError } from '../../../shared/errors/app-error'
 import { AccountsPage } from './AccountsPage'
-import { AssignmentsPage } from './AssignmentsPage'
+import { AccountPage } from './AccountPage'
+import { downloadAccountGuide } from '../guide/account-guide'
+import { FirstDetails } from './FirstDetails'
+import { MyAccountPage } from './MyAccountPage'
 
+vi.mock('../guide/account-guide', () => ({ downloadAccountGuide: vi.fn() }))
 afterEach(cleanup)
 
 const person = (id: string, role: string, status = 'ACTIVE') => ({
@@ -27,6 +31,7 @@ const link = {
   assignment_id: 'link',
   guardian_id: 'guardian',
   student_id: 'student',
+  guardian_name: 'Synthetic guardian',
   student_name: 'Synthetic student',
   assignment_status: 'ACTIVE',
 }
@@ -46,195 +51,40 @@ const key = (call: [string, RequestInit?]) =>
   new Headers(call[1]!.headers).get('Idempotency-Key')
 const listed = { data: people, meta: { next_cursor: null } }
 
-const manage = async (user: ReturnType<typeof userEvent.setup>, name: string) =>
-  user.click(await screen.findByRole('button', { name: `Manage: ${name}` }))
-const fillForm = async (user: ReturnType<typeof userEvent.setup>) => {
-  await user.click(screen.getByRole('button', { name: 'Create an account' }))
-  await user.type(screen.getByLabelText('Name'), 'New learner')
-  await user.type(
-    screen.getByLabelText('Email for signing in'),
-    'New@Example.test',
+const menu = async (
+  user: ReturnType<typeof userEvent.setup>,
+  name: string,
+  action: string,
+) => {
+  await user.click(
+    await screen.findByRole('button', { name: `Actions: ${name}` }),
   )
-  await user.type(screen.getByLabelText('First password'), 'synthetic-only-1')
-  await user.click(screen.getByRole('button', { name: 'Create account' }))
+  await user.click(screen.getByRole('button', { name: `${action}: ${name}` }))
 }
-
-it('reads every page of accounts and protects the administrator row', async () => {
-  const { request } = server((path) =>
-    path.includes('cursor=guardian')
-      ? { data: people.slice(2), meta: { next_cursor: null } }
-      : { data: people.slice(0, 2), meta: { next_cursor: 'guardian' } },
-  )
-  render(<AccountsPage request={request} locale="en" />)
-  const list = await screen.findByRole('list', { name: 'Accounts' })
-  expect(within(list).getAllByRole('listitem')).toHaveLength(4)
-  expect(
-    screen.queryByRole('button', { name: 'Manage: Synthetic admin' }),
-  ).toBeNull()
-  await manage(userEvent.setup(), 'Synthetic paused')
-  expect(
-    screen.getByRole('button', { name: 'Reactivate: Synthetic paused' }),
-  ).toBeDefined()
-})
-
-it('retries an uncertain creation with the same key, then clears the password', async () => {
-  let attempts = 0
-  const { request, posts } = server((_path, init) => {
-    if (!init?.method) return listed
-    return ++attempts === 1
-      ? new AppError('retryable-dependency', 'private detail')
-      : { data: {} }
-  })
-  const user = userEvent.setup()
-  render(<AccountsPage request={request} locale="en" />)
-  await fillForm(user)
-  expect((await screen.findByRole('alert')).textContent).toContain(
-    'did not confirm',
-  )
-  await user.click(screen.getByRole('button', { name: 'Create account' }))
-  expect(
-    await screen.findByText('Account created for New learner.'),
-  ).toBeDefined()
-  expect(key(posts()[0]!)).toBe(key(posts()[1]!))
-  expect(JSON.parse(posts()[1]![1]!.body as string)).toEqual({
-    role: 'STUDENT',
-    display_name: 'New learner',
-    email: 'new@example.test',
-    initial_password: 'synthetic-only-1',
-    locale: 'vi-VN',
-    credential_delivery: 'ADMIN_MANAGED',
-  })
-  expect(screen.queryByRole('dialog')).toBeNull()
+const choose = async (
+  user: ReturnType<typeof userEvent.setup>,
+  label: RegExp,
+  option: string,
+) => {
+  await user.click(screen.getByRole('combobox', { name: label }))
+  await user.click(screen.getByRole('option', { name: option }))
+}
+const body = (call: [string, RequestInit?]) =>
+  JSON.parse(call[1]!.body as string) as unknown
+const openForm = async (user: ReturnType<typeof userEvent.setup>) => {
+  await screen.findByRole('list', { name: 'Accounts' })
   await user.click(screen.getByRole('button', { name: 'Create an account' }))
-  expect(
-    (screen.getByLabelText('First password') as HTMLInputElement).value,
-  ).toBe('')
-})
-
-it('explains a used email and sends the corrected try with a new key', async () => {
-  const { request, posts } = server((_path, init) =>
-    init?.method
-      ? new AppError('validation', 'private detail', {
-          code: 'ACCOUNT_PROVISIONING_REJECTED',
-        })
-      : listed,
-  )
-  const user = userEvent.setup()
-  render(<AccountsPage request={request} locale="en" />)
-  await fillForm(user)
-  expect((await screen.findByRole('alert')).textContent).toBe(
-    'This email is already used by another account.',
-  )
-  await user.click(screen.getByRole('button', { name: 'Create account' }))
-  expect(posts()).toHaveLength(2)
-  expect(key(posts()[0]!)).not.toBe(key(posts()[1]!))
-})
-
-it('asks before pausing an account', async () => {
-  const { request, posts } = server((_path, init) =>
-    init?.method ? { data: {} } : listed,
-  )
-  const user = userEvent.setup()
-  render(<AccountsPage request={request} locale="en" />)
-  const pause = { name: 'Pause: Synthetic student' }
-  await manage(user, 'Synthetic student')
-  await user.click(screen.getByRole('button', pause))
-  await user.click(screen.getByRole('button', { name: 'Cancel' }))
-  expect(posts()).toHaveLength(0)
-  await user.click(screen.getByRole('button', pause))
-  await user.click(screen.getByRole('button', { name: 'Yes, continue' }))
-  expect(
-    await screen.findByText('Account updated: Synthetic student.'),
-  ).toBeDefined()
-  expect(JSON.parse(posts()[0]![1]!.body as string)).toEqual({
-    profile_id: 'student',
-    account_status: 'SUSPENDED',
-  })
-})
-
-it('skips the placement test with a reason, then requires it again', async () => {
-  let state = 'REQUIRED'
-  const { request, posts } = server((path, init) => {
-    if (init?.method) {
-      state = path.endsWith('/revoke') ? 'REQUIRED' : 'OVERRIDDEN'
-      return { data: {} }
-    }
-    return {
-      data: people.map((item) =>
-        item.profile_id === 'student'
-          ? { ...item, placement_state: state }
-          : item,
-      ),
-      meta: { next_cursor: null },
-    }
-  })
-  const user = userEvent.setup()
-  render(<AccountsPage request={request} locale="en" />)
-  await manage(user, 'Synthetic student')
-  await user.click(
-    screen.getByRole('button', {
-      name: 'Skip placement test: Synthetic student',
-    }),
-  )
-  const save = screen.getByRole('button', { name: 'Skip placement test' })
-  const reason = screen.getByLabelText(/Why can this student skip/)
-  await user.type(reason, '   ')
-  expect((save as HTMLButtonElement).disabled).toBe(true)
-  await user.type(reason, 'Tested at school')
-  await user.click(save)
-  await screen.findByText('Placement test: skipped')
-  await manage(user, 'Synthetic student')
-  await user.click(
-    screen.getByRole('button', {
-      name: 'Require placement test: Synthetic student',
-    }),
-  )
-  await user.click(screen.getByRole('button', { name: 'Yes, continue' }))
-  expect(
-    await screen.findByText(
-      'Placement test required again for Synthetic student.',
-    ),
-  ).toBeDefined()
-  expect(
-    posts().map((call) => [call[0], JSON.parse(call[1]!.body as string)]),
-  ).toEqual([
-    [
-      'admin/students/student/placement-override',
-      { reason: 'Tested at school' },
-    ],
-    ['admin/students/student/placement-override/revoke', {}],
-  ])
-})
-
-it('links and unlinks a student in Vietnamese', async () => {
-  let linked = false
-  const { request, posts } = server((path, init) => {
-    if (path.startsWith('admin/accounts?')) return listed
-    if (!init?.method) return { data: { assignments: linked ? [link] : [] } }
-    linked = !path.endsWith('/revoke')
-    return { data: {} }
-  })
-  const user = userEvent.setup()
-  render(<AssignmentsPage request={request} locale="vi-VN" />)
-  await user.selectOptions(
-    await screen.findByLabelText('Phụ huynh'),
-    'guardian',
-  )
-  const students = await screen.findByLabelText('Học sinh cần gán')
-  expect(within(students).queryByText(/Synthetic paused/)).toBeNull()
-  await user.selectOptions(students, 'student')
-  await user.click(screen.getByRole('button', { name: 'Gán học sinh' }))
-  await user.click(
-    await screen.findByRole('button', { name: 'Bỏ gán: Synthetic student' }),
-  )
-  await user.click(screen.getByRole('button', { name: 'Đúng, tiếp tục' }))
-  expect(
-    await screen.findByText('Phụ huynh này chưa được gán học sinh nào.'),
-  ).toBeDefined()
-  expect(posts().map((call) => call[0])).toEqual([
-    'admin/guardian-assignments',
-    'admin/guardian-assignments/link/revoke',
-  ])
+}
+const details = (id: string, extra = {}) => ({
+  data: {
+    ...people.find((item) => item.profile_id === id)!,
+    locale: 'vi-VN',
+    date_of_birth: null,
+    gender: null,
+    address: null,
+    assignments: [],
+    ...extra,
+  },
 })
 
 it('offers a retry when accounts cannot be loaded or verified', async () => {
@@ -248,6 +98,204 @@ it('offers a retry when accounts cannot be loaded or verified', async () => {
   broken = false
   await user.click(retry)
   expect(await screen.findByText('Synthetic guardian')).toBeDefined()
+})
+
+it('reads every page and offers no actions on an administrator', async () => {
+  const { request } = server((path) =>
+    path.includes('cursor=guardian')
+      ? { data: people.slice(2), meta: { next_cursor: null } }
+      : { data: people.slice(0, 2), meta: { next_cursor: 'guardian' } },
+  )
+  render(<AccountsPage request={request} locale="en" />)
+  const cards = await screen.findByRole('list', { name: 'Accounts' })
+  expect(within(cards).getAllByRole('link')).toHaveLength(4)
+  expect(
+    screen
+      .getByRole('link', { name: 'Synthetic student' })
+      .getAttribute('href'),
+  ).toBe('#/account/student')
+  expect(
+    screen.queryByRole('button', { name: 'Actions: Synthetic admin' }),
+  ).toBeNull()
+})
+
+it('fills in the email and password and retries with the same key', async () => {
+  let attempts = 0
+  const { request, posts } = server((path, init) => {
+    if (!init?.method)
+      return {
+        data: [
+          ...people,
+          {
+            ...person('old', 'STUDENT', 'DISABLED'),
+            email: 'cuonglm1@efa.com',
+          },
+        ],
+        meta: { next_cursor: null },
+      }
+    if (path !== 'auth/admin-create-user') return { data: {} }
+    return ++attempts === 1
+      ? new AppError('retryable-dependency', 'private detail')
+      : { data: { profile_id: 'new' } }
+  })
+  const user = userEvent.setup()
+  render(<AccountsPage request={request} locale="en" />)
+  await openForm(user)
+  await user.type(screen.getByLabelText('Full name'), 'Lê Mạnh Cường')
+  const email = screen.getByLabelText(
+    /Email for signing in/,
+  ) as HTMLInputElement
+  expect(email.value).toBe('CuongLM2')
+  const password = (screen.getByLabelText('Password') as HTMLInputElement).value
+  expect(password).toMatch(/^([a-hjkmnp-z1-9]{4}-){3}[a-hjkmnp-z1-9]{4}$/)
+  // The person fills in the rest at the first sign-in.
+  expect(screen.queryByRole('combobox', { name: /^Day/ })).toBeNull()
+  const submit = () =>
+    user.click(screen.getByRole('button', { name: 'Create account' }))
+  await submit()
+  expect((await screen.findByRole('alert')).textContent).toContain(
+    'did not confirm',
+  )
+  await submit()
+  const ready = await screen.findByRole('dialog', {
+    name: 'The account is ready',
+  })
+  expect(ready.textContent).toContain('CuongLM2@efa.com')
+  expect(ready.textContent).toContain(password)
+  expect(
+    within(ready).getByRole('button', { name: 'Download the PDF guide' }),
+  ).toBeDefined()
+  expect(posts().map((call) => call[0])).toEqual([
+    'auth/admin-create-user',
+    'auth/admin-create-user',
+  ])
+  expect(key(posts()[0]!)).toBe(key(posts()[1]!))
+  expect(body(posts()[1]!)).toEqual({
+    role: 'STUDENT',
+    display_name: 'Lê Mạnh Cường',
+    email: 'CuongLM2@efa.com',
+    initial_password: password,
+    locale: 'vi-VN',
+    credential_delivery: 'ADMIN_MANAGED',
+  })
+  await user.click(within(ready).getByRole('button', { name: 'Done' }))
+  expect(document.body.textContent).not.toContain(password)
+})
+
+it('keeps an email typed by hand and explains a used one', async () => {
+  const { request, posts } = server((_path, init) =>
+    init?.method
+      ? new AppError('validation', 'private detail', {
+          code: 'ACCOUNT_PROVISIONING_REJECTED',
+        })
+      : listed,
+  )
+  const user = userEvent.setup()
+  render(<AccountsPage request={request} locale="en" />)
+  await openForm(user)
+  await user.click(screen.getByLabelText('Guardian'))
+  const email = screen.getByLabelText(/Email for signing in/)
+  await user.type(email, 'mom')
+  await user.type(screen.getByLabelText('Full name'), 'Mẹ Hoa')
+  expect((email as HTMLInputElement).value).toBe('mom')
+  expect(screen.queryByRole('combobox', { name: /^School grade/ })).toBeNull()
+  const submit = () =>
+    user.click(screen.getByRole('button', { name: 'Create account' }))
+  await submit()
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    'This email is already used by another account. It may be a deleted one, which you can restore.',
+  )
+  await submit()
+  expect(posts()).toHaveLength(2)
+  expect(key(posts()[0]!)).not.toBe(key(posts()[1]!))
+})
+
+it('asks before pausing an account', async () => {
+  const { request, posts } = server((_path, init) =>
+    init?.method ? { data: {} } : listed,
+  )
+  const user = userEvent.setup()
+  render(<AccountsPage request={request} locale="en" />)
+  await menu(user, 'Synthetic student', 'Pause')
+  const dialog = () => screen.getByRole('dialog', { name: 'Pause' })
+  expect(dialog().textContent).toContain('Synthetic student')
+  await user.click(
+    within(dialog()).getAllByRole('button', { name: 'Cancel' })[1]!,
+  )
+  expect(posts()).toHaveLength(0)
+  await menu(user, 'Synthetic student', 'Pause')
+  await user.click(within(dialog()).getByRole('button', { name: 'Pause' }))
+  await screen.findByText('Account updated: Synthetic student.')
+  expect(body(posts()[0]!)).toEqual({
+    profile_id: 'student',
+    account_status: 'SUSPENDED',
+  })
+})
+
+it('sets a new password and sends a changed one as a new command', async () => {
+  let attempts = 0
+  const user = userEvent.setup()
+  const { request, posts } = server((_path, init) => {
+    if (!init?.method) return listed
+    return ++attempts < 3
+      ? new AppError('retryable-dependency', 'private detail')
+      : { data: {} }
+  })
+  render(<AccountsPage request={request} locale="en" />)
+  await menu(user, 'Synthetic student', 'Set a new password')
+  const input = screen.getByLabelText('New password') as HTMLInputElement
+  const suggested = input.value
+  expect(suggested).toHaveLength(19)
+  const save = () => user.click(screen.getByRole('button', { name: 'Save' }))
+  await save()
+  await save()
+  await user.type(input, '2')
+  await save()
+  await screen.findByText('New password set for Synthetic student.')
+  expect(screen.queryByLabelText('New password')).toBeNull()
+  const [first, second, third] = posts()
+  expect(first![0]).toBe('admin/accounts/student/password')
+  expect(key(first!)).toBe(key(second!))
+  expect(key(third!)).not.toBe(key(first!))
+  expect(body(third!)).toEqual({ new_password: `${suggested}2` })
+})
+
+it('moves a deleted account to its own list and restores it', async () => {
+  let deleted = false
+  const user = userEvent.setup()
+  const { request } = server((_path, init) => {
+    if (init?.method) {
+      deleted = (init.body as string).includes('DISABLED')
+      return { data: {} }
+    }
+    return {
+      data: people.map((item) =>
+        item.profile_id === 'student' && deleted
+          ? {
+              ...item,
+              account_status: 'DISABLED',
+              closed_at: '2026-12-24T03:00:00.000Z',
+            }
+          : item,
+      ),
+      meta: { next_cursor: null },
+    }
+  })
+  render(<AccountsPage request={request} locale="en-US" />)
+  await menu(user, 'Synthetic student', 'Delete')
+  await user.click(screen.getByRole('button', { name: 'Delete' }))
+  await screen.findByText('Account deleted: Synthetic student.')
+  await user.click(
+    await screen.findByRole('button', { name: 'Deleted accounts (1)' }),
+  )
+  const cards = screen.getByRole('list', { name: 'Deleted accounts' })
+  expect(within(cards).getAllByRole('link')).toHaveLength(1)
+  expect(within(cards).getByText('Deleted on Dec 24, 2026')).toBeDefined()
+  await menu(user, 'Synthetic student', 'Restore')
+  await screen.findByText('Account restored: Synthetic student.')
+  await screen.findByText('No deleted accounts.')
+  await user.click(screen.getByRole('button', { name: 'In use (4)' }))
+  expect(screen.getByText('Synthetic student')).toBeDefined()
 })
 
 it('finds accounts without accents and by type', async () => {
@@ -266,36 +314,397 @@ it('finds accounts without accents and by type', async () => {
   )
   expect(screen.getByText('Bé Đức')).toBeDefined()
   expect(screen.queryByText('Mẹ Hoa')).toBeNull()
-  await user.selectOptions(screen.getByLabelText('Show'), 'GUARDIAN')
+  await choose(user, /^Show/, 'Guardian')
   expect(screen.getByText('No account matches.')).toBeDefined()
 })
 
-it('suggests a password that the server accepts', async () => {
-  const { request } = server(() => listed)
+it('shows a password only on request and hides it again', async () => {
+  let answer: unknown = { data: { status: 'READABLE', password: 'shown-once' } }
+  const { request, posts } = server((path, init) =>
+    init?.method
+      ? answer
+      : path.startsWith('admin/accounts?')
+        ? listed
+        : details('student'),
+  )
   const user = userEvent.setup()
-  render(<AccountsPage request={request} locale="en" />)
-  await user.click(screen.getByRole('button', { name: 'Create an account' }))
-  await user.click(screen.getByRole('button', { name: 'Suggest a password' }))
-  const input = screen.getByLabelText('First password') as HTMLInputElement
-  expect(input.type).toBe('text')
-  expect(input.value).toMatch(/^([a-hjkmnp-z1-9]{4}-){3}[a-hjkmnp-z1-9]{4}$/)
+  render(<AccountPage request={request} locale="en" param="student" />)
+  const show = { name: 'Show: Password' }
+  await user.click(await screen.findByRole('button', show))
+  await screen.findByText('shown-once')
+  expect(posts()[0]![0]).toBe('admin/accounts/student/password/view')
+  await user.click(screen.getByRole('button', { name: 'Hide: Password' }))
+  expect(screen.queryByText('shown-once')).toBeNull()
+  answer = { data: { status: 'NOT_STORED', password: null } }
+  await user.click(screen.getByRole('button', show))
+  await screen.findByText(/set before the app could show it/)
 })
 
-it('saves the school grade of a student', async () => {
+it('edits details, and the grade only when it changed', async () => {
+  let saved = {}
+  const { request, posts } = server((path, init) => {
+    if (init?.method) {
+      if (path.endsWith('/details'))
+        saved = JSON.parse(init.body as string) as object
+      return { data: {} }
+    }
+    return path.startsWith('admin/accounts?')
+      ? listed
+      : details('student', { school_grade: 'GRADE_2', ...saved })
+  })
   const user = userEvent.setup()
-  const { request, posts } = server((path) =>
-    path.startsWith('admin/accounts') ? listed : { data: {} },
-  )
-  render(<AccountsPage request={request} locale="en" />)
-  await manage(user, 'Synthetic student')
-  await user.click(
-    screen.getByRole('button', { name: 'Set school grade: Synthetic student' }),
-  )
-  await user.selectOptions(screen.getByLabelText('School grade'), 'Grade 3')
-  await user.click(screen.getByRole('button', { name: 'Save grade' }))
-  await screen.findByText('School grade saved for Synthetic student.')
-  expect(posts()[0]).toMatchObject([
+  render(<AccountPage request={request} locale="en-US" param="student" />)
+  const edit = async (address: string) => {
+    await user.click(
+      await screen.findByRole('button', { name: 'Edit information' }),
+    )
+    const field = screen.getByLabelText('Current address (optional)')
+    await user.clear(field)
+    await user.type(field, address)
+  }
+  await edit('Synthetic street 1')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  await screen.findByText('Information saved for Synthetic student.')
+  await screen.findByText('Synthetic street 1')
+  expect(posts().map((call) => call[0])).toEqual([
+    'admin/accounts/student/details',
+  ])
+  await edit('Synthetic street 2')
+  await user.click(screen.getByLabelText('Female'))
+  await choose(user, /^School grade/, 'Grade 3')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  await screen.findByText('Synthetic street 2')
+  expect(screen.getByText('Female')).toBeDefined()
+  expect(posts()[2]).toMatchObject([
     'admin/students/student/school-grade',
     { body: JSON.stringify({ school_grade: 'GRADE_3' }) },
   ])
+})
+
+it('links and unlinks a guardian on the page of the student', async () => {
+  let linked = false
+  const { request, posts } = server((path, init) => {
+    if (init?.method) {
+      linked = !path.endsWith('/revoke')
+      return { data: {} }
+    }
+    return path.startsWith('admin/accounts?')
+      ? listed
+      : details('student', { assignments: linked ? [link] : [] })
+  })
+  const user = userEvent.setup()
+  render(<AccountPage request={request} locale="vi-VN" param="student" />)
+  await screen.findByText('Chưa gán phụ huynh nào.')
+  await user.click(screen.getByRole('button', { name: 'Thêm phụ huynh' }))
+  await choose(user, /^Chọn phụ huynh/, 'Synthetic guardian')
+  await user.click(
+    await screen.findByRole('button', { name: 'Bỏ gán: Synthetic guardian' }),
+  )
+  await user.click(screen.getByRole('button', { name: 'Đúng, tiếp tục' }))
+  await screen.findByText('Chưa gán phụ huynh nào.')
+  expect(posts().map((call) => call[0])).toEqual([
+    'admin/guardian-assignments',
+    'admin/guardian-assignments/link/revoke',
+  ])
+  expect(body(posts()[0]!)).toEqual({
+    guardian_id: 'guardian',
+    student_id: 'student',
+  })
+})
+
+it('skips the placement test with a reason', async () => {
+  let state = 'REQUIRED'
+  const { request, posts } = server((path, init) => {
+    if (init?.method) {
+      state = path.endsWith('/revoke') ? 'REQUIRED' : 'OVERRIDDEN'
+      return { data: {} }
+    }
+    return path.startsWith('admin/accounts?')
+      ? listed
+      : details('student', { placement_state: state })
+  })
+  const user = userEvent.setup()
+  render(<AccountPage request={request} locale="en" param="student" />)
+  const skip = { name: 'Skip placement test' }
+  await user.click(await screen.findByRole('button', skip))
+  const dialog = within(screen.getByRole('dialog', skip))
+  const save = dialog.getByRole('button', skip) as HTMLButtonElement
+  const reason = screen.getByLabelText(/Why can this student skip/)
+  await user.type(reason, '   ')
+  expect(save.disabled).toBe(true)
+  await user.type(reason, 'Tested at school')
+  await user.click(save)
+  await user.click(
+    await screen.findByRole('button', { name: 'Require placement test' }),
+  )
+  await user.click(
+    within(screen.getByRole('dialog')).getByRole('button', {
+      name: 'Require placement test',
+    }),
+  )
+  await screen.findByText(
+    'Placement test required again for Synthetic student.',
+  )
+  expect(posts().map((call) => [call[0], body(call)])).toEqual([
+    [
+      'admin/students/student/placement-override',
+      { reason: 'Tested at school' },
+    ],
+    ['admin/students/student/placement-override/revoke', {}],
+  ])
+})
+
+it('lets a guardian change the own password and says who can see it', async () => {
+  let right = false
+  const { request, posts } = server(() =>
+    right
+      ? { data: { password_changed: true } }
+      : new AppError('validation', 'private detail', {
+          code: 'CURRENT_PASSWORD_WRONG',
+        }),
+  )
+  const user = userEvent.setup()
+  render(
+    <MyAccountPage
+      request={request}
+      displayName="Synthetic guardian"
+      role="GUARDIAN"
+      locale="en"
+    />,
+  )
+  await user.click(screen.getByRole('button', { name: 'Change password' }))
+  expect(
+    screen.getByText(/The administrator can see this password/),
+  ).toBeDefined()
+  await user.type(screen.getByLabelText('Current password'), 'old')
+  await user.type(screen.getByLabelText('New password'), 'synthetic-only-1')
+  const save = () => user.click(screen.getByRole('button', { name: 'Save' }))
+  await save()
+  await screen.findByText('The current password is not correct.')
+  right = true
+  await save()
+  await screen.findByText('Password changed. Other devices were signed out.')
+  expect(screen.queryByLabelText('New password')).toBeNull()
+  expect(body(posts()[1]!)).toEqual({
+    current_password: 'old',
+    new_password: 'synthetic-only-1',
+  })
+})
+
+it('deletes permanently only with the 6-digit code', async () => {
+  let codeIsSet = false
+  let erased = false
+  const { request, posts } = server((path, init) => {
+    if (path === 'admin/deletion-code') return { data: { is_set: codeIsSet } }
+    if (init?.method) {
+      if (!(init.body as string).includes('204060'))
+        return new AppError('validation', 'private detail', {
+          code: 'DELETION_CODE_WRONG',
+        })
+      erased = true
+      return { data: { erased: true } }
+    }
+    return {
+      data: erased ? [] : [person('student', 'STUDENT', 'DISABLED')],
+      meta: { next_cursor: null },
+    }
+  })
+  const user = userEvent.setup()
+  render(<AccountsPage request={request} locale="en" />)
+  await user.click(
+    await screen.findByRole('button', { name: 'Deleted accounts (1)' }),
+  )
+  await menu(user, 'Synthetic student', 'Delete permanently')
+  const link = await screen.findByRole('link', { name: 'Set a deletion code' })
+  expect(link.getAttribute('href')).toBe('#/profile')
+  await user.click(screen.getAllByRole('button', { name: 'Cancel' })[1]!)
+
+  codeIsSet = true
+  await menu(user, 'Synthetic student', 'Delete permanently')
+  const dialog = screen.getByRole('dialog', { name: 'Delete permanently' })
+  expect(dialog.textContent).toContain('Synthetic student')
+  expect(dialog.textContent).toContain('cannot be undone')
+  const first = await screen.findByLabelText('Digit 1')
+  const confirm = within(dialog).getByRole('button', {
+    name: 'Delete permanently',
+  }) as HTMLButtonElement
+  await user.click(first)
+  await user.keyboard('00000')
+  expect(confirm.disabled).toBe(true)
+  await user.keyboard('0')
+  await user.click(confirm)
+  await screen.findByText('The code is not correct.')
+  const again = screen.getByLabelText('Digit 1') as HTMLInputElement
+  expect(again.value).toBe('')
+  expect(document.activeElement).toBe(again)
+  await user.keyboard('204060')
+  await user.click(confirm)
+  await screen.findByText('Permanently deleted: Synthetic student.')
+  await screen.findByText('No deleted accounts.')
+  expect(posts().map((call) => call[0])).toEqual([
+    'admin/accounts/student/erase',
+    'admin/accounts/student/erase',
+  ])
+  expect(body(posts()[1]!)).toEqual({ code: '204060' })
+})
+
+it('lets an administrator set the deletion code with the sign-in password', async () => {
+  let isSet = false
+  const { request, posts } = server((path, init) => {
+    if (init?.method) isSet = true
+    return path === 'admin/deletion-code' ? { data: { is_set: isSet } } : {}
+  })
+  const user = userEvent.setup()
+  render(
+    <MyAccountPage
+      request={request}
+      displayName="Synthetic admin"
+      role="ADMIN"
+      locale="en"
+    />,
+  )
+  await user.click(
+    await screen.findByRole('button', { name: 'Set a deletion code' }),
+  )
+  await user.type(
+    screen.getByLabelText('Your sign-in password'),
+    'synthetic-password',
+  )
+  await user.click(screen.getByLabelText('Digit 1'))
+  await user.keyboard('204060')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  await screen.findByText('Deletion code saved.')
+  await screen.findByRole('button', { name: 'Change the code' })
+  expect(body(posts()[0]!)).toEqual({
+    current_password: 'synthetic-password',
+    code: '204060',
+  })
+})
+
+it('leaves the password out of the guide unless the administrator adds it', async () => {
+  vi.mocked(downloadAccountGuide).mockReset().mockResolvedValue()
+  // What the server answers after the student changed the password alone.
+  const { request, posts } = server((path, init) =>
+    init?.method
+      ? { data: { status: 'READABLE', password: 'chosen-by-the-student' } }
+      : path.startsWith('admin/accounts?')
+        ? listed
+        : details('student'),
+  )
+  const user = userEvent.setup()
+  render(<AccountPage request={request} locale="en" param="student" />)
+  const download = async (withPassword: boolean) => {
+    await user.click(await screen.findByRole('button', { name: 'PDF guide' }))
+    if (withPassword) await user.click(screen.getByRole('checkbox'))
+    await user.click(
+      screen.getByRole('button', { name: 'Download the PDF guide' }),
+    )
+    expect(screen.queryByRole('dialog')).toBeNull()
+  }
+  await download(false)
+  expect(posts()).toHaveLength(0)
+  await download(true)
+  const person = {
+    role: 'STUDENT',
+    display_name: 'Synthetic student',
+    email: 'student@example.test',
+  }
+  expect(
+    vi.mocked(downloadAccountGuide).mock.calls.map((call) => call[0]),
+  ).toEqual([
+    { ...person, password: null },
+    { ...person, password: 'chosen-by-the-student' },
+  ])
+})
+
+const own = (missing: string[], extra = {}) => ({
+  data: {
+    date_of_birth: null,
+    gender: null,
+    address: null,
+    school_grade: null,
+    missing,
+    ...extra,
+  },
+})
+const first = (request: AuthorizedApiRequest) =>
+  render(
+    <FirstDetails
+      request={request}
+      locale="en"
+      displayName="Bé An"
+      onSignOut={() => {}}
+    >
+      The app
+    </FirstDetails>,
+  )
+
+it('asks a student for the missing details once, before the app', async () => {
+  let answer = own(['date_of_birth', 'gender', 'school_grade'])
+  const { request, posts } = server((_path, init) => {
+    if (init?.method) answer = own([])
+    return answer
+  })
+  const user = userEvent.setup()
+  first(request)
+  const start = () => user.click(screen.getByRole('button', { name: 'Start' }))
+  await screen.findByText('Hello Bé An!')
+  expect(screen.queryByText('The app')).toBeNull()
+  const problem = () => screen.getByRole('alert').textContent
+  await choose(user, /^Day/, '5')
+  await start()
+  expect(problem()).toContain('day, month and year')
+  await choose(user, /^Month/, '9')
+  await choose(user, /^Year/, '2017')
+  await start()
+  expect(problem()).toContain('gender')
+  await user.click(screen.getByLabelText('Male'))
+  await start()
+  expect(problem()).toContain('school grade')
+  await choose(user, /^School grade/, 'Grade 3')
+  await start()
+  expect(await screen.findByText('The app')).toBeDefined()
+  expect(posts()[0]![0]).toBe('me/details')
+  expect(body(posts()[0]!)).toEqual({
+    date_of_birth: '2017-09-05',
+    gender: 'MALE',
+    address: null,
+    school_grade: 'GRADE_3',
+  })
+})
+
+it('opens the app when nothing is missing or the question cannot load', async () => {
+  first(server(() => own([])).request)
+  expect(await screen.findByText('The app')).toBeDefined()
+  cleanup()
+  first(server(() => new AppError('unknown', 'private detail')).request)
+  expect(await screen.findByText('The app')).toBeDefined()
+})
+
+it('lets a guardian change the own details in the profile', async () => {
+  let answer = own([], { date_of_birth: '1988-06-12', gender: 'FEMALE' })
+  const { request, posts } = server((_path, init) => {
+    if (init?.method)
+      answer = own([], JSON.parse(init.body as string) as object)
+    return answer
+  })
+  const user = userEvent.setup()
+  render(
+    <MyAccountPage
+      request={request}
+      displayName="Mẹ Hoa"
+      role="GUARDIAN"
+      locale="en-US"
+    />,
+  )
+  await screen.findByText('June 12, 1988')
+  await user.click(screen.getByRole('button', { name: 'Edit' }))
+  expect(screen.queryByRole('combobox', { name: /^School grade/ })).toBeNull()
+  await user.type(
+    screen.getByLabelText('Current address (optional)'),
+    'Synthetic street 3',
+  )
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  expect(await screen.findByText('Synthetic street 3')).toBeDefined()
+  expect(body(posts()[0]!)).toMatchObject({ school_grade: null })
 })

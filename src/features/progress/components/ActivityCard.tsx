@@ -6,11 +6,11 @@ import type { Activity, StudyDay } from '../progress.types'
 const shade = (day: StudyDay) => {
   const amount = day.answers + day.lessons * 3
   return amount === 0
-    ? 'bg-slate-200'
+    ? 'bg-track'
     : amount < 6
-      ? 'bg-sky-300'
+      ? 'bg-action/35'
       : amount < 15
-        ? 'bg-focus'
+        ? 'bg-action/65'
         : 'bg-action'
 }
 
@@ -29,21 +29,21 @@ export function ActivityCard({
     timeZone: 'UTC',
   })
   return (
-    <Card>
+    <Card className="p-4">
       <div className="flex items-center gap-3">
         <span
-          className={`grid size-12 place-items-center rounded-xl ${activity.streak ? 'bg-amber-50 text-warning' : 'bg-slate-100 text-ink-soft'}`}
+          className={`grid size-10 place-items-center rounded-xl ${activity.streak ? 'bg-warning-soft text-warning' : 'bg-hover text-ink-soft'}`}
         >
-          <Icon name="flame" className="size-6" />
+          <Icon name="flame" className="size-5" />
         </span>
         <div>
-          <p className="text-lg font-bold">
+          <p className="font-bold">
             {activity.streak ? c.streak(activity.streak) : c.noStreak}
           </p>
           <p className="text-sm text-ink-soft">{c.week}</p>
         </div>
       </div>
-      <ol className="mt-4 grid grid-cols-14 gap-1 sm:gap-2">
+      <ol className="mt-3 grid grid-cols-14 gap-1 sm:gap-2">
         {activity.days.map((day) => {
           const label = c.dayLabel(
             format.format(new Date(`${day.date}T00:00:00Z`)),
@@ -55,22 +55,12 @@ export function ActivityCard({
               <span className="sr-only">{label}</span>
               <span
                 aria-hidden="true"
-                className={`block h-8 rounded-md ${shade(day)}`}
+                className={`block h-6 rounded-md ${shade(day)}`}
               />
             </li>
           )
         })}
       </ol>
-      <p
-        aria-hidden="true"
-        className="mt-3 flex items-center justify-end gap-1.5 text-xs text-ink-soft"
-      >
-        {c.less}
-        {['bg-slate-200', 'bg-sky-300', 'bg-focus', 'bg-action'].map((tone) => (
-          <span key={tone} className={`size-3 rounded-sm ${tone}`} />
-        ))}
-        {c.more}
-      </p>
     </Card>
   )
 }

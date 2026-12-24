@@ -181,7 +181,10 @@ export function createContentApi(request: AuthorizedApiRequest) {
       if (!setup.blueprintId) {
         await post(
           'admin/assessment-blueprints',
-          { blueprint_code: 'EFA-PLACEMENT', assessment_type: 'PLACEMENT' },
+          {
+            blueprint_code: 'EFA-PLACEMENT-7-SKILLS',
+            assessment_type: 'PLACEMENT',
+          },
           crypto.randomUUID(),
         )
         setup = await readPlacement()
@@ -217,6 +220,9 @@ export function createContentApi(request: AuthorizedApiRequest) {
         undefined,
         key,
       ),
+    /** All of these lessons are published, or none. */
+    releaseLessons: (versionIds: string[], key: string) =>
+      post('admin/lesson-releases', { version_ids: versionIds }, key),
     curricula: async (signal?: AbortSignal) =>
       list(
         record(record(await get('admin/curriculum/versions', signal)).data)

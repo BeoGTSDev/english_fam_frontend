@@ -1,4 +1,4 @@
-import { Field, fieldClass } from '../../../shared/ui/ui'
+import { Select } from '../../../shared/ui/Select'
 import type { ContentCopy } from '../content.copy'
 
 export function LevelFilter({
@@ -16,30 +16,26 @@ export function LevelFilter({
 }) {
   return (
     <>
-      <Field label={c.level}>
-        <select
-          className={fieldClass}
-          value={level}
-          onChange={(event) => onLevel(Number(event.target.value))}
-        >
-          <option value={0}>{c.allLevels}</option>
-          {Array.from({ length: 12 }, (_, index) => (
-            <option key={index} value={index + 1}>
-              {c.level} {index + 1}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label={c.show}>
-        <select
-          className={fieldClass}
-          value={waitingOnly ? 'waiting' : 'all'}
-          onChange={(event) => onWaitingOnly(event.target.value === 'waiting')}
-        >
-          <option value="waiting">{c.waiting}</option>
-          <option value="all">{c.everything}</option>
-        </select>
-      </Field>
+      <Select
+        hideLabel
+        label={c.level}
+        options={Array.from({ length: 13 }, (_, index) => ({
+          value: String(index),
+          text: index ? `${c.level} ${index}` : c.allLevels,
+        }))}
+        value={String(level)}
+        onChange={(value) => onLevel(Number(value))}
+      />
+      <Select
+        hideLabel
+        label={c.show}
+        options={[
+          { value: 'waiting', text: c.waiting },
+          { value: 'all', text: c.everything },
+        ]}
+        value={waitingOnly ? 'waiting' : 'all'}
+        onChange={(value) => onWaitingOnly(value === 'waiting')}
+      />
     </>
   )
 }

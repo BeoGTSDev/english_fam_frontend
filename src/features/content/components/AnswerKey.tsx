@@ -17,7 +17,7 @@ export function AnswerKey({
 }) {
   if (answers)
     return (
-      <div className="mt-3 rounded-xl border border-success bg-green-50 px-3 py-2">
+      <div className="mt-3 rounded-xl border border-success bg-success-soft px-3 py-2">
         <p className="text-sm font-semibold text-success">{answersLabel}</p>
         {answers.map((answer) => (
           <p key={answer} lang="en">
@@ -35,7 +35,7 @@ export function AnswerKey({
             key={option.key}
             className={`flex items-start gap-2 rounded-xl border px-3 py-2 ${
               right
-                ? 'border-success bg-green-50 font-semibold text-success'
+                ? 'border-success bg-success-soft font-semibold text-success'
                 : 'border-line-soft'
             }`}
           >

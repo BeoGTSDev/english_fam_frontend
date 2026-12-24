@@ -18,7 +18,7 @@ export function Confirmation({
     <div
       role="group"
       aria-label={question}
-      className="w-full rounded-xl bg-amber-50 p-4"
+      className="w-full rounded-xl bg-warning-soft p-4"
     >
       <p className="mb-3 font-medium">{question}</p>
       <div className="flex flex-wrap gap-3">

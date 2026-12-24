@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
-import { languageOf, type AppLanguage } from '../../../shared/i18n/language'
+import { languageOf } from '../../../shared/i18n/language'
 import { Icon } from '../../../shared/ui/Icon'
+import { List, Row } from '../../../shared/ui/List'
 import {
   Alert,
   Badge,
@@ -15,28 +16,9 @@ import {
 } from '../../../shared/ui/ui'
 import { progressCopy } from '../../progress'
 import { createLearningApi } from '../api/learning-api'
-import { learningCopy, type LearningCopy } from '../learning.copy'
+import { learningCopy } from '../learning.copy'
 import type { PathItem, PathLesson } from '../learning.types'
 import { useOpenLesson } from '../useOpenLesson'
-
-function Facts({
-  item,
-  language,
-  c,
-}: {
-  item: PathLesson
-  language: AppLanguage
-  c: LearningCopy
-}) {
-  const area = progressCopy(language).areas[item.domain]
-  return (
-    <p className="text-sm text-ink-soft">
-      {[area, item.level && `${c.level} ${item.level}`]
-        .filter(Boolean)
-        .join(' · ')}
-    </p>
-  )
-}
 
 export function LearningPathPage({
   request,
@@ -58,11 +40,18 @@ export function LearningPathPage({
   const lesson = useOpenLesson(request, locale)
   const open = (item: PathItem) =>
     void lesson.open({ sessionId: item.sessionId, roadmapItemId: item.id })
+  const facts = (item: PathLesson) =>
+    [
+      progressCopy(locale).areas[item.domain],
+      item.level && `${c.level} ${item.level}`,
+    ]
+      .filter(Boolean)
+      .join(' · ')
   const [all, setAll] = useState(false)
   const [first, ...rest] = path.value?.items ?? []
   return (
     <div className="space-y-6">
-      <PageHeader title={c.path.title} intro={c.path.intro} />
+      <PageHeader title={c.path.title} />
       {lesson.error && <Alert tone="danger">{lesson.error}</Alert>}
       {path.failed ? (
         <LoadFailed message={c.failed} retry={c.retry} onRetry={path.reload} />
@@ -84,15 +73,16 @@ export function LearningPathPage({
         <>
           {first ? (
             <section className="space-y-3">
-              <h3 className="text-xl font-semibold">{c.path.next}</h3>
-              <Card className="border-l-4 border-l-action">
+              <h3 className="text-lg font-semibold">{c.path.next}</h3>
+              <Card className="border-l-4 border-l-action p-4">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="min-w-0 basis-64 grow">
-                    <p className="text-xl font-bold">{first.title[language]}</p>
-                    <Facts item={first} language={language} c={c} />
-                    {c.path.reasons[first.reason] && (
-                      <p className="mt-2">{c.path.reasons[first.reason]}</p>
-                    )}
+                    <p className="text-lg font-bold">{first.title[language]}</p>
+                    <p className="text-sm text-ink-soft">
+                      {[facts(first), c.path.reasons[first.reason]]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
                   </div>
                   <Button
                     className="w-full sm:w-auto"
@@ -111,43 +101,37 @@ export function LearningPathPage({
           )}
           {rest.length > 0 && (
             <section className="space-y-3">
-              <h3 className="text-xl font-semibold">{c.path.later}</h3>
-              <ol className="space-y-3">
+              <h3 className="text-lg font-semibold">{c.path.later}</h3>
+              <List ordered>
                 {(all ? rest : rest.slice(0, 5)).map((item, index) => (
-                  <li
+                  <Row
                     key={item.id}
-                    className="flex flex-wrap items-center gap-4 rounded-2xl border border-line-soft bg-white p-4 shadow-card"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`grid size-10 shrink-0 place-items-center rounded-full font-semibold ${item.locked ? 'bg-slate-100 text-ink-soft' : 'bg-brand-subtle text-action'}`}
-                    >
-                      {item.locked ? <Icon name="lock" /> : index + 2}
-                    </span>
-                    <div className="min-w-0 basis-40 grow">
-                      <p className="font-semibold">{item.title[language]}</p>
-                      <Facts item={item} language={language} c={c} />
-                      {(item.locked || c.path.reasons[item.reason]) && (
-                        <p className="text-sm text-ink-soft">
-                          {item.locked
-                            ? c.path.locked
-                            : c.path.reasons[item.reason]}
-                        </p>
-                      )}
-                    </div>
-                    {!item.locked && (
-                      <Button
-                        kind="secondary"
-                        aria-label={`${item.sessionId ? c.path.resume : c.path.start}: ${item.title[language]}`}
-                        disabled={lesson.busy}
-                        onClick={() => open(item)}
+                    lead={
+                      <span
+                        aria-hidden="true"
+                        className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold ${item.locked ? 'bg-hover text-ink-soft' : 'bg-brand-subtle text-action'}`}
                       >
-                        {item.sessionId ? c.path.resume : c.path.start}
-                      </Button>
-                    )}
-                  </li>
+                        {item.locked ? (
+                          <Icon name="lock" className="size-4" />
+                        ) : (
+                          index + 2
+                        )}
+                      </span>
+                    }
+                    title={item.title[language]}
+                    note={
+                      item.locked
+                        ? `${facts(item)} · ${c.path.locked}`
+                        : facts(item)
+                    }
+                    {...(!item.locked && {
+                      label: `${item.sessionId ? c.path.resume : c.path.start}: ${item.title[language]}`,
+                      disabled: lesson.busy,
+                      onClick: () => open(item),
+                    })}
+                  />
                 ))}
-              </ol>
+              </List>
               {!all && rest.length > 5 && (
                 <Button
                   kind="secondary"
@@ -161,46 +145,41 @@ export function LearningPathPage({
           )}
           {path.value.completed.length > 0 && (
             <section className="space-y-3">
-              <h3 className="text-xl font-semibold">{c.path.done}</h3>
-              <ul className="space-y-3">
+              <h3 className="text-lg font-semibold">{c.path.done}</h3>
+              <List>
                 {path.value.completed.map((item) => (
-                  <li
+                  <Row
                     key={item.skillId}
-                    className="flex flex-wrap items-center gap-4 rounded-2xl border border-line-soft bg-white p-4 shadow-card"
-                  >
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-green-50 text-success">
-                      <Icon name="check" />
-                    </span>
-                    <div className="min-w-0 basis-40 grow">
-                      <p className="font-semibold">{item.title[language]}</p>
-                      <Facts item={item} language={language} c={c} />
-                    </div>
-                    <Badge
-                      tone={
-                        item.mastery === 'MASTERED'
-                          ? 'success'
-                          : item.mastery === 'NEEDS_REVIEW'
-                            ? 'warning'
-                            : 'info'
-                      }
-                    >
-                      {states[item.mastery]}
-                    </Badge>
-                    <Button
-                      kind="ghost"
-                      aria-label={`${c.path.again}: ${item.title[language]}`}
-                      onClick={() =>
-                        void lesson.open({
-                          sessionId: item.sessionId,
-                          roadmapItemId: null,
-                        })
-                      }
-                    >
-                      {c.path.again}
-                    </Button>
-                  </li>
+                    lead={
+                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-success-soft text-success">
+                        <Icon name="check" className="size-4" />
+                      </span>
+                    }
+                    title={item.title[language]}
+                    note={facts(item)}
+                    end={
+                      <Badge
+                        tone={
+                          item.mastery === 'MASTERED'
+                            ? 'success'
+                            : item.mastery === 'NEEDS_REVIEW'
+                              ? 'warning'
+                              : 'info'
+                        }
+                      >
+                        {states[item.mastery]}
+                      </Badge>
+                    }
+                    label={`${c.path.again}: ${item.title[language]}, ${states[item.mastery]}`}
+                    onClick={() =>
+                      void lesson.open({
+                        sessionId: item.sessionId,
+                        roadmapItemId: null,
+                      })
+                    }
+                  />
                 ))}
-              </ul>
+              </List>
             </section>
           )}
         </>

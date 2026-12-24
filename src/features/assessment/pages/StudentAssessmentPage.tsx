@@ -33,7 +33,7 @@ export function StudentAssessmentPage({
       : `${Math.floor(state.remaining / 60)}:${String(state.remaining % 60).padStart(2, '0')}`
   return (
     <section
-      className="rounded-2xl border border-line-soft bg-white p-5 shadow-card sm:p-8"
+      className="rounded-2xl border border-line-soft bg-surface p-5 shadow-card sm:p-8"
       aria-busy={state.busy}
     >
       {!state.result && (

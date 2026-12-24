@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, type ReactNode } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import {
@@ -10,15 +10,17 @@ import {
 } from '../../../shared/ui/ui'
 import { createProgressApi } from '../api/progress-api'
 import { AbilitySection } from '../components/AbilitySection'
-import { StatRow } from '../components/StatRow'
 import { progressCopy } from '../progress.copy'
 
 export function StudentProfilePage({
   request,
   locale,
+  children,
 }: {
   request: AuthorizedApiRequest
   locale: string
+  /** Shown between the name and the abilities. */
+  children?: ReactNode
 }) {
   const c = progressCopy(locale)
   const all = useLoad(
@@ -37,8 +39,8 @@ export function StudentProfilePage({
   )
   if (!all.value)
     return (
-      <div className="space-y-8">
-        <PageHeader title={c.profile.title} intro={c.profile.intro} />
+      <div className="space-y-5">
+        <PageHeader title={c.profile.title} />
         {all.failed ? (
           <LoadFailed message={c.failed} retry={c.retry} onRetry={all.reload} />
         ) : (
@@ -48,8 +50,8 @@ export function StudentProfilePage({
     )
   const { overview, ability } = all.value
   return (
-    <div className="space-y-8">
-      <PageHeader title={c.profile.title} intro={c.profile.intro} />
+    <div className="space-y-5">
+      <PageHeader title={c.profile.title} />
       <Card className="flex items-center gap-4">
         <Avatar name={overview.name} />
         <div className="min-w-0">
@@ -59,15 +61,8 @@ export function StudentProfilePage({
           </p>
         </div>
       </Card>
-      <StatRow
-        lessons={overview.lessons.completed}
-        mastered={overview.mastery.mastered}
-        learning={overview.mastery.learning}
-        review={overview.mastery.needsReview}
-        c={c}
-      />
+      {children}
       <AbilitySection ability={ability} c={c} />
-      <p className="text-sm text-ink-soft">{c.profile.change}</p>
     </div>
   )
 }

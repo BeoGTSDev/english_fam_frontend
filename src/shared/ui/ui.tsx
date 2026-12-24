@@ -5,10 +5,10 @@ import { Icon, type IconName } from './Icon'
 export const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
 const buttons = {
-  primary: 'bg-action text-white hover:bg-action-hover',
-  secondary: 'border border-line bg-white text-ink hover:bg-slate-50',
-  ghost: 'text-ink-soft hover:bg-slate-100 hover:text-ink',
-  danger: 'border border-danger bg-white text-danger hover:bg-red-50',
+  primary: 'bg-action text-on-action hover:bg-action-hover',
+  secondary: 'border border-line bg-surface text-ink hover:bg-canvas',
+  ghost: 'text-ink-soft hover:bg-hover hover:text-ink',
+  danger: 'border border-danger bg-surface text-danger hover:bg-danger-soft',
 }
 export type ButtonKind = keyof typeof buttons
 
@@ -35,7 +35,8 @@ export function Button({
   )
 }
 
-export const fieldClass = `mt-1.5 block min-h-11 w-full rounded-xl border border-line bg-white px-3 py-2 font-normal text-ink ${focusRing}`
+// At least 16px: Safari on iPhone zooms the page in for smaller text.
+export const fieldClass = `mt-1.5 block min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2 text-base font-normal text-ink ${focusRing}`
 
 export function Field({
   label,
@@ -61,7 +62,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-2xl border border-line-soft bg-white p-5 shadow-card sm:p-6 ${className}`}
+      className={`rounded-2xl border border-line-soft bg-surface p-5 shadow-card sm:p-6 ${className}`}
     >
       {children}
     </div>
@@ -69,11 +70,11 @@ export function Card({
 }
 
 const tones = {
-  neutral: 'bg-slate-100 text-ink-soft',
+  neutral: 'bg-hover text-ink-soft',
   info: 'bg-brand-subtle text-action-hover',
-  success: 'bg-green-50 text-success',
-  warning: 'bg-amber-50 text-warning',
-  danger: 'bg-red-50 text-danger',
+  success: 'bg-success-soft text-success',
+  warning: 'bg-warning-soft text-warning',
+  danger: 'bg-danger-soft text-danger',
 }
 export type Tone = keyof typeof tones
 
@@ -86,7 +87,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-medium ${tones[tone]}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-medium whitespace-nowrap ${tones[tone]}`}
     >
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {children}
@@ -99,7 +100,7 @@ export function Avatar({ name }: { name: string }) {
   return (
     <span
       aria-hidden="true"
-      className="grid size-11 shrink-0 place-items-center rounded-full bg-linear-to-br from-action to-focus font-semibold text-white"
+      className="grid size-11 shrink-0 place-items-center rounded-full bg-linear-to-br from-action to-focus font-semibold text-on-action"
     >
       {initial}
     </span>
@@ -138,7 +139,7 @@ export function Alert({
   return (
     <p
       role={tone === 'danger' ? 'alert' : 'status'}
-      className={`flex items-start gap-3 rounded-xl border bg-white p-4 font-medium shadow-card ${
+      className={`flex items-start gap-3 rounded-xl border bg-surface p-4 font-medium shadow-card ${
         tone === 'danger'
           ? 'border-danger text-danger'
           : 'border-success text-success'
@@ -180,7 +181,7 @@ export function Loading({ label }: { label: string }) {
       <span className="sr-only">{label}</span>
       <div aria-hidden="true" className="space-y-3 motion-safe:animate-pulse">
         {[1, 2, 3].map((row) => (
-          <div key={row} className="h-20 rounded-2xl bg-slate-200/70" />
+          <div key={row} className="h-20 rounded-2xl bg-track" />
         ))}
       </div>
     </div>

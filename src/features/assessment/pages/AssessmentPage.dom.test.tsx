@@ -306,7 +306,9 @@ it('renders an Admin review with bounded evidence and an audited decision', asyn
   const user = userEvent.setup()
   render(<AssessmentReviewPage request={request} locale="en" />)
   await screen.findByText('Synthetic Learner')
-  await user.click(screen.getAllByRole('button', { name: 'Open review' })[1])
+  await user.click(
+    screen.getByRole('button', { name: 'Open review: Synthetic Learner' }),
+  )
   await screen.findByText('Awaiting review', { exact: true })
   await user.type(
     screen.getByRole('textbox', { name: 'Review reason' }),

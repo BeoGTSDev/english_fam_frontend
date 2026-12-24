@@ -70,7 +70,8 @@ test('approves only the drafts on screen, after a second question', async () => 
   await screen.findByText('Prompt one')
   expect(screen.queryByText('Prompt old')).toBeNull()
   expect(screen.getAllByText('Correct answer:')).toHaveLength(2)
-  await user.selectOptions(screen.getByLabelText('Level'), '1')
+  await user.click(screen.getByRole('combobox', { name: /Level/ }))
+  await user.click(screen.getByRole('option', { name: 'Level 1' }))
   await user.click(
     screen.getByRole('button', { name: 'Approve these 1 questions' }),
   )
@@ -222,7 +223,70 @@ test('shows the goals of one grade', async () => {
   })
   render(<CurriculumPage request={request} locale="en-US" />)
   await screen.findByText('Goal of 1')
-  await user.selectOptions(screen.getByLabelText('Grade'), 'Grade 10')
+  await user.click(screen.getByRole('combobox', { name: /Grade/ }))
+  await user.click(screen.getByRole('option', { name: 'Grade 10' }))
   expect(screen.getByText('Goal of 10')).toBeTruthy()
   expect(screen.getByText(/share the same goals/)).toBeTruthy()
+})
+
+test('publishes every waiting lesson in groups and keeps what was done', async () => {
+  const user = userEvent.setup()
+  const ids = Array.from({ length: 23 }, (_, index) => `n${index + 10}`)
+  const published = new Set<string>()
+  let sent = 0
+  const { request, calls } = server({
+    'GET admin/lessons': () =>
+      page(
+        ids.map((id) =>
+          lesson(id, 1, published.has(id) ? 'PUBLISHED' : 'DRAFT'),
+        ),
+      ),
+    'POST admin/lesson-releases': () => {
+      sent += 1
+      if (sent === 2) throw new Error('offline')
+      const body = JSON.parse(String(calls.at(-1)!.body)) as {
+        version_ids: string[]
+      }
+      body.version_ids.forEach((id) => published.add(id))
+      return {}
+    },
+  })
+  render(<LessonsPage request={request} locale="vi-VN" />)
+  const publishAll = async (count: number) => {
+    await user.click(
+      await screen.findByRole('button', { name: new RegExp(`\\b${count}\\b`) }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Đúng, đăng hết' }))
+  }
+  await publishAll(23)
+  await waitFor(() => expect(screen.getByText('10/23')).toBeTruthy())
+  expect(screen.getByRole('alert')).toBeTruthy()
+  await publishAll(13)
+  await screen.findByText('Đã đăng 13 bài học.')
+  expect(published.size).toBe(23)
+  expect(sent).toBe(4)
+})
+
+test('approves more questions than one request may hold', async () => {
+  const user = userEvent.setup()
+  const ids = Array.from({ length: 123 }, (_, index) => `q${index}`)
+  const { request, calls } = server({
+    'GET admin/questions': () => page(ids.map((id) => question(id, 1))),
+    'GET admin/assessment-blueprints': () => ({
+      data: { ready: false, blueprints: [], pool: [] },
+    }),
+    'POST admin/question-approvals': () => ({ data: {} }),
+  })
+  render(<PlacementQuestionsPage request={request} locale="en-US" />)
+  await user.click(
+    await screen.findByRole('button', { name: 'Approve these 123 questions' }),
+  )
+  await user.click(screen.getByRole('button', { name: /^Yes/ }))
+  const sent = () =>
+    calls
+      .filter((call) => call.path === 'POST admin/question-approvals')
+      .map((call) => JSON.parse(String(call.body)).version_ids as string[])
+  await waitFor(() => expect(sent()).toHaveLength(2))
+  expect(sent().map((group) => group.length)).toEqual([100, 23])
+  expect(new Set(sent().flat()).size).toBe(123)
 })

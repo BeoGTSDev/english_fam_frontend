@@ -2,7 +2,6 @@ import { languageOf } from '../../shared/i18n/language'
 
 const en = {
   title: 'My progress',
-  intro: 'What you practise, what you know well, and what comes next.',
   loading: 'Loading…',
   failed: 'This could not be loaded.',
   retry: 'Try again',
@@ -12,8 +11,6 @@ const en = {
   week: 'Last 14 days',
   dayLabel: (date: string, answers: number, lessons: number) =>
     `${date}: ${answers} answers, ${lessons} lessons`,
-  less: 'No study',
-  more: 'A lot',
   stats: {
     lessons: 'Lessons finished',
     mastered: 'Skills known well',
@@ -43,15 +40,13 @@ const en = {
     NOT_LEARNED: 'Not started',
   },
   skillsTitle: 'Skills',
-  skillsIntro:
-    'A skill counts as known well after good answers on more than one day.',
   noSkills: 'Skills appear here after the first practice answers.',
   soon: 'Lessons coming later',
   soonAreas: (names: string) => `Lessons coming later: ${names}.`,
   accuracy: (percent: number, answers: number) =>
-    `${percent}% right in the latest answers (${answers} in total)`,
+    `${percent}% right · ${answers} answers`,
   abilityTitle: 'English level',
-  abilityIntro: 'Measured by the placement test. It is not a school mark.',
+  abilityIntro: 'Not a school mark',
   ability: {
     NOT_ASSESSED: 'No placement result yet.',
     PROCESSING: 'The placement test is being marked.',
@@ -65,20 +60,15 @@ const en = {
     LOW: 'First estimate',
   },
   coverageTitle: 'School programme',
-  coverageIntro: 'How far the lessons have covered each school grade.',
   noCoverage: 'The school programme has not been approved yet.',
   grade: (value: number) => `Grade ${value}`,
   gradeLabel: 'School grade',
   current: 'current grade',
   profile: {
     title: 'My profile',
-    intro: 'Who you are and how far you have come.',
-    change:
-      'To change your name, grade or password, ask the administrator of your family.',
   },
   guardian: {
     hello: 'Hello',
-    intro: 'Follow how your students are doing in English.',
     list: 'Your students',
     none: 'No student is linked to you yet',
     noneText: 'Ask the administrator to link a student to your account.',
@@ -145,7 +135,6 @@ const en = {
 }
 const vi: typeof en = {
   title: 'Tiến bộ của tôi',
-  intro: 'Bạn đang luyện gì, đã giỏi gì và sẽ học gì tiếp theo.',
   loading: 'Đang tải…',
   failed: 'Không tải được phần này.',
   retry: 'Thử lại',
@@ -154,8 +143,6 @@ const vi: typeof en = {
   week: '14 ngày gần đây',
   dayLabel: (date: string, answers: number, lessons: number) =>
     `${date}: ${answers} câu trả lời, ${lessons} bài học`,
-  less: 'Không học',
-  more: 'Học nhiều',
   stats: {
     lessons: 'Bài đã học xong',
     mastered: 'Kỹ năng đã vững',
@@ -185,15 +172,13 @@ const vi: typeof en = {
     NOT_LEARNED: 'Chưa học',
   },
   skillsTitle: 'Kỹ năng',
-  skillsIntro:
-    'Một kỹ năng được tính là đã vững khi trả lời tốt vào nhiều ngày khác nhau.',
   noSkills: 'Kỹ năng sẽ hiện ở đây sau những câu luyện tập đầu tiên.',
   soon: 'Bài học sẽ có sau',
   soonAreas: (names: string) => `Bài học sẽ có sau: ${names}.`,
   accuracy: (percent: number, answers: number) =>
-    `Đúng ${percent}% ở các câu gần đây (tổng cộng ${answers} câu)`,
+    `Đúng ${percent}% · ${answers} câu`,
   abilityTitle: 'Trình độ tiếng Anh',
-  abilityIntro: 'Đo bằng bài đánh giá đầu vào, không phải điểm ở trường.',
+  abilityIntro: 'Không phải điểm ở trường',
   ability: {
     NOT_ASSESSED: 'Chưa có kết quả đầu vào.',
     PROCESSING: 'Bài đánh giá đầu vào đang được chấm.',
@@ -207,19 +192,15 @@ const vi: typeof en = {
     LOW: 'Ước lượng ban đầu',
   },
   coverageTitle: 'Chương trình ở trường',
-  coverageIntro: 'Các bài học đã đi được bao xa trong từng lớp.',
   noCoverage: 'Chương trình học chưa được duyệt.',
   grade: (value: number) => `Lớp ${value}`,
   gradeLabel: 'Lớp ở trường',
   current: 'lớp hiện tại',
   profile: {
     title: 'Hồ sơ của tôi',
-    intro: 'Bạn là ai và bạn đã đi được bao xa.',
-    change: 'Muốn đổi tên, lớp hoặc mật khẩu, hãy nhờ quản trị viên trong nhà.',
   },
   guardian: {
     hello: 'Xin chào',
-    intro: 'Theo dõi việc học tiếng Anh của các con.',
     list: 'Học sinh của bạn',
     none: 'Chưa có học sinh nào được gán cho bạn',
     noneText: 'Hãy nhờ quản trị viên gán học sinh vào tài khoản của bạn.',
