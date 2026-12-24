@@ -4,9 +4,9 @@ import { languageOf } from '../../../shared/i18n/language'
 import { optionOf, type GivenAnswer } from '../../../shared/question/answer'
 import { OpenAnswer } from '../../../shared/ui/OpenAnswer'
 import { Listen } from '../../../shared/ui/Speak'
-import { Button, focusRing } from '../../../shared/ui/ui'
+import { Button, buttonClass, Card, PageHeader } from '../../../shared/ui/ui'
 import { assessmentCopy } from '../assessment.copy'
-import { ErrorNotice, ResultSummary } from '../components/AssessmentParts'
+import { ErrorNotice, SkillLevels } from '../components/AssessmentParts'
 import { useAssessmentController } from '../hooks/useAssessmentController'
 
 const soundCheck = { text: 'Hello! Can you hear me?', rate: 0.9 }
@@ -31,62 +31,51 @@ export function StudentAssessmentPage({
     state.remaining === null
       ? '—'
       : `${Math.floor(state.remaining / 60)}:${String(state.remaining % 60).padStart(2, '0')}`
+  const { result } = state
   return (
-    <section
-      className="rounded-2xl border border-line-soft bg-surface p-5 shadow-card sm:p-8"
-      aria-busy={state.busy}
-    >
-      {!state.result && (
-        <h2 className="text-2xl font-bold tracking-tight">{c.title}</h2>
-      )}
+    <div className="space-y-5" aria-busy={state.busy}>
+      {!state.item && <PageHeader title={result ? c.result : c.title} />}
       <ErrorNotice error={state.error} c={c} />
-      {state.busy && (
-        <p role="status" className="my-3">
-          {c.working}
-        </p>
-      )}
-      {state.result ? (
+      {state.busy && <p role="status">{c.working}</p>}
+      {result ? (
         <>
-          <ResultSummary
-            result={state.result}
-            title={c.result}
-            note={
-              state.result.ability_verified
-                ? c.ready
-                : state.result.status === 'FLAGGED_FOR_REVIEW'
-                  ? c.unverified
-                  : undefined
-            }
-            c={c}
-          />
-          <div className="mt-5 flex flex-wrap gap-3">
+          <p role="status">
+            {c.states[result.status] ?? c.states.other}
+            {result.timed_out &&
+              result.status !== 'RETEST_REQUIRED' &&
+              ` ${c.timeout}`}
+          </p>
+          <SkillLevels result={result} c={c} />
+          {result.status === 'RETEST_REQUIRED' ? (
             <Button
-              kind="secondary"
+              className="w-full sm:w-auto"
+              disabled={state.busy}
+              onClick={() => void state.start()}
+            >
+              {c.startAgain}
+            </Button>
+          ) : result.status === 'VERIFIED' ? (
+            <a href="#/path" className={`${buttonClass()} w-full sm:w-auto`}>
+              {c.toPath}
+            </a>
+          ) : (
+            <Button
+              kind="soft"
               disabled={state.busy}
               onClick={() => void state.resume()}
             >
               {c.refresh}
             </Button>
-            {state.result.status === 'RETEST_REQUIRED' && (
-              <Button disabled={state.busy} onClick={() => void state.start()}>
-                {c.startAgain}
-              </Button>
-            )}
-          </div>
+          )}
         </>
       ) : state.item ? (
-        <>
-          <div className="my-5 flex flex-wrap items-center justify-between gap-3">
-            <h3
-              tabIndex={-1}
-              ref={heading}
-              className="text-lg font-semibold outline-none"
-            >
-              {c.question} {state.item.sequence_no}
-            </h3>
-            <p className="font-mono">
-              <span className="font-sans">{c.remaining}: </span>
-              {minutes}
+        <Card>
+          <div className="mb-5 flex items-center justify-between gap-3 text-ink-soft">
+            <h2 tabIndex={-1} ref={heading} className="outline-none">
+              {c.title} · {c.question} {state.item.sequence_no}
+            </h2>
+            <p className="tabular-nums">
+              {c.remaining} {minutes}
             </p>
           </div>
           <form
@@ -108,7 +97,7 @@ export function StudentAssessmentPage({
                 state.recordEvent('CLIPBOARD_PASTE_ATTEMPT')
               }}
             >
-              <legend className="mb-5 whitespace-pre-wrap text-lg">
+              <legend className="mb-5 text-[22px] leading-snug font-semibold whitespace-pre-wrap">
                 {state.item.prompt.text}
               </legend>
               {state.item.prompt.listen && (
@@ -157,6 +146,7 @@ export function StudentAssessmentPage({
             <div className="mt-6 flex flex-wrap gap-3">
               <Button
                 type="submit"
+                className="w-full sm:w-auto"
                 disabled={
                   state.busy ||
                   (!answer && !state.pending) ||
@@ -176,19 +166,16 @@ export function StudentAssessmentPage({
               )}
             </div>
           </form>
-        </>
+        </Card>
       ) : state.current.excused ? (
         <>
-          <p className="mt-5">{c.excused}</p>
-          <a
-            href="#/path"
-            className={`mt-4 inline-flex min-h-11 items-center rounded-lg font-semibold text-action hover:underline ${focusRing}`}
-          >
+          <p>{c.excused}</p>
+          <a href="#/path" className={`${buttonClass()} w-full sm:w-auto`}>
             {c.toPath}
           </a>
         </>
       ) : (
-        <div className="mt-5 space-y-5">
+        <Card className="space-y-5">
           <p>{c.intro}</p>
           <div className="space-y-3 rounded-xl bg-brand-subtle p-4">
             <p>{c.sound}</p>
@@ -216,6 +203,7 @@ export function StudentAssessmentPage({
             </Button>
           )}
           <Button
+            className="w-full sm:w-auto"
             disabled={state.busy || !state.discovered}
             onClick={() =>
               void (state.current.session_id &&
@@ -234,7 +222,7 @@ export function StudentAssessmentPage({
           {document.fullscreenEnabled && (
             <Button
               kind="secondary"
-              className="sm:ml-3"
+              className="w-full sm:ml-3 sm:w-auto"
               onClick={() =>
                 void document.documentElement
                   .requestFullscreen()
@@ -244,8 +232,8 @@ export function StudentAssessmentPage({
               {c.fullscreen}
             </Button>
           )}
-        </div>
+        </Card>
       )}
-    </section>
+    </div>
   )
 }

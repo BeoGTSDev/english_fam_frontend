@@ -10,8 +10,9 @@ const en = {
   level: 'Level',
   allLevels: 'All levels',
   show: 'Show',
+  more: (n: number) => `Show ${n} more`,
   waiting: 'Waiting for you',
-  everything: 'Everything',
+  everything: 'Every status',
   answer: 'Correct answer',
   accepted: 'Answers that count as right',
   status: {
@@ -22,6 +23,7 @@ const en = {
     DEPRECATED: 'No longer used',
   },
   area: {
+    ALL: 'All skills',
     VOC: 'Vocabulary',
     GRM: 'Grammar',
     REA: 'Reading',
@@ -46,6 +48,8 @@ const en = {
     yes: 'Yes, approve',
     none: 'Nothing is waiting here.',
     noneHint: 'Choose another subject or level, or show everything.',
+    allDone: 'Every question is approved',
+    seeAll: 'Show all questions',
   },
   placement: {
     title: 'Placement test',
@@ -105,8 +109,9 @@ const vi: ContentCopy = {
   level: 'Cấp độ',
   allLevels: 'Tất cả cấp độ',
   show: 'Hiển thị',
+  more: (n) => `Xem thêm ${n}`,
   waiting: 'Đang chờ bạn',
-  everything: 'Tất cả',
+  everything: 'Mọi trạng thái',
   answer: 'Đáp án đúng',
   accepted: 'Các câu trả lời được tính là đúng',
   status: {
@@ -117,6 +122,7 @@ const vi: ContentCopy = {
     DEPRECATED: 'Không dùng nữa',
   },
   area: {
+    ALL: 'Tất cả kỹ năng',
     VOC: 'Từ vựng',
     GRM: 'Ngữ pháp',
     REA: 'Đọc hiểu',
@@ -141,9 +147,11 @@ const vi: ContentCopy = {
     yes: 'Đúng, duyệt',
     none: 'Không có gì đang chờ ở đây.',
     noneHint: 'Chọn phần khác, cấp độ khác hoặc hiển thị tất cả.',
+    allDone: 'Đã duyệt hết câu hỏi',
+    seeAll: 'Xem tất cả câu hỏi',
   },
   placement: {
-    title: 'Bài đánh giá đầu vào',
+    title: 'Bài đầu vào',
     closed: 'Chưa mở',
     open: 'Đang mở cho học sinh',
     hint: 'Mọi phần phải đủ câu thì bạn mới mở được bài.',

@@ -7,16 +7,17 @@ import {
   type MasteryState,
   type Progress,
 } from '../progress.types'
+import { Fold } from './Fold'
 
 const tone: Record<MasteryState, Tone> = {
   MASTERED: 'success',
-  LEARNING: 'info',
+  LEARNING: 'neutral',
   NEEDS_REVIEW: 'warning',
   NOT_LEARNED: 'neutral',
 }
 const bar: Record<MasteryState, string> = {
   MASTERED: 'bg-success',
-  LEARNING: 'bg-action',
+  LEARNING: 'bg-action/50',
   NEEDS_REVIEW: 'bg-warning',
   NOT_LEARNED: 'bg-track',
 }
@@ -24,10 +25,13 @@ const bar: Record<MasteryState, string> = {
 /** One card for each area: the numbers are always written next to the bar. */
 export function SkillsSection({
   progress,
+  folded = false,
   language,
   c,
 }: {
   progress: Progress
+  /** Only the numbers at first. */
+  folded?: boolean
   language: AppLanguage
   c: ProgressCopy
 }) {
@@ -37,9 +41,10 @@ export function SkillsSection({
   const later = progress.domains
     .filter((domain) => !open(domain))
     .map((domain) => c.areas[domain.domain] ?? domain.domain)
-  return (
-    <section className="space-y-3">
-      <h3 className="text-lg font-semibold">{c.skillsTitle}</h3>
+  const count = (state: MasteryState) =>
+    progress.domains.reduce((sum, item) => sum + item.counts[state], 0)
+  const content = (
+    <>
       {progress.skills.length === 0 && (
         <p className="text-ink-soft">{c.noSkills}</p>
       )}
@@ -50,17 +55,22 @@ export function SkillsSection({
           )
           const head = (
             <>
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <div className="sm:flex sm:items-baseline sm:justify-between sm:gap-3">
                 <h4 className="font-semibold">
                   {c.areas[domain.domain] ?? domain.domain}
                 </h4>
                 <p className="text-sm text-ink-soft">
                   {masteryStates
                     .filter((state) => domain.counts[state])
-                    .map(
-                      (state) => `${c.states[state]}: ${domain.counts[state]}`,
-                    )
-                    .join(' · ')}
+                    .map((state) => (
+                      <span key={state} className="mr-3 whitespace-nowrap">
+                        <span
+                          aria-hidden="true"
+                          className={`mr-1.5 inline-block size-2 rounded-full ${bar[state]}`}
+                        />
+                        {c.states[state]}: {domain.counts[state]}
+                      </span>
+                    ))}
                 </p>
               </div>
               <div
@@ -82,7 +92,7 @@ export function SkillsSection({
           return (
             <li key={domain.domain}>
               {skills.length === 0 ? (
-                <div className="px-4 py-3">{head}</div>
+                <div className="py-3 pr-12 pl-4">{head}</div>
               ) : (
                 <details className="group">
                   <summary
@@ -126,6 +136,21 @@ export function SkillsSection({
       {later.length > 0 && (
         <p className="text-sm text-ink-soft">{c.soonAreas(later.join(', '))}</p>
       )}
+    </>
+  )
+  return folded ? (
+    <Fold
+      title={c.skillsTitle}
+      note={(['MASTERED', 'LEARNING', 'NEEDS_REVIEW'] as const)
+        .map((state) => `${c.states[state]}: ${count(state)}`)
+        .join(' · ')}
+    >
+      {content}
+    </Fold>
+  ) : (
+    <section className="space-y-3">
+      <h3 className="text-lg font-semibold">{c.skillsTitle}</h3>
+      {content}
     </section>
   )
 }

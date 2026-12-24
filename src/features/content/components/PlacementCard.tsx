@@ -18,30 +18,32 @@ export function PlacementCard({
 }) {
   const [asking, setAsking] = useState(false)
   const p = c.placement
+  if (setup.open)
+    return (
+      <Badge plain tone="success">
+        {p.open}
+      </Badge>
+    )
   return (
     <Card className="space-y-4 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-semibold">{p.title}</h3>
-        <Badge tone={setup.open ? 'success' : 'warning'}>
-          {setup.open ? p.open : p.closed}
+        <Badge plain tone="warning">
+          {p.closed}
         </Badge>
       </div>
-      {!setup.open && (
-        <>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {setup.areas.map((item) => (
-              <Meter
-                key={item.area}
-                label={c.area[item.area] ?? item.area}
-                value={item.approved}
-                max={item.required}
-              />
-            ))}
-          </div>
-          {!setup.ready && <p className="text-ink-soft">{p.hint}</p>}
-        </>
-      )}
-      {setup.ready && !setup.open && !asking && (
+      <div className="grid gap-3 sm:grid-cols-3">
+        {setup.areas.map((item) => (
+          <Meter
+            key={item.area}
+            label={c.area[item.area] ?? item.area}
+            value={item.approved}
+            max={item.required}
+          />
+        ))}
+      </div>
+      {!setup.ready && <p className="text-ink-soft">{p.hint}</p>}
+      {setup.ready && !asking && (
         <Button disabled={busy} onClick={() => setAsking(true)}>
           {p.action}
         </Button>

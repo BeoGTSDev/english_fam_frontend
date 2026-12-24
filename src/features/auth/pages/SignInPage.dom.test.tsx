@@ -15,9 +15,10 @@ it('switches the sign-in language and remembers it on this device', async () => 
     <SignInPage onSignIn={async () => ({ ok: false, reason: 'unavailable' })} />
   )
   render(page)
-  await user.click(screen.getByRole('button', { name: 'Tiếng Việt' }))
   expect(screen.getByRole('button', { name: 'Đăng nhập' })).toBeDefined()
+  await user.click(screen.getByRole('button', { name: 'English' }))
+  expect(screen.getByRole('button', { name: 'Sign in' })).toBeDefined()
   cleanup()
   render(page)
-  expect(screen.getByRole('button', { name: 'English' })).toBeDefined()
+  expect(screen.getByRole('button', { name: 'Tiếng Việt' })).toBeDefined()
 })

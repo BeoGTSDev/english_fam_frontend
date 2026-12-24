@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { SignInHandler } from '../auth.types'
 import { LoginForm } from '../components/LoginForm'
 import { LoginThemeToggle } from '../components/LoginThemeToggle'
@@ -8,9 +9,11 @@ import '../styles/login.css'
 interface LoginPageProps {
   onSignIn: SignInHandler
   copy?: LoginCopy
+  /** Beside the choice of colors. */
+  children?: ReactNode
 }
 
-export function LoginPage({ onSignIn, copy }: LoginPageProps) {
+export function LoginPage({ onSignIn, copy, children }: LoginPageProps) {
   const theme = useTheme()
   const resolvedCopy = copy ?? englishLoginCopy
 
@@ -41,6 +44,7 @@ export function LoginPage({ onSignIn, copy }: LoginPageProps) {
       </svg>
 
       <section className="auth-card">
+        {children}
         <LoginThemeToggle
           theme={theme}
           switchToThemeLabel={resolvedCopy.switchToTheme}

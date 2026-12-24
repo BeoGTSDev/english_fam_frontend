@@ -177,18 +177,18 @@ export function LessonPage({
         )}
       </div>
       <nav aria-label={c.lesson.stepsLabel}>
-        <ol className="grid grid-cols-3 gap-2">
+        <ol className="grid grid-cols-3 gap-1 rounded-xl bg-hover p-1">
           {c.lesson.steps.map((name, index) => {
             const locked = index > 0 && !done
-            const style = `flex min-h-12 items-center justify-center gap-2 rounded-xl border px-2 text-sm font-semibold sm:text-base ${
+            const style = `flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-2 font-medium whitespace-nowrap ${
               index === step
-                ? 'border-action bg-brand-subtle text-action-hover'
-                : 'border-line-soft bg-surface text-ink-soft'
+                ? 'bg-surface text-action-hover shadow-card'
+                : 'text-ink-soft'
             }`
             return (
               <li key={name}>
                 {locked ? (
-                  <span aria-disabled="true" className={`${style} opacity-70`}>
+                  <span aria-disabled="true" className={style}>
                     <Icon name="lock" className="size-4" />
                     {name}
                   </span>
@@ -196,7 +196,7 @@ export function LessonPage({
                   <a
                     href={`#/lesson/${sessionId}${index ? `/${parts[index]}` : ''}`}
                     aria-current={index === step ? 'step' : undefined}
-                    className={`${style} hover:border-action ${focusRing}`}
+                    className={`${style} hover:text-ink ${focusRing}`}
                   >
                     {name}
                   </a>

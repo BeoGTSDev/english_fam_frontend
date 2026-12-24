@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
-import { Icon, type IconName } from '../../../shared/ui/Icon'
 import { List, Row } from '../../../shared/ui/List'
 import { Segmented } from '../../../shared/ui/Segmented'
+import { StartCard } from '../../../shared/ui/StartCard'
 import {
   Button,
   Card,
@@ -15,13 +15,8 @@ import {
 import { createWordsApi } from '../api/words-api'
 import { WordLine } from '../components/WordLine'
 import { wordsCopy } from '../words.copy'
-import { games, type Game, type LearnedWord } from '../words.types'
+import { games, type LearnedWord } from '../words.types'
 
-const icons: Record<Game, IconName> = {
-  PAIRS: 'link',
-  LETTERS: 'letters',
-  LISTEN: 'volume',
-}
 /** From this stage on, a word was remembered after a pause of two weeks. */
 const knownFrom = 5
 const firstShown = 12
@@ -87,42 +82,25 @@ export function WordsPage({
   return (
     <div className="space-y-6">
       <PageHeader title={c.title} />
-      <Card className="p-4">
-        <div className="flex items-center gap-3">
-          <span
-            className={`grid size-10 shrink-0 place-items-center rounded-xl ${value.due ? 'bg-brand-subtle text-action' : 'bg-success-soft text-success'}`}
-          >
-            <Icon name={value.due ? 'repeat' : 'check'} />
-          </span>
-          <div className="min-w-0 grow">
-            <p className="font-bold">{value.due ? c.due(value.due) : c.done}</p>
-            <p className="text-sm text-ink-soft">
-              {value.due ? c.dueText : c.doneText}
-            </p>
-          </div>
-        </div>
-        {value.due > 0 && (
-          <Button
-            className="mt-4 w-full sm:w-auto"
-            onClick={() => {
-              window.location.hash = '/word-practice'
-            }}
-          >
-            {c.start}
-          </Button>
-        )}
-      </Card>
+      {value.due ? (
+        <StartCard
+          title={c.due(value.due)}
+          text={c.dueText}
+          action={c.start}
+          href="#/word-practice"
+        />
+      ) : (
+        <Card className="p-4">
+          <p className="font-bold">{c.done}</p>
+          <p className="text-sm text-ink-soft">{c.doneText}</p>
+        </Card>
+      )}
       <section className="space-y-3">
         <h3 className="text-lg font-semibold">{c.gamesTitle}</h3>
         <List>
           {games.map((game) => (
             <Row
               key={game}
-              lead={
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-subtle text-action">
-                  <Icon name={icons[game]} />
-                </span>
-              }
               title={c.games[game][0]}
               note={c.games[game][1]}
               href={`#/word-game/${game}`}

@@ -3,7 +3,6 @@ export { GuardianStudentPage } from './pages/GuardianStudentPage'
 export { GuardianStudentsPage } from './pages/GuardianStudentsPage'
 export { ActivityCard } from './components/ActivityCard'
 export { GoalRow } from './components/GoalRow'
-export { StatRow } from './components/StatRow'
 export { createProgressApi } from './api/progress-api'
 export { progressCopy } from './progress.copy'
 export type {

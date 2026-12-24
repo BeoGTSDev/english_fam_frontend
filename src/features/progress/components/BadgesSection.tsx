@@ -40,11 +40,11 @@ export function BadgesSection({
     <section className="space-y-3">
       <h3 className="text-lg font-semibold">{b.title}</h3>
       <Card className="p-4">
-        <ul className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-5">
+        <ul className="flex flex-wrap gap-x-3 gap-y-4">
           {shown.map((badge) => (
             <li
               key={badge.code}
-              className="flex flex-col items-center text-center"
+              className="flex w-23 flex-col items-center text-center"
             >
               <span
                 className={`grid size-12 place-items-center rounded-full ${badge.earned ? 'bg-linear-to-br from-action to-focus text-on-action' : 'bg-hover text-ink-soft'}`}

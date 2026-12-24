@@ -6,7 +6,7 @@ import { Alert, Button, Field, fieldClass } from '../../../shared/ui/ui'
 import type { WritingCopy } from '../writing.copy'
 import { checks, type Marks, type PieceToMark } from '../writing.types'
 import { MarksList } from './MarksList'
-import { EnglishText, TaskText } from './TaskText'
+import { EnglishText, More, TaskText } from './TaskText'
 
 export function MarkDialog({
   piece,
@@ -31,14 +31,30 @@ export function MarkDialog({
   const complete = checks.every((check) => marks[check] !== undefined)
   return (
     <Dialog
-      title={piece.task.title[language]}
+      title={g.text(piece.studentName)}
       closeLabel={c.close}
       onClose={onClose}
+      footer={
+        !piece.marks && (
+          <div className="space-y-2">
+            {error && <Alert tone="danger">{error}</Alert>}
+            <Button
+              className="w-full"
+              disabled={busy || !complete}
+              onClick={() => onSend(marks as Marks, comment)}
+            >
+              {complete ? g.send : g.rest}
+            </Button>
+          </div>
+        )
+      }
     >
       <div className="space-y-6">
-        <TaskText task={piece.task} language={language} c={c} />
-        <EnglishText title={g.text(piece.studentName)} text={piece.body} />
-        <EnglishText title={c.sample} text={piece.task.sampleAnswer} />
+        <TaskText brief task={piece.task} language={language} c={c} />
+        <EnglishText text={piece.body} />
+        <More title={c.sample}>
+          <EnglishText text={piece.task.sampleAnswer} />
+        </More>
         {piece.marks ? (
           <div>
             <MarksList marks={piece.marks} c={c} />
@@ -78,17 +94,6 @@ export function MarkDialog({
                 className={fieldClass}
               />
             </Field>
-            {error && <Alert tone="danger">{error}</Alert>}
-            <div className="space-y-2">
-              <Button
-                className="w-full sm:w-auto"
-                disabled={busy || !complete}
-                onClick={() => onSend(marks as Marks, comment)}
-              >
-                {g.send}
-              </Button>
-              {!complete && <p className="text-sm text-ink-soft">{g.rest}</p>}
-            </div>
           </>
         )}
       </div>

@@ -4,11 +4,11 @@ import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import { Icon } from '../../../shared/ui/Icon'
 import { List, Row } from '../../../shared/ui/List'
+import { StartCard } from '../../../shared/ui/StartCard'
 import {
   Alert,
   Badge,
   Button,
-  Card,
   EmptyState,
   LoadFailed,
   Loading,
@@ -72,28 +72,15 @@ export function LearningPathPage({
       ) : (
         <>
           {first ? (
-            <section className="space-y-3">
-              <h3 className="text-lg font-semibold">{c.path.next}</h3>
-              <Card className="border-l-4 border-l-action p-4">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="min-w-0 basis-64 grow">
-                    <p className="text-lg font-bold">{first.title[language]}</p>
-                    <p className="text-sm text-ink-soft">
-                      {[facts(first), c.path.reasons[first.reason]]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                  </div>
-                  <Button
-                    className="w-full sm:w-auto"
-                    disabled={lesson.busy || first.locked}
-                    onClick={() => open(first)}
-                  >
-                    {first.sessionId ? c.path.resume : c.path.start}
-                  </Button>
-                </div>
-              </Card>
-            </section>
+            <StartCard
+              title={first.title[language]}
+              text={[facts(first), c.path.reasons[first.reason]]
+                .filter(Boolean)
+                .join(' · ')}
+              action={first.sessionId ? c.path.resume : c.path.start}
+              disabled={lesson.busy || first.locked}
+              onStart={() => open(first)}
+            />
           ) : (
             <EmptyState icon="star" title={c.path.allDone}>
               {c.path.allDoneText}
@@ -103,26 +90,18 @@ export function LearningPathPage({
             <section className="space-y-3">
               <h3 className="text-lg font-semibold">{c.path.later}</h3>
               <List ordered>
-                {(all ? rest : rest.slice(0, 5)).map((item, index) => (
+                {(all ? rest : rest.slice(0, 5)).map((item) => (
                   <Row
                     key={item.id}
-                    lead={
-                      <span
-                        aria-hidden="true"
-                        className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold ${item.locked ? 'bg-hover text-ink-soft' : 'bg-brand-subtle text-action'}`}
-                      >
-                        {item.locked ? (
-                          <Icon name="lock" className="size-4" />
-                        ) : (
-                          index + 2
-                        )}
-                      </span>
-                    }
                     title={item.title[language]}
-                    note={
-                      item.locked
-                        ? `${facts(item)} · ${c.path.locked}`
-                        : facts(item)
+                    note={facts(item)}
+                    end={
+                      item.locked && (
+                        <span className="flex shrink-0 items-center gap-1.5 text-sm text-ink-soft">
+                          <Icon name="lock" className="size-4" />
+                          {c.path.locked}
+                        </span>
+                      )
                     }
                     {...(!item.locked && {
                       label: `${item.sessionId ? c.path.resume : c.path.start}: ${item.title[language]}`,
@@ -158,17 +137,9 @@ export function LearningPathPage({
                     title={item.title[language]}
                     note={facts(item)}
                     end={
-                      <Badge
-                        tone={
-                          item.mastery === 'MASTERED'
-                            ? 'success'
-                            : item.mastery === 'NEEDS_REVIEW'
-                              ? 'warning'
-                              : 'info'
-                        }
-                      >
-                        {states[item.mastery]}
-                      </Badge>
+                      item.mastery === 'NEEDS_REVIEW' && (
+                        <Badge tone="warning">{states[item.mastery]}</Badge>
+                      )
                     }
                     label={`${c.path.again}: ${item.title[language]}, ${states[item.mastery]}`}
                     onClick={() =>

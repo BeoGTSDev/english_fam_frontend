@@ -8,7 +8,7 @@ describe('App', () => {
     const html = renderToStaticMarkup(<App />)
 
     expect(html).toContain('EnglishFam')
-    expect(html).toContain('Welcome back')
+    expect(html).toContain('Quên mật khẩu?')
     expect(html).toContain('name="username"')
     expect(html).not.toContain('Sign Up')
   })

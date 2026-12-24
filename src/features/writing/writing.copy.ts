@@ -10,7 +10,8 @@ const en = {
   cancel: 'Not yet',
   grade: (n: number) => `Grade ${n}`,
   words: (low: number, high: number) => `${low} to ${high} words`,
-  hints: 'Write about',
+  need: (low: number, high: number) => `${low} to ${high} needed`,
+  hints: 'Ideas',
   sample: 'An example',
   mark: ['Not yet', 'Partly', 'Well done'],
   check: {
@@ -63,7 +64,7 @@ const en = {
     text: (name: string) => `${name} wrote`,
     comment: 'A few kind words (you may leave this empty)',
     send: 'Send the marks',
-    rest: 'Answer all five questions first.',
+    rest: 'Answer all five questions first',
     done: (name: string) => `Done. ${name} can see the marks now.`,
   },
   admin: {
@@ -77,7 +78,7 @@ const en = {
     gradeLabel: 'Grade',
     filter: 'Show',
     waiting: 'Waiting for you',
-    everything: 'Everything',
+    everything: 'Every status',
     status: {
       DRAFT: 'Waiting for you',
       APPROVED: 'Approved',
@@ -109,7 +110,8 @@ const vi: WritingCopy = {
   cancel: 'Để sau',
   grade: (n) => `Lớp ${n}`,
   words: (low, high) => `${low} đến ${high} từ`,
-  hints: 'Hãy viết về',
+  need: (low, high) => `cần ${low} đến ${high}`,
+  hints: 'Gợi ý',
   sample: 'Bài viết mẫu',
   mark: ['Chưa', 'Một phần', 'Tốt'],
   check: {
@@ -127,7 +129,7 @@ const vi: WritingCopy = {
     other: 'Thử thêm',
     none: 'Đề viết đang được chuẩn bị',
     noneText: 'Khi sẵn sàng, đề viết sẽ hiện ở đây.',
-    early: 'Phần viết mở sau bài đánh giá đầu vào',
+    early: 'Phần viết mở sau bài đầu vào',
     earlyLink: 'Về trang chủ',
     status: {
       DRAFT: 'Đang viết',
@@ -160,7 +162,7 @@ const vi: WritingCopy = {
     text: (name) => `Bài của ${name}`,
     comment: 'Lời động viên (có thể để trống)',
     send: 'Gửi kết quả',
-    rest: 'Hãy trả lời đủ năm câu hỏi.',
+    rest: 'Trả lời đủ năm câu rồi gửi',
     done: (name) => `Đã xong. ${name} xem được kết quả rồi.`,
   },
   admin: {
@@ -174,7 +176,7 @@ const vi: WritingCopy = {
     gradeLabel: 'Lớp',
     filter: 'Hiển thị',
     waiting: 'Đang chờ bạn',
-    everything: 'Tất cả',
+    everything: 'Mọi trạng thái',
     status: {
       DRAFT: 'Đang chờ bạn',
       APPROVED: 'Đã duyệt',

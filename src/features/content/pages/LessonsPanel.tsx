@@ -6,13 +6,7 @@ import { useReadAhead } from '../../../shared/hooks/useReadAhead'
 import { languageOf } from '../../../shared/i18n/language'
 import { List, Row } from '../../../shared/ui/List'
 import { Meter } from '../../../shared/ui/Meter'
-import {
-  Badge,
-  Card,
-  EmptyState,
-  LoadFailed,
-  Loading,
-} from '../../../shared/ui/ui'
+import { Badge, EmptyState, LoadFailed, Loading } from '../../../shared/ui/ui'
 import { createContentApi } from '../api/content-api'
 import { LessonPreview } from '../components/LessonPreview'
 import { LevelFilter } from '../components/LevelFilter'
@@ -93,13 +87,11 @@ export function LessonsPanel({
       )}
       {lessons.value ? (
         <>
-          <Card className="p-4">
-            <Meter
-              label={l.done}
-              value={all.filter(isPublished).length}
-              max={all.length}
-            />
-          </Card>
+          <Meter
+            label={l.done}
+            value={all.filter(isPublished).length}
+            max={all.length}
+          />
           <div className="grid grid-cols-2 gap-3">
             <LevelFilter
               c={c}

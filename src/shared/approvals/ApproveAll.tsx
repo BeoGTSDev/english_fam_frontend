@@ -31,7 +31,7 @@ export function ApproveAll({
       }}
     />
   ) : (
-    <Button kind="secondary" icon="check" onClick={() => setAskedFor(question)}>
+    <Button className="w-full" onClick={() => setAskedFor(question)}>
       {label}
     </Button>
   )

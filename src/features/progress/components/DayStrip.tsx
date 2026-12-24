@@ -29,9 +29,7 @@ export function DayStrip({
     timeZone: 'UTC',
   })
   return (
-    <ol
-      className={`grid gap-1 sm:gap-2 ${days.length === 7 ? 'grid-cols-7' : 'grid-cols-14'}`}
-    >
+    <ol className={`flex ${days.length === 7 ? 'gap-3' : 'gap-1'}`}>
       {days.map((day, index) => {
         const label = c.dayLabel(
           format.format(new Date(`${day.date}T00:00:00Z`)),
@@ -39,7 +37,7 @@ export function DayStrip({
           day.lessons,
         )
         return (
-          <li key={day.date} title={label}>
+          <li key={day.date} title={label} className="max-w-7 min-w-0 flex-1">
             <span className="sr-only">{label}</span>
             <span
               aria-hidden="true"

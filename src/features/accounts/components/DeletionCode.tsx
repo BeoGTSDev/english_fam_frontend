@@ -23,16 +23,7 @@ export function DeletionCode({
     <EditRow
       label={c.codeCard}
       value={
-        isSet.value === undefined ? (
-          '…'
-        ) : (
-          <span>
-            {isSet.value ? c.codeSet : c.codeNotSet}
-            <span className="block text-sm font-normal text-ink-soft">
-              {c.codeAbout}
-            </span>
-          </span>
-        )
+        isSet.value === undefined ? '…' : isSet.value ? c.codeSet : c.codeNotSet
       }
       action={isSet.value ? c.change : c.add}
     >

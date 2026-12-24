@@ -14,7 +14,6 @@ import { Select } from '../../../shared/ui/Select'
 import {
   Alert,
   Button,
-  Card,
   EmptyState,
   LoadFailed,
   Loading,
@@ -108,18 +107,10 @@ export function WordsPanel({
           title={open.title[language]}
           closeLabel={c.close}
           onClose={() => setOpen(null)}
-        >
-          <div className="space-y-4">
-            {notice && <Alert tone="success">{notice}</Alert>}
-            <ApprovalProblem kind="word" locale={locale} />
-            <List>
-              {open.words.map((word) => (
-                <WordLine key={word.id} word={word} example c={c} />
-              ))}
-            </List>
-            {draftsOf([open]).length > 0 && (
+          footer={
+            draftsOf([open]).length > 0 && (
               <Button
-                icon="check"
+                className="w-full"
                 onClick={() => {
                   const place = waiting.findIndex(({ id }) => id === open.id)
                   const next = waiting[place + 1] ?? null
@@ -130,22 +121,29 @@ export function WordsPanel({
               >
                 {a.approve}
               </Button>
-            )}
+            )
+          }
+        >
+          <div className="space-y-4">
+            {notice && <Alert tone="success">{notice}</Alert>}
+            <ApprovalProblem kind="word" locale={locale} />
+            <List>
+              {open.words.map((word) => (
+                <WordLine key={word.id} word={word} example c={c} />
+              ))}
+            </List>
           </div>
         </Dialog>
       )}
-      <Card className="p-4">
-        <Meter
-          label={a.done}
-          value={
-            all.filter(
-              (word) =>
-                word.status === 'APPROVED' || approvals.done.has(word.id),
-            ).length
-          }
-          max={all.length}
-        />
-      </Card>
+      <Meter
+        label={a.done}
+        value={
+          all.filter(
+            (word) => word.status === 'APPROVED' || approvals.done.has(word.id),
+          ).length
+        }
+        max={all.length}
+      />
       <div className="grid grid-cols-2 gap-3">
         <Select
           hideLabel

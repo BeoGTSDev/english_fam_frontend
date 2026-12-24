@@ -2,29 +2,42 @@ import { useCallback } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
-import type { IconName } from '../../../shared/ui/Icon'
+import { List, Row } from '../../../shared/ui/List'
+import { StartCard } from '../../../shared/ui/StartCard'
 import { Alert, EmptyState, LoadFailed, Loading } from '../../../shared/ui/ui'
 import { useOpenLesson } from '../../learning'
 import {
   ActivityCard,
   createProgressApi,
   progressCopy,
-  StatRow,
   type PlanAction,
 } from '../../progress'
-import { ActionCard } from '../components/ActionCard'
 import { Welcome } from '../../../shared/ui/Welcome'
 
 const en = {
   hello: 'Hello',
   today: 'For you today',
+  begin: 'Start',
   next: 'Your next step',
-  start: ['Take the placement test', 'It helps us find the right start.'],
-  resume: ['Continue the placement test', 'Your answers have been kept.'],
-  WAITING_RESULT: ['See your placement result', 'Your test has been sent in.'],
+  start: [
+    'Take the placement test',
+    'It helps us find the right start.',
+    'Start',
+  ],
+  resume: [
+    'Continue the placement test',
+    'Your answers have been kept.',
+    'Continue',
+  ],
+  WAITING_RESULT: [
+    'See your placement result',
+    'Your test has been sent in.',
+    'Open',
+  ],
   UNDER_REVIEW: [
     'See your placement result',
     'An adult is checking it. You may be given a new try.',
+    'Open',
   ],
   PLACEMENT_NOT_OPEN: [
     'The placement test is not open yet',
@@ -53,16 +66,22 @@ const en = {
 const vi: typeof en = {
   hello: 'Xin chào',
   today: 'Hôm nay của bạn',
+  begin: 'Bắt đầu',
   next: 'Bước tiếp theo của bạn',
-  start: ['Làm bài đánh giá đầu vào', 'Để tìm điểm bắt đầu phù hợp cho bạn.'],
-  resume: ['Làm tiếp bài đánh giá', 'Các câu trả lời của bạn vẫn còn.'],
-  WAITING_RESULT: ['Xem kết quả đầu vào', 'Bài của bạn đã được gửi.'],
+  start: ['Làm bài đầu vào', 'Để tìm chỗ bắt đầu hợp với bạn.', 'Bắt đầu'],
+  resume: [
+    'Làm tiếp bài đầu vào',
+    'Các câu trả lời của bạn vẫn còn.',
+    'Làm tiếp',
+  ],
+  WAITING_RESULT: ['Xem kết quả đầu vào', 'Bài của bạn đã được gửi.', 'Xem'],
   UNDER_REVIEW: [
     'Xem kết quả đầu vào',
     'Người lớn đang kiểm tra. Có thể bạn sẽ được làm lại.',
+    'Xem',
   ],
   PLACEMENT_NOT_OPEN: [
-    'Bài đánh giá đầu vào chưa mở',
+    'Bài đầu vào chưa mở',
     'Người lớn trong nhà đang chuẩn bị. Bạn quay lại sau nhé.',
   ],
   NO_LESSONS: [
@@ -73,7 +92,7 @@ const vi: typeof en = {
     'Hôm nay bạn đã học xong',
     'Giỏi lắm! Ngày mai quay lại học tiếp nhé.',
   ],
-  level: 'Mức',
+  level: 'Cấp độ',
   LESSON: 'Học bài',
   PRACTICE: 'Luyện tập',
   QUIZ: 'Làm bài kiểm tra',
@@ -86,12 +105,12 @@ const vi: typeof en = {
   loading: 'Đang tải…',
   retry: 'Thử lại',
 }
-const icons: Record<PlanAction['type'], IconName> = {
-  LESSON: 'book',
-  PRACTICE: 'list',
-  QUIZ: 'clipboard',
-  MASTERY_TEST: 'star',
-  REVIEW: 'repeat',
+/** Something to do today; the first one gets the button. */
+interface Task {
+  id: string
+  title: string
+  text: string
+  go: { href: string } | { onClick: () => void }
 }
 
 export function StudentHomePage({
@@ -115,32 +134,36 @@ export function StudentHomePage({
   )
   const lesson = useOpenLesson(request, locale)
   const value = home.value
-  const card = (action: PlanAction) => {
+  const taskOf = (action: PlanAction): Task => {
     if (action.type === 'REVIEW')
-      return (
-        <ActionCard
-          href="#/review"
-          icon={icons.REVIEW}
-          title={c.REVIEW}
-          text={c.due(action.dueCount ?? 1)}
-        />
-      )
+      return {
+        id: action.id,
+        title: c.REVIEW,
+        text: c.due(action.dueCount ?? 1),
+        go: { href: '#/review' },
+      }
     const part =
       action.type === 'LESSON'
         ? undefined
         : action.type === 'PRACTICE'
           ? 'practice'
           : 'quiz'
-    return (
-      <ActionCard
-        icon={icons[action.type]}
-        title={`${c[action.type]}: ${action.title?.[language] ?? ''}`}
-        text={action.level ? `${c.level} ${action.level}` : ''}
-        disabled={lesson.busy}
-        onClick={() => void lesson.open({ ...action, part })}
-      />
-    )
+    return {
+      id: action.id,
+      title: `${c[action.type]}: ${action.title?.[language] ?? ''}`,
+      text: action.level ? `${c.level} ${action.level}` : '',
+      go: { onClick: () => void lesson.open({ ...action, part }) },
+    }
   }
+  const tasks = value?.plan.map(taskOf) ?? []
+  if (value?.wordsDue)
+    tasks.push({
+      id: 'words',
+      title: c.WORDS,
+      text: c.words(value.wordsDue),
+      go: { href: '#/words' },
+    })
+  const [first, ...rest] = tasks
   return (
     <div className="space-y-5">
       <Welcome hello={c.hello} name={displayName} locale={locale} />
@@ -159,22 +182,31 @@ export function StudentHomePage({
           <section className="space-y-3">
             <h3 className="text-lg font-semibold">{c.today}</h3>
             {lesson.error && <Alert tone="danger">{lesson.error}</Alert>}
-            {value.plan.length || value.wordsDue ? (
-              <ol className="space-y-2">
-                {value.plan.map((action) => (
-                  <li key={action.id}>{card(action)}</li>
-                ))}
-                {value.wordsDue > 0 && (
-                  <li>
-                    <ActionCard
-                      href="#/words"
-                      icon="letters"
-                      title={c.WORDS}
-                      text={c.words(value.wordsDue)}
-                    />
-                  </li>
+            {first ? (
+              <>
+                <StartCard
+                  title={first.title}
+                  text={first.text}
+                  action={c.begin}
+                  disabled={lesson.busy}
+                  {...('href' in first.go
+                    ? { href: first.go.href }
+                    : { onStart: first.go.onClick })}
+                />
+                {rest.length > 0 && (
+                  <List ordered>
+                    {rest.map((task) => (
+                      <Row
+                        key={task.id}
+                        title={task.title}
+                        note={task.text}
+                        disabled={lesson.busy}
+                        {...task.go}
+                      />
+                    ))}
+                  </List>
                 )}
-              </ol>
+              </>
             ) : (
               <EmptyState icon="star" title={c.done[0]!}>
                 {c.done[1]}
@@ -189,13 +221,6 @@ export function StudentHomePage({
               home.reload()
             }}
             locale={locale}
-            c={words}
-          />
-          <StatRow
-            lessons={value.lessons.completed}
-            mastered={value.mastery.mastered}
-            learning={value.mastery.learning}
-            review={value.mastery.needsReview}
             c={words}
           />
         </>
@@ -216,11 +241,11 @@ export function StudentHomePage({
                     : c.start
                   : c[value.nextStep]
               return (
-                <ActionCard
+                <StartCard
                   href="#/placement"
-                  icon="clipboard"
                   title={step[0]!}
                   text={step[1]!}
+                  action={step[2]!}
                 />
               )
             })()

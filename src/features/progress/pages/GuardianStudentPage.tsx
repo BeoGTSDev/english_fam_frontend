@@ -16,7 +16,6 @@ import { BadgesSection } from '../components/BadgesSection'
 import { CoverageSection } from '../components/CoverageSection'
 import { ResultsSection } from '../components/ResultsSection'
 import { SkillsSection } from '../components/SkillsSection'
-import { StatRow } from '../components/StatRow'
 import { WeekSection } from '../components/WeekSection'
 import { progressCopy } from '../progress.copy'
 
@@ -70,6 +69,24 @@ export function GuardianStudentPage({
     )
   const { overview, alerts, results, progress, ability, coverage, weeks } =
     all.value
+  /** Only the last try of each quiz counts. */
+  const lastTries = new Map(
+    [...results.quizzes]
+      .sort((a, b) => a.at.localeCompare(b.at))
+      .map((quiz) => [quiz.title.en, quiz]),
+  )
+  const notes = [
+    ...alerts.map((alert) => ({
+      warning: alert.warning,
+      text: `${g.alert[alert.code](alert.days ?? alert.count ?? 0)}${alert.skills.length ? ` ${alert.skills.map((skill) => skill[language]).join(', ')}.` : ''}`,
+    })),
+    ...[...lastTries.values()]
+      .filter((quiz) => !quiz.passed)
+      .map((quiz) => ({
+        warning: true,
+        text: g.failedTest(quiz.title[language]),
+      })),
+  ]
   return (
     <div className="space-y-6">
       <div>
@@ -81,47 +98,33 @@ export function GuardianStudentPage({
       </div>
       <section className="space-y-3">
         <h3 className="text-lg font-semibold">{g.alerts}</h3>
-        {alerts.length === 0 ? (
+        {notes.length === 0 ? (
           <Card className="flex items-center gap-3 p-4">
             <Icon name="check" className="size-6 text-success" />
             <p>{g.noAlerts}</p>
           </Card>
         ) : (
           <ul className="space-y-2">
-            {alerts.map((alert) => (
+            {notes.map((note) => (
               <li
-                key={alert.code}
-                className={`flex items-start gap-3 rounded-2xl px-4 py-3 ${alert.warning ? 'bg-warning-soft' : 'bg-brand-subtle'}`}
+                key={note.text}
+                className={`flex items-start gap-3 rounded-2xl px-4 py-3 ${note.warning ? 'bg-warning-soft' : 'bg-brand-subtle'}`}
               >
                 <Icon
                   name="alert"
-                  className={`mt-0.5 size-5 ${alert.warning ? 'text-warning' : 'text-action'}`}
+                  className={`mt-0.5 size-5 ${note.warning ? 'text-warning' : 'text-action'}`}
                 />
-                <p>
-                  {g.alert[alert.code](alert.days ?? alert.count ?? 0)}
-                  {alert.skills.length > 0 &&
-                    ` ${alert.skills.map((skill) => skill[language]).join(', ')}.`}
-                </p>
+                <p>{note.text}</p>
               </li>
             ))}
           </ul>
         )}
       </section>
       <WeekSection weeks={weeks} locale={locale} c={c} />
-      <section className="space-y-3">
-        <h3 className="text-lg font-semibold">{g.soFar}</h3>
-        <StatRow
-          lessons={overview.lessons.completed}
-          mastered={overview.mastery.mastered}
-          learning={overview.mastery.learning}
-          review={overview.mastery.needsReview}
-          c={c}
-        />
-      </section>
-      <BadgesSection badges={progress.rewards.badges} earnedOnly c={c} />
       <ResultsSection results={results} locale={locale} c={c} />
-      <SkillsSection progress={progress} language={language} c={c} />
+      <BadgesSection badges={progress.rewards.badges} earnedOnly c={c} />
       <AbilitySection ability={ability} c={c} />
+      <SkillsSection folded progress={progress} language={language} c={c} />
       <CoverageSection coverage={coverage} language={language} c={c} />
     </div>
   )

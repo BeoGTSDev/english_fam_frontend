@@ -15,7 +15,6 @@ import {
   Alert,
   Badge,
   Button,
-  Card,
   EmptyState,
   LoadFailed,
   Loading,
@@ -83,19 +82,10 @@ export function WritingTasksPanel({
           title={open.title[language]}
           closeLabel={c.close}
           onClose={() => setOpen(null)}
-        >
-          <div className="space-y-6">
-            {notice && <Alert tone="success">{notice}</Alert>}
-            <ApprovalProblem kind="task" locale={locale} />
-            <div className="flex flex-wrap gap-2">
-              <Badge tone="info">{c.grade(open.grade)}</Badge>
-              <Badge>{open.skill[language]}</Badge>
-            </div>
-            <TaskText task={open} language={language} c={c} />
-            <EnglishText title={c.sample} text={open.sampleAnswer} />
-            {isWaiting(open) && (
+          footer={
+            isWaiting(open) && (
               <Button
-                icon="check"
+                className="w-full"
                 onClick={() => {
                   const next = drafts[drafts.indexOf(open) + 1] ?? null
                   approve([open], true)
@@ -105,17 +95,29 @@ export function WritingTasksPanel({
               >
                 {a.approve}
               </Button>
-            )}
+            )
+          }
+        >
+          <div className="space-y-6">
+            {notice && <Alert tone="success">{notice}</Alert>}
+            <ApprovalProblem kind="task" locale={locale} />
+            <p className="text-sm text-ink-soft">
+              {[
+                c.grade(open.grade),
+                open.skill[language],
+                c.words(open.minWords, open.maxWords),
+              ].join(' · ')}
+            </p>
+            <TaskText task={open} language={language} c={c} />
+            <EnglishText title={c.sample} text={open.sampleAnswer} />
           </div>
         </Dialog>
       )}
-      <Card className="p-4">
-        <Meter
-          label={a.done}
-          value={all.filter(isApproved).length}
-          max={all.length}
-        />
-      </Card>
+      <Meter
+        label={a.done}
+        value={all.filter(isApproved).length}
+        max={all.length}
+      />
       <div className="grid grid-cols-2 gap-3">
         <Select
           hideLabel

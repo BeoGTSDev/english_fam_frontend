@@ -1,12 +1,11 @@
 import { useCallback } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
-import { Icon } from '../../../shared/ui/Icon'
+import { List, Row } from '../../../shared/ui/List'
 import {
   Avatar,
   Badge,
   EmptyState,
-  focusRing,
   LoadFailed,
   Loading,
 } from '../../../shared/ui/ui'
@@ -27,6 +26,16 @@ export function GuardianStudentsPage({
   const c = progressCopy(locale)
   const g = c.guardian
   const day = dayFormat(locale)
+  const studied = (on: string | null) => {
+    if (!on) return g.never
+    const ago = (days: number) =>
+      day(new Date(Date.now() - days * 864e5).toISOString())
+    return day(on) === ago(0)
+      ? g.today
+      : day(on) === ago(1)
+        ? g.yesterday
+        : g.last(day(on))
+  }
   const students = useLoad(
     'students',
     useCallback(
@@ -53,48 +62,39 @@ export function GuardianStudentsPage({
             {g.noneText}
           </EmptyState>
         ) : (
-          <ul className="grid gap-3 lg:grid-cols-2">
+          <List>
             {students.value.map((student) => (
-              <li key={student.id}>
-                <a
-                  href={`#/student/${student.id}`}
-                  className={`flex h-full items-start gap-4 rounded-2xl border border-line-soft bg-surface p-4 shadow-card transition-colors hover:border-action ${focusRing}`}
-                >
-                  <Avatar name={student.name} />
-                  <span className="min-w-0 grow">
-                    <span className="block text-lg font-semibold break-words">
-                      {student.name}
+              <Row
+                key={student.id}
+                href={`#/student/${student.id}`}
+                lead={<Avatar name={student.name} />}
+                title={
+                  <span className="text-lg font-semibold">{student.name}</span>
+                }
+                note={
+                  <>
+                    {[
+                      student.grade ? c.grade(student.grade) : g.noGrade,
+                      ...(student.nextStep === 'LEARN'
+                        ? []
+                        : [g.steps[student.nextStep]]),
+                    ].join(' · ')}
+                    <span className="block">
+                      {[
+                        studied(student.lastActiveOn),
+                        ...(student.streak ? [c.streak(student.streak)] : []),
+                      ].join(' · ')}
                     </span>
-                    <span className="block text-sm text-ink-soft">
-                      {student.grade ? c.grade(student.grade) : g.noGrade}
-                      {' · '}
-                      {g.steps[student.nextStep]}
-                    </span>
-                    <span className="mt-1 block text-sm text-ink-soft">
-                      {student.lastActiveOn
-                        ? g.last(day(student.lastActiveOn))
-                        : g.never}
-                    </span>
-                    <span className="mt-3 flex flex-wrap gap-2">
-                      {student.streak > 0 && (
-                        <Badge tone="info">{c.streak(student.streak)}</Badge>
-                      )}
-                      {student.alertCount > 0 ? (
-                        <Badge tone="warning">
-                          {g.alertCount(student.alertCount)}
-                        </Badge>
-                      ) : (
-                        student.nextStep === 'LEARN' && (
-                          <Badge tone="success">{g.fine}</Badge>
-                        )
-                      )}
-                    </span>
-                  </span>
-                  <Icon name="next" className="mt-3 size-5 text-ink-soft" />
-                </a>
-              </li>
+                    {student.alertCount > 0 && (
+                      <Badge plain tone="warning">
+                        {g.alertCount(student.alertCount)}
+                      </Badge>
+                    )}
+                  </>
+                }
+              />
             ))}
-          </ul>
+          </List>
         )}
       </section>
     </div>

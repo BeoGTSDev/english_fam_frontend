@@ -1,20 +1,12 @@
-import {
-  AccountPage,
-  AccountsPage,
-  MyAccountPage,
-} from '../../features/accounts'
-import {
-  AssessmentReviewPage,
-  StudentAssessmentPage,
-} from '../../features/assessment'
-import { CurriculumPage, PlacementQuestionsPage } from '../../features/content'
-import { AdminHomePage, StudentHomePage } from '../../features/home'
+import { lazy } from 'react'
+import { MyAccountPage } from '../../features/accounts'
+import { StudentAssessmentPage } from '../../features/assessment'
+import { StudentHomePage } from '../../features/home'
 import {
   LearningPathPage,
   LessonPage,
   ReviewPage,
 } from '../../features/learning'
-import { ChangesPage, OperationsPage } from '../../features/operations'
 import {
   GoalRow,
   GuardianStudentPage,
@@ -22,13 +14,26 @@ import {
   StudentProgressPage,
 } from '../../features/progress'
 import {
-  AdminLessonsPage,
   GuardianWritingPage,
   StudentWritingPage,
   WritingTaskPage,
 } from '../../features/writing'
 import { WordGamePage, WordPracticePage, WordsPage } from '../../features/words'
 import type { AppRole, AppRouteDefinition, RouteContext } from './route.types'
+
+/** Loads apart from the rest: students and parents never download it. */
+const adminPage = (name: keyof typeof import('./admin-pages')) =>
+  lazy(async () => ({ default: (await import('./admin-pages'))[name] }))
+
+const AccountPage = adminPage('AccountPage')
+const AccountsPage = adminPage('AccountsPage')
+const AdminHomePage = adminPage('AdminHomePage')
+const AdminLessonsPage = adminPage('AdminLessonsPage')
+const AssessmentReviewPage = adminPage('AssessmentReviewPage')
+const ChangesPage = adminPage('ChangesPage')
+const CurriculumPage = adminPage('CurriculumPage')
+const OperationsPage = adminPage('OperationsPage')
+const PlacementQuestionsPage = adminPage('PlacementQuestionsPage')
 
 const profile = { en: 'My profile', vi: 'Hồ sơ của tôi' }
 const home = { en: 'Home', vi: 'Trang chủ' }

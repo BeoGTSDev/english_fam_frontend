@@ -13,6 +13,9 @@ if (!root) {
   throw new Error('Root element not found')
 }
 
+// A page left open while a newer version went online asks for files that are gone.
+window.addEventListener('vite:preloadError', () => window.location.reload())
+
 startTheme()
 createRoot(root).render(
   <StrictMode>

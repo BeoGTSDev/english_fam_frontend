@@ -1,19 +1,28 @@
 import { useEffect, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
-import { languageOf } from '../../../shared/i18n/language'
+import { Confirm } from '../../../shared/ui/Confirm'
 import { List, Row } from '../../../shared/ui/List'
 import {
+  BackLink,
+  Badge,
   Button,
-  Card,
+  buttonClass,
   EmptyState,
   Field,
   fieldClass,
-  focusRing,
   PageHeader,
 } from '../../../shared/ui/ui'
-import { assessmentCopy, type AssessmentCopy } from '../assessment.copy'
-import { ErrorNotice, ResultSummary } from '../components/AssessmentParts'
+import { assessmentCopy } from '../assessment.copy'
+import type { AssessmentReview } from '../assessment.types'
+import {
+  ErrorNotice,
+  hasLevel,
+  SkillLevels,
+} from '../components/AssessmentParts'
 import { useAssessmentReviewController } from '../hooks/useAssessmentController'
+
+type Action = AssessmentReview['reviews'][number]['action']
+const more = `${buttonClass('soft')} cursor-pointer list-none [&::-webkit-details-marker]:hidden`
 
 export function AssessmentReviewPage({
   request,
@@ -23,10 +32,32 @@ export function AssessmentReviewPage({
   locale: string
 }) {
   const c = assessmentCopy(locale)
-  const state = useAssessmentReviewController(request),
-    [reason, setReason] = useState(''),
-    [reference, setReference] = useState('')
-  useEffect(() => setReason(''), [state.detail?.session_id])
+  const state = useAssessmentReviewController(request)
+  const [reference, setReference] = useState('')
+  const { detail } = state
+  if (detail)
+    return (
+      <section
+        aria-label={detail.student_name}
+        className="max-w-2xl space-y-5"
+        aria-busy={state.busy}
+      >
+        <BackLink
+          href="#/assessment-review"
+          text={c.back}
+          onClick={state.close}
+        />
+        <PageHeader title={detail.student_name} />
+        <ErrorNotice error={state.error} c={c} />
+        <Case
+          key={detail.session_id}
+          detail={detail}
+          state={state}
+          c={c}
+          locale={locale}
+        />
+      </section>
+    )
   return (
     <section
       aria-label={c.reviewTitle}
@@ -58,7 +89,7 @@ export function AssessmentReviewPage({
               key={item.session_id}
               title={item.student_name}
               label={`${c.open}: ${item.student_name}`}
-              disabled={state.busy || !!state.pending}
+              disabled={state.busy}
               onClick={() => void state.open(item.session_id)}
             />
           ))}
@@ -73,163 +104,10 @@ export function AssessmentReviewPage({
           {c.more}
         </Button>
       )}
-      {state.detail && (
-        <Card className="space-y-4">
-          <ResultSummary
-            result={state.detail}
-            title={state.detail.student_name}
-            c={c}
-          />
-          <p>
-            {c.integrityScore}:{' '}
-            <span className="font-semibold">
-              {state.detail.integrity_score}/100
-            </span>
-          </p>
-          {state.detail.reviews.length > 0 && (
-            <details>
-              <summary className="cursor-pointer font-medium">
-                {c.history}
-              </summary>
-              <ol className="mt-3 space-y-3">
-                {state.detail.reviews.map((review, index) => (
-                  <li
-                    key={`${review.created_at}-${index}`}
-                    className="rounded-lg bg-canvas p-3 text-sm"
-                  >
-                    <p className="font-medium">
-                      {review.action === 'verify'
-                        ? c.verify
-                        : review.action === 'invalidate'
-                          ? c.invalidate
-                          : c.authorize}{' '}
-                      · {review.reviewer_name}
-                    </p>
-                    <time dateTime={review.created_at}>
-                      {new Date(review.created_at).toLocaleString(
-                        languageOf(locale) === 'vi' ? 'vi-VN' : 'en-GB',
-                      )}
-                    </time>
-                    <p className="mt-2 whitespace-pre-wrap">{review.reason}</p>
-                  </li>
-                ))}
-              </ol>
-            </details>
-          )}
-          {state.detail.events.length > 0 && (
-            <details>
-              <summary className="cursor-pointer font-medium">
-                {c.eventCount}: {state.detail.events.length}
-              </summary>
-              <ul className="mt-3 space-y-2">
-                {state.detail.events.map((event, index) => (
-                  <li
-                    key={`${event.event_type}-${event.received_at}-${index}`}
-                    className="rounded-lg bg-canvas p-3 text-sm"
-                  >
-                    <span>
-                      {c.events[
-                        event.event_type as keyof AssessmentCopy['events']
-                      ] ?? c.eventCount}
-                    </span>
-                    <time className="ml-2" dateTime={event.received_at}>
-                      {new Date(event.received_at).toLocaleString(
-                        languageOf(locale) === 'vi' ? 'vi-VN' : 'en-GB',
-                      )}
-                    </time>
-                    {!event.scorable && (
-                      <span className="ml-2">· {c.excluded}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-          {(state.error || state.pending) && (
-            <Button
-              kind="secondary"
-              disabled={state.busy}
-              onClick={() => void state.open(state.detail!.session_id)}
-            >
-              {c.retry}
-            </Button>
-          )}
-          <p className="text-sm text-ink-soft">{c.reviewWarning}</p>
-          <Field label={c.reason}>
-            <textarea
-              value={state.pending?.reason ?? reason}
-              onChange={(e) => setReason(e.target.value)}
-              maxLength={1000}
-              disabled={state.busy || !!state.pending}
-              rows={3}
-              className={fieldClass}
-            />
-          </Field>
-          <div className="flex flex-wrap gap-3">
-            {state.pending ? (
-              <Button
-                disabled={state.busy}
-                onClick={() =>
-                  void state.review(
-                    state.pending!.action,
-                    state.pending!.reason,
-                  )
-                }
-              >
-                {c.saveRetry}
-              </Button>
-            ) : (
-              <>
-                <Button
-                  disabled={
-                    state.busy ||
-                    !reason.trim() ||
-                    state.detail.status !== 'FLAGGED_FOR_REVIEW' ||
-                    state.detail.domains.some((d) => !d.coverage_complete)
-                  }
-                  onClick={() => void state.review('verify', reason.trim())}
-                >
-                  {c.verify}
-                </Button>
-                <Button
-                  kind="secondary"
-                  disabled={
-                    state.busy ||
-                    !reason.trim() ||
-                    state.detail.status !== 'FLAGGED_FOR_REVIEW'
-                  }
-                  onClick={() => void state.review('invalidate', reason.trim())}
-                >
-                  {c.invalidate}
-                </Button>
-                <Button
-                  kind="secondary"
-                  disabled={
-                    state.busy ||
-                    !reason.trim() ||
-                    !['FLAGGED_FOR_REVIEW', 'INVALIDATED'].includes(
-                      state.detail.status,
-                    )
-                  }
-                  onClick={() =>
-                    void state.review('authorize-retest', reason.trim())
-                  }
-                >
-                  {c.authorize}
-                </Button>
-              </>
-            )}
-          </div>
-        </Card>
-      )}
       <details>
-        <summary
-          className={`inline-flex min-h-11 cursor-pointer items-center rounded-lg text-sm text-ink-soft ${focusRing}`}
-        >
-          {c.openByReference}
-        </summary>
+        <summary className={more}>{c.openByReference}</summary>
         <form
-          className="flex items-end gap-3"
+          className="mt-3 flex items-end gap-3"
           onSubmit={(event) => {
             event.preventDefault()
             void state.open(reference.trim())
@@ -253,5 +131,177 @@ export function AssessmentReviewPage({
         </form>
       </details>
     </section>
+  )
+}
+
+/** One test: what it says, what speaks against it, and what to decide. */
+function Case({
+  detail,
+  state,
+  c,
+  locale,
+}: {
+  detail: AssessmentReview
+  state: ReturnType<typeof useAssessmentReviewController>
+  c: ReturnType<typeof assessmentCopy>
+  locale: string
+}) {
+  const [reason, setReason] = useState('')
+  const [asking, setAsking] = useState(false)
+  useEffect(() => {
+    setReason('')
+    setAsking(false)
+  }, [detail.status])
+  const known = detail.domains.filter(hasLevel).length
+  const signs = detail.events.filter((event) => event.scorable).length
+  const flagged = detail.status === 'FLAGGED_FOR_REVIEW'
+  const all =
+    known > 0 && detail.domains.every((item) => item.coverage_complete)
+  const choices: Action[] = [
+    ...(flagged && all ? (['verify'] as const) : []),
+    ...(flagged || detail.status === 'INVALIDATED'
+      ? (['authorize-retest'] as const)
+      : []),
+    ...(flagged ? (['invalidate'] as const) : []),
+  ]
+  const time = (at: string) =>
+    new Date(at).toLocaleString(locale, {
+      dateStyle: 'short',
+      timeStyle: 'short',
+    })
+  const decide = (action: Action) => void state.review(action, reason.trim())
+  return (
+    <>
+      <div className="space-y-1">
+        <p>
+          <Badge
+            plain
+            tone={
+              flagged
+                ? 'warning'
+                : detail.status === 'VERIFIED'
+                  ? 'success'
+                  : 'neutral'
+            }
+          >
+            {c.adminStates[detail.status] ?? c.adminStates.other}
+          </Badge>
+        </p>
+        <p>
+          {known ? c.someLevels(known, detail.domains.length) : c.noLevels}{' '}
+          {signs ? c.signs(signs, detail.integrity_score) : c.noSigns}
+          {detail.timed_out && ` ${c.timeout}`}
+        </p>
+      </div>
+      <SkillLevels result={detail} c={c} />
+      {state.pending ? (
+        <Button
+          disabled={state.busy}
+          onClick={() =>
+            void state.review(state.pending!.action, state.pending!.reason)
+          }
+        >
+          {c.saveRetry}
+        </Button>
+      ) : (
+        choices.length > 0 && (
+          <form
+            className="space-y-5"
+            onSubmit={(event) => {
+              event.preventDefault()
+              const { submitter } = event.nativeEvent as SubmitEvent
+              const action = (submitter as HTMLButtonElement).value as Action
+              if (!reason.trim()) return
+              if (action === 'invalidate') setAsking(true)
+              else decide(action)
+            }}
+          >
+            <Field label={c.reason}>
+              <textarea
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+                required
+                maxLength={1000}
+                disabled={state.busy}
+                rows={2}
+                className={fieldClass}
+              />
+            </Field>
+            {asking ? (
+              <Confirm
+                danger
+                question={c.confirmInvalidate}
+                yes={c.choices.invalidate[0]!}
+                no={c.cancel}
+                busy={state.busy}
+                onCancel={() => setAsking(false)}
+                onConfirm={() => decide('invalidate')}
+              />
+            ) : (
+              <ul className="space-y-4">
+                {choices.map((action, index) => (
+                  <li
+                    key={action}
+                    className={
+                      action === 'invalidate'
+                        ? 'border-t border-line pt-4'
+                        : undefined
+                    }
+                  >
+                    <Button
+                      type="submit"
+                      value={action}
+                      kind={
+                        action === 'invalidate'
+                          ? 'danger'
+                          : index === 0
+                            ? 'primary'
+                            : 'secondary'
+                      }
+                      className="w-full sm:w-auto sm:min-w-52"
+                      disabled={state.busy}
+                    >
+                      {c.choices[action][0]}
+                    </Button>
+                    <p className="mt-1.5 text-sm text-ink-soft">
+                      {c.choices[action][1]}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </form>
+        )
+      )}
+      {detail.reviews.length > 0 && (
+        <section className="space-y-3">
+          <h3 className="text-lg font-semibold">{c.history}</h3>
+          <List>
+            {detail.reviews.map((review) => (
+              <Row
+                key={review.created_at}
+                title={c.choices[review.action][0]}
+                note={`${review.reviewer_name} · ${time(review.created_at)} · ${review.reason}`}
+              />
+            ))}
+          </List>
+        </section>
+      )}
+      <details>
+        <summary className={more}>{c.technical}</summary>
+        <div className="mt-3 space-y-2 text-sm text-ink-soft">
+          <p className="break-all">
+            {c.reference}: {detail.session_id}
+          </p>
+          {detail.events.map((event, index) => (
+            <p key={`${event.received_at}-${index}`}>
+              {time(event.received_at)} ·{' '}
+              {c.events[event.event_type as keyof typeof c.events] ??
+                event.event_type}
+            </p>
+          ))}
+        </div>
+      </details>
+    </>
   )
 }

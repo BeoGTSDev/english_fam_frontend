@@ -26,7 +26,7 @@ export function LessonBody({
             {section.examples.map((example) => (
               <li
                 key={example.en}
-                className="flex items-center gap-3 rounded-xl border-l-4 border-action bg-brand-subtle px-4 py-3"
+                className="flex items-center gap-3 rounded-xl bg-brand-subtle py-2 pr-2 pl-4"
               >
                 <div className="min-w-0 grow">
                   <p lang="en" className="font-semibold">

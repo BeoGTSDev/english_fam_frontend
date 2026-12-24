@@ -8,7 +8,7 @@ import { Select } from '../../../shared/ui/Select'
 import { Listen } from '../../../shared/ui/Speak'
 import {
   Alert,
-  Badge,
+  Button,
   Card,
   EmptyState,
   LoadFailed,
@@ -24,6 +24,7 @@ import { areas, type Area, type Question } from '../content.types'
 
 // Small groups keep the count moving; the server accepts at most 100.
 const groupSize = 16
+const screenful = 30
 
 export function PlacementQuestionsPage({
   request,
@@ -36,13 +37,15 @@ export function PlacementQuestionsPage({
   const q = c.questions
   const language = languageOf(locale)
   const api = useMemo(() => createContentApi(request), [request])
-  const [area, setArea] = useState<Area>('VOC')
+  const [area, setArea] = useState<Area | 'ALL'>('ALL')
   const [level, setLevel] = useState(0)
   const [waitingOnly, setWaitingOnly] = useState(true)
+  const [length, setLength] = useState(screenful)
   const questions = useLoad(
     area,
     useCallback(
-      (signal: AbortSignal) => api.placementQuestions(area, signal),
+      (signal: AbortSignal) =>
+        api.placementQuestions(area === 'ALL' ? null : area, signal),
       [api, area],
     ),
   )
@@ -104,12 +107,15 @@ export function PlacementQuestionsPage({
         <Select
           hideLabel
           label={q.area}
-          options={areas.map((item) => ({
+          options={(['ALL', ...areas] as const).map((item) => ({
             value: item,
             text: c.area[item] ?? item,
           }))}
           value={area}
-          onChange={setArea}
+          onChange={(value) => {
+            setArea(value)
+            setLength(screenful)
+          }}
         />
         <LevelFilter
           c={c}
@@ -132,21 +138,26 @@ export function PlacementQuestionsPage({
               />
             )}
             <ol className="space-y-3">
-              {shown.map((item) => (
+              {shown.slice(0, length).map((item) => (
                 <li key={item.versionId}>
                   <Card>
-                    <div className="mb-3 flex flex-wrap gap-2">
-                      <Badge tone="info">
-                        {c.level} {item.level}
-                      </Badge>
-                      <Badge tone={isApproved(item) ? 'success' : 'warning'}>
-                        {c.status[isApproved(item) ? 'APPROVED' : item.status]}
-                      </Badge>
-                      <span className="text-sm text-ink-soft">
-                        {item.skills.map((skill) => skill[language]).join(', ')}
-                      </span>
-                    </div>
-                    <p lang="en" className="font-medium whitespace-pre-line">
+                    <p className="mb-2 text-sm text-ink-soft">
+                      {[
+                        `${c.level} ${item.level}`,
+                        ...item.skills.map((skill) => skill[language]),
+                        ...(waitingOnly
+                          ? []
+                          : [
+                              c.status[
+                                isApproved(item) ? 'APPROVED' : item.status
+                              ],
+                            ]),
+                      ].join(' · ')}
+                    </p>
+                    <p
+                      lang="en"
+                      className="mb-2 font-medium whitespace-pre-line"
+                    >
                       {item.text}
                     </p>
                     {item.listen && (
@@ -163,11 +174,24 @@ export function PlacementQuestionsPage({
                 </li>
               ))}
             </ol>
+            {shown.length > length && (
+              <Button kind="soft" onClick={() => setLength(length + screenful)}>
+                {c.more(Math.min(screenful, shown.length - length))}
+              </Button>
+            )}
           </>
         ) : (
-          <EmptyState icon="check" title={q.none}>
-            {q.noneHint}
-          </EmptyState>
+          <>
+            <EmptyState
+              icon="check"
+              title={area === 'ALL' && !level ? q.allDone : q.none}
+            />
+            {waitingOnly && (
+              <Button kind="secondary" onClick={() => setWaitingOnly(false)}>
+                {q.seeAll}
+              </Button>
+            )}
+          </>
         )
       ) : questions.failed ? (
         <LoadFailed message={c.failed} retry={c.retry} onRetry={refresh} />
