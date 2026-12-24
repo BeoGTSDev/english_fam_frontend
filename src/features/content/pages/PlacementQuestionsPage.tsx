@@ -154,7 +154,10 @@ export function PlacementQuestionsPage({
                             ]),
                       ].join(' · ')}
                     </p>
-                    <p lang="en" className="font-medium whitespace-pre-line">
+                    <p
+                      lang="en"
+                      className="mb-2 font-medium whitespace-pre-line"
+                    >
                       {item.text}
                     </p>
                     {item.listen && (

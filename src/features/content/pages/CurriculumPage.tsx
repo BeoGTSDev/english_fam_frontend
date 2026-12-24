@@ -39,12 +39,6 @@ export function CurriculumPage({
   const version = versions.value?.[0]
   const grade = version?.grades[gradeIndex]
   const draft = version?.status === 'DRAFT'
-  /** The goals of the grade under the skills they belong to. */
-  const groups = new Map<string, NonNullable<typeof grade>['outcomes']>()
-  for (const outcome of grade?.outcomes ?? []) {
-    const skills = outcome.skills.map((skill) => skill[language]).join(' · ')
-    groups.set(skills, [...(groups.get(skills) ?? []), outcome])
-  }
 
   return (
     <section aria-label={t.title} className="max-w-2xl space-y-4">
@@ -110,16 +104,23 @@ export function CurriculumPage({
           {(grade.number ?? 0) >= 10 && (
             <p className="text-ink-soft">{t.note}</p>
           )}
-          {[...groups].map(([skills, outcomes]) => (
-            <section key={skills} className="space-y-2">
-              <h3 className="font-semibold">{skills}</h3>
-              <List>
-                {outcomes.map((outcome) => (
-                  <Row key={outcome.code} title={outcome.statement[language]} />
-                ))}
-              </List>
-            </section>
-          ))}
+          <List>
+            {grade.outcomes.map((outcome) => (
+              <Row
+                key={outcome.code}
+                title={
+                  <>
+                    <span className="block text-sm font-normal text-ink-soft">
+                      {outcome.skills
+                        .map((skill) => skill[language])
+                        .join(' · ')}
+                    </span>
+                    {outcome.statement[language]}
+                  </>
+                }
+              />
+            ))}
+          </List>
         </>
       ) : versions.value ? (
         <EmptyState icon="book" title={t.empty} />

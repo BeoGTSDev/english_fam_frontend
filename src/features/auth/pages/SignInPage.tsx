@@ -24,10 +24,12 @@ export function SignInPage({
           <button
             type="button"
             lang={other}
+            title={other === 'vi' ? 'Tiếng Việt' : 'English'}
+            aria-label={other === 'vi' ? 'Tiếng Việt' : 'English'}
             className="auth-language-toggle"
             onClick={() => choose(other)}
           >
-            {other === 'vi' ? 'Tiếng Việt' : 'English'}
+            {other.toUpperCase()}
           </button>
         </LoginPage>
       </div>

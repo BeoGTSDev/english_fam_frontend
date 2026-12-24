@@ -53,7 +53,7 @@ function AccountRow({
         {/* The link covers the whole line, below the menu. */}
         <a
           href={`#/account/${account.profile_id}`}
-          className="block truncate font-medium outline-none after:absolute after:inset-0"
+          className="block font-medium break-words outline-none after:absolute after:inset-0"
         >
           {account.display_name}
         </a>

@@ -41,7 +41,9 @@ export function StudentAssessmentPage({
         <>
           <p role="status">
             {c.states[result.status] ?? c.states.other}
-            {result.timed_out && ` ${c.timeout}`}
+            {result.timed_out &&
+              result.status !== 'RETEST_REQUIRED' &&
+              ` ${c.timeout}`}
           </p>
           <SkillLevels result={result} c={c} />
           {result.status === 'RETEST_REQUIRED' ? (

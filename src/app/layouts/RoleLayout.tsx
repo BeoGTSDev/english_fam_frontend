@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { ApprovalProvider } from '../../shared/approvals'
 import { languageOf } from '../../shared/i18n/language'
 import { Dialog } from '../../shared/ui/Dialog'
 import { Icon } from '../../shared/ui/Icon'
-import { Brand, focusRing } from '../../shared/ui/ui'
+import { Brand, focusRing, Loading } from '../../shared/ui/ui'
 import type {
   AppRole,
   AppRouteDefinition,
@@ -20,6 +20,7 @@ const copy = {
     open: 'Open menu',
     close: 'Close menu',
     skip: 'Skip to content',
+    loading: 'Loading…',
     account: 'Account options',
     profile: 'View profile',
     signOut: 'Sign out',
@@ -34,6 +35,7 @@ const copy = {
     open: 'Mở menu',
     close: 'Đóng menu',
     skip: 'Đến nội dung',
+    loading: 'Đang tải…',
     account: 'Tùy chọn tài khoản',
     profile: 'Xem hồ sơ',
     signOut: 'Đăng xuất',
@@ -84,7 +86,11 @@ export function RoleLayout({
     return () => clearTimeout(timer)
   }, [place])
 
-  const page = route.render({ request, locale, displayName, param })
+  const page = (
+    <Suspense fallback={<Loading label={c.loading} />}>
+      {route.render({ request, locale, displayName, param })}
+    </Suspense>
+  )
   const menu = (
     <div className="flex grow flex-col">
       <nav aria-label={c.menu} className="divide-y divide-line-soft">

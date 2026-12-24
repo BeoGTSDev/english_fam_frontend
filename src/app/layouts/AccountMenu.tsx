@@ -27,12 +27,12 @@ export function AccountMenu({
 }) {
   return (
     <div
-      className={`flex items-center gap-3 rounded-xl p-2 ${current ? 'bg-brand-subtle' : ''}`}
+      className={`flex items-center gap-2.5 rounded-xl py-2 pl-2 ${current ? 'bg-brand-subtle' : ''}`}
     >
       <Avatar name={name} />
       <div className="min-w-0 grow leading-tight">
         <p className="sr-only">{`${c.signedIn} ${name}.`}</p>
-        <p aria-hidden="true" className="truncate font-semibold">
+        <p aria-hidden="true" className="text-[15px] font-semibold break-words">
           {name}
         </p>
         <p className="truncate text-sm text-ink-soft">{role}</p>

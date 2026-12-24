@@ -30,7 +30,7 @@ function Exercises({
             key={item.id}
             className="rounded-2xl border border-line-soft p-4 sm:p-5"
           >
-            <p lang="en" className="font-medium whitespace-pre-line">
+            <p lang="en" className="mb-2 font-medium whitespace-pre-line">
               {index + 1}. {item.text}
             </p>
             {item.listen && (
