@@ -39,7 +39,14 @@ export function AccountPage({
     [api, param],
   )
   const found = useLoad(param, load)
-  const actions = useAccountActions({ api, onDone: found.reload, c })
+  const actions = useAccountActions({
+    api,
+    onDone: (action) => {
+      if (action === 'erase') window.location.hash = '#/accounts'
+      else found.reload()
+    },
+    c,
+  })
   const edit = useCommand((error) => errorMessage(error, c))
   const [editing, setEditing] = useState(false)
   // A new password or name changes what the sign-in card may still show.

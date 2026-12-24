@@ -3,6 +3,7 @@ import { Avatar, Card, PageHeader } from '../../../shared/ui/ui'
 import { accountsCopy } from '../accounts.copy'
 import type { AccountRole } from '../accounts.types'
 import { ChangePassword } from '../components/ChangePassword'
+import { DeletionCode } from '../components/DeletionCode'
 
 /** The signed-in administrator's or guardian's own details. */
 export function MyAccountPage({
@@ -28,6 +29,7 @@ export function MyAccountPage({
         </div>
       </Card>
       <ChangePassword request={request} locale={locale} role={role} />
+      {role === 'ADMIN' && <DeletionCode request={request} locale={locale} />}
     </section>
   )
 }
