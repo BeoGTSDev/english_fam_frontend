@@ -54,13 +54,13 @@ export function StudentProgressPage({
             language={language}
             c={c}
           />
-          <ResultsSection results={all.value.results} locale={locale} c={c} />
-          <AbilitySection ability={all.value.ability} c={c} />
           <CoverageSection
             coverage={all.value.coverage}
             language={language}
             c={c}
           />
+          <ResultsSection results={all.value.results} locale={locale} c={c} />
+          <AbilitySection ability={all.value.ability} c={c} />
         </>
       ) : all.failed ? (
         <LoadFailed message={c.failed} retry={c.retry} onRetry={all.reload} />

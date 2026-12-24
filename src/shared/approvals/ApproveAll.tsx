@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Confirm } from '../ui/Confirm'
-import { Button } from '../ui/ui'
+import { Button, EmptyState } from '../ui/ui'
 
 /** Approves everything on screen after one more question. */
 export function ApproveAll({
@@ -31,8 +31,30 @@ export function ApproveAll({
       }}
     />
   ) : (
-    <Button className="w-full" onClick={() => setAskedFor(question)}>
+    <Button kind="soft" icon="check" onClick={() => setAskedFor(question)}>
       {label}
     </Button>
+  )
+}
+
+/** Everything in this choice is approved. */
+export function NothingWaiting({
+  title,
+  seeAll,
+  onSeeAll,
+}: {
+  title: string
+  seeAll: string
+  /** Left out when everything is already shown. */
+  onSeeAll?: () => void
+}) {
+  return (
+    <EmptyState icon="check" title={title}>
+      {onSeeAll && (
+        <Button kind="soft" className="mt-2" onClick={onSeeAll}>
+          {seeAll}
+        </Button>
+      )}
+    </EmptyState>
   )
 }

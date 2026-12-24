@@ -39,7 +39,7 @@ export function ActivityCard({
     setBusy(false)
   }
   return (
-    <Card className="space-y-4 p-4">
+    <Card className="space-y-4">
       <div className="flex items-center gap-3">
         <span
           className={`grid size-10 shrink-0 place-items-center rounded-xl ${activity.streak ? 'bg-warning-soft text-warning' : 'bg-hover text-ink-soft'}`}

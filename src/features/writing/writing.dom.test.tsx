@@ -165,6 +165,7 @@ test('a parent answers all five questions before sending', async () => {
     {
       ...piece('SUBMITTED', 'My cat is red'),
       student_name: 'Lan',
+      submitted_at: '2026-12-20T10:00:00Z',
       task: { ...task(), sample_answer: 'This is my cat.' },
     },
   ]
@@ -187,10 +188,8 @@ test('a parent answers all five questions before sending', async () => {
   const answers = screen.getAllByLabelText('Well done')
   expect(answers).toHaveLength(5)
   for (const answer of answers.slice(1)) await userEvent.click(answer)
-  expect(button('Answer all five questions first')).toHaveProperty(
-    'disabled',
-    true,
-  )
+  screen.getByText('1 question left')
+  expect(button('Send the marks')).toHaveProperty('disabled', true)
   await userEvent.click(screen.getAllByLabelText('Partly')[0]!)
   await userEvent.click(button('Send the marks'))
   await screen.findByText('Done. Lan can see the marks now.')

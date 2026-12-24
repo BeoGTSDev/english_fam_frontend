@@ -11,6 +11,7 @@ import {
   focusRing,
   LoadFailed,
   Loading,
+  PageHeader,
 } from '../../../shared/ui/ui'
 import { LessonBody } from '../../content'
 import { createLearningApi, type LearningApi } from '../api/learning-api'
@@ -166,23 +167,21 @@ export function LessonPage({
       </div>
     )
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="space-y-6">
       <div>
         {back}
-        <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-          {lesson.value.title[language]}
-        </h2>
-        {step === 0 && (
-          <p className="mt-2 text-ink-soft">{lesson.value.summary[language]}</p>
-        )}
+        <PageHeader
+          title={lesson.value.title[language]}
+          intro={step === 0 ? lesson.value.summary[language] : undefined}
+        />
       </div>
       <nav aria-label={c.lesson.stepsLabel}>
-        <ol className="grid grid-cols-3 gap-1 rounded-xl bg-hover p-1">
+        <ol className="grid grid-cols-3 gap-1 rounded-xl bg-hover p-1 sm:max-w-lg">
           {c.lesson.steps.map((name, index) => {
             const locked = index > 0 && !done
             const style = `flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-2 font-medium whitespace-nowrap ${
               index === step
-                ? 'bg-surface text-action-hover shadow-card'
+                ? 'bg-raised text-action-hover shadow-card'
                 : 'text-ink-soft'
             }`
             return (

@@ -13,7 +13,7 @@ export function WordLine({
   c: WordsCopy
 }) {
   return (
-    <li className="flex items-center gap-3 px-4 py-2.5">
+    <li className="flex items-center gap-3 px-[var(--row-x,1rem)] py-2.5">
       <span
         aria-hidden="true"
         className="w-10 shrink-0 text-center text-[2rem] leading-none"

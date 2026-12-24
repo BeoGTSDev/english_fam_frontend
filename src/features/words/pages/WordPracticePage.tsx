@@ -40,7 +40,7 @@ export function WordPracticePage({
   const [readRound, setReadRound] = useState('')
   const fresh = cards?.filter((card) => card.isNew) ?? []
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div>
       <BackLink href="#/words" text={c.back} />
       {load.failed ? (
         <LoadFailed message={c.failed} retry={c.retry} onRetry={load.reload} />
@@ -51,7 +51,7 @@ export function WordPracticePage({
           {c.doneText}
         </EmptyState>
       ) : fresh.length > 0 && readRound !== round ? (
-        <>
+        <div className="space-y-4">
           <PageHeader title={c.newWords} intro={c.newText} />
           <List>
             {fresh.map((card) => (
@@ -67,7 +67,7 @@ export function WordPracticePage({
           >
             {c.ready}
           </Button>
-        </>
+        </div>
       ) : (
         <QuestionRun
           key={round}

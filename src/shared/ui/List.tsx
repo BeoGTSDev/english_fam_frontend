@@ -1,6 +1,6 @@
-import { useId, type ReactNode, type Ref } from 'react'
+import { useId, useState, type ReactNode, type Ref } from 'react'
 import { Icon } from './Icon'
-import { insetRing } from './ui'
+import { Button, insetRing } from './ui'
 
 /** Rows that belong together, in one card with thin lines between them. */
 export function List({
@@ -16,11 +16,66 @@ export function List({
   const Tag = ordered ? 'ol' : 'ul'
   return (
     <Tag
-      className={`divide-y divide-line-soft ${plain ? '[--row-x:0px]' : 'rounded-2xl *:first:rounded-t-2xl *:last:rounded-b-2xl border border-line-soft bg-surface shadow-card'}`}
+      className={`divide-y divide-line-soft ${plain ? '[--row-x:0px]' : 'rounded-2xl *:first:rounded-t-2xl *:last:rounded-b-2xl border border-line-soft bg-surface sm:[--row-x:1.25rem]'}`}
     >
       {children}
     </Tag>
   )
+}
+
+/** The first ones, and the rest on demand. */
+export function FirstFew<T>({
+  items,
+  few,
+  more,
+  children,
+}: {
+  items: readonly T[]
+  few: number
+  /** Says how many are left. */
+  more: (left: number) => string
+  children: (shown: readonly T[]) => ReactNode
+}) {
+  const [all, setAll] = useState(false)
+  return (
+    <div>
+      {children(all ? items : items.slice(0, few))}
+      {!all && items.length > few && (
+        <Button
+          kind="soft"
+          icon="down"
+          className="mt-3"
+          onClick={() => setAll(true)}
+        >
+          {more(items.length - few)}
+        </Button>
+      )}
+    </div>
+  )
+}
+
+/** One list for each group, such as a level, in the order they come. */
+export function Groups<T>({
+  items,
+  by,
+  children,
+}: {
+  items: readonly T[]
+  /** The heading an item belongs under. */
+  by: (item: T) => string
+  children: (item: T) => ReactNode
+}) {
+  const groups = new Map<string, T[]>()
+  for (const item of items)
+    groups.set(by(item), [...(groups.get(by(item)) ?? []), item])
+  return [...groups].map(([name, members]) => (
+    <section key={name} className="space-y-2">
+      <h3 className="font-semibold text-ink-soft">
+        {name} · {members.length}
+      </h3>
+      <List>{members.map(children)}</List>
+    </section>
+  ))
 }
 
 interface RowProps {
@@ -65,7 +120,7 @@ export function Row({
   const opens = href !== undefined || onClick !== undefined
   const style =
     'flex min-h-14 w-full items-center gap-3 px-[var(--row-x,1rem)] py-2.5 text-left'
-  const active = `${style} rounded-[inherit] transition-colors hover:bg-hover active:bg-track disabled:opacity-60 ${insetRing}`
+  const active = `${style} rounded-[inherit] transition-colors hover:bg-hover active:bg-track ${insetRing}`
   const content = (
     <>
       {lead}

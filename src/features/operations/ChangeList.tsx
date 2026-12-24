@@ -17,9 +17,12 @@ const byDay = (groups: ChangeGroup[]) =>
     return days
   }, [])
 
+/** Its title says how many things were changed. */
+const counted = (group: ChangeGroup, c: OperationsCopy) =>
+  Boolean(c.actions[group.action]?.includes('{n}'))
 /** One change to one person has already been said in its line. */
 const opens = (group: ChangeGroup, c: OperationsCopy) =>
-  group.items > 1 || Boolean(c.actions[group.action]?.includes('{n}'))
+  group.items > 1 || counted(group, c)
 
 /** What was changed, day by day, along one line of time. */
 export function ChangeList({
@@ -51,6 +54,9 @@ export function ChangeList({
             note={
               <>
                 {personName(c, group.actor)}
+                {group.items > 1 &&
+                  !counted(group, c) &&
+                  ` · ${c.times(group.items)}`}
                 {!group.succeeded && (
                   <span className="font-medium text-danger">
                     {' · '}
@@ -62,7 +68,7 @@ export function ChangeList({
             end={
               <time
                 dateTime={group.lastAt}
-                className="shrink-0 self-start text-sm leading-6 text-ink-soft tabular-nums"
+                className={`shrink-0 self-start text-sm leading-6 text-ink-soft tabular-nums ${open && !opens(group, c) ? 'mr-8' : ''}`}
               >
                 {format.time(group.lastAt)}
               </time>

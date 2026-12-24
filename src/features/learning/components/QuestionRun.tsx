@@ -35,12 +35,15 @@ export function QuestionRun({
   const attempt = useRef<{ answer: string; id: string } | null>(null)
   const place = useRef<HTMLParagraphElement>(null)
   const next = useRef<HTMLDivElement>(null)
+  const text = useRef<HTMLDivElement>(null)
   const question = questions[index]
   useEffect(() => {
     if (index > 0) place.current?.focus()
   }, [index])
   useEffect(() => {
-    if (feedback) next.current?.querySelector('button')?.focus()
+    if (!feedback) return
+    next.current?.querySelector('button')?.focus({ preventScroll: true })
+    text.current?.scrollIntoView?.({ block: 'end', behavior: 'smooth' })
   }, [feedback])
 
   if (!question) {
@@ -100,7 +103,7 @@ export function QuestionRun({
           if (selected && !busy && !feedback) void check(selected)
         }}
       >
-        <div aria-live="polite">
+        <div ref={text} aria-live="polite" className="max-sm:scroll-mb-24">
           <ChoiceQuestion
             key={question.id}
             question={question}
@@ -117,7 +120,11 @@ export function QuestionRun({
             <Alert tone="danger">{error}</Alert>
           </div>
         )}
-        <div ref={next} className="mt-6">
+        <div
+          ref={next}
+          // On phones it stays in reach below a long question.
+          className="mt-3 bg-surface py-3 max-sm:sticky max-sm:bottom-0 max-sm:-mb-4 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-0"
+        >
           {feedback ? (
             <Button
               className="w-full sm:w-auto"

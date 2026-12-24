@@ -7,6 +7,7 @@ import { Icon } from '../../../shared/ui/Icon'
 import {
   BackLink,
   Card,
+  givenName,
   LoadFailed,
   Loading,
   PageHeader,
@@ -85,7 +86,7 @@ export function GuardianStudentPage({
       .filter((quiz) => !quiz.passed)
       .map((quiz) => ({
         warning: true,
-        text: g.failedTest(quiz.title[language]),
+        text: g.failedTest(quiz.title[language], givenName(overview.name)),
       })),
   ]
   return (
@@ -97,34 +98,40 @@ export function GuardianStudentPage({
           intro={`${overview.grade ? gradeName(overview.grade, language) : g.noGrade} · ${g.steps[overview.nextStep]}`}
         />
       </div>
-      <section className="space-y-3">
-        <h3 className="text-lg font-semibold">{g.alerts}</h3>
-        {notes.length === 0 ? (
-          <Card className="flex items-center gap-3 p-4">
-            <Icon name="check" className="size-6 text-success" />
-            <p>{g.noAlerts}</p>
-          </Card>
-        ) : (
-          <ul className="space-y-2">
-            {notes.map((note) => (
-              <li
-                key={note.text}
-                className={`flex items-start gap-3 rounded-2xl px-4 py-3 ${note.warning ? 'bg-warning-soft' : 'bg-brand-subtle'}`}
-              >
-                <Icon
-                  name="alert"
-                  className={`mt-0.5 size-5 ${note.warning ? 'text-warning' : 'text-action'}`}
-                />
-                <p>{note.text}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      <WeekSection weeks={weeks} locale={locale} c={c} />
-      <ResultsSection results={results} locale={locale} c={c} />
-      <BadgesSection badges={progress.rewards.badges} earnedOnly c={c} />
-      <AbilitySection ability={ability} c={c} />
+      <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr] lg:gap-8">
+        <div className="min-w-0 space-y-6">
+          <section className="space-y-3">
+            <h3 className="text-lg font-semibold">{g.alerts}</h3>
+            {notes.length === 0 ? (
+              <Card className="flex items-center gap-3">
+                <Icon name="check" className="size-6 text-success" />
+                <p>{g.noAlerts}</p>
+              </Card>
+            ) : (
+              <ul className="space-y-2">
+                {notes.map((note) => (
+                  <li
+                    key={note.text}
+                    className={`flex items-start gap-3 rounded-2xl px-4 py-3 ${note.warning ? 'bg-warning-soft' : 'bg-brand-subtle'}`}
+                  >
+                    <Icon
+                      name="alert"
+                      className={`mt-0.5 size-5 ${note.warning ? 'text-warning' : 'text-action'}`}
+                    />
+                    <p>{note.text}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <WeekSection weeks={weeks} locale={locale} c={c} />
+        </div>
+        <div className="min-w-0 space-y-6">
+          <ResultsSection results={results} locale={locale} c={c} />
+          <BadgesSection badges={progress.rewards.badges} earnedOnly c={c} />
+          <AbilitySection ability={ability} c={c} />
+        </div>
+      </div>
       <SkillsSection folded progress={progress} language={language} c={c} />
       <CoverageSection coverage={coverage} language={language} c={c} />
     </div>

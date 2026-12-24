@@ -1,31 +1,12 @@
 import { useState } from 'react'
 import { languageOf } from '../../../shared/i18n/language'
+import { FirstFew } from '../../../shared/ui/List'
 import { Select } from '../../../shared/ui/Select'
 import { Stats } from '../../../shared/ui/Stats'
-import { Button, Card } from '../../../shared/ui/ui'
+import { Card } from '../../../shared/ui/ui'
 import type { ProgressCopy } from '../progress.copy'
 import type { Both, Week } from '../progress.types'
 import { DayStrip } from './DayStrip'
-
-const few = 3
-
-function Names({ names, c }: { names: string[]; c: ProgressCopy }) {
-  const [all, setAll] = useState(false)
-  return (
-    <>
-      <ul>
-        {(all ? names : names.slice(0, few)).map((name) => (
-          <li key={name}>{name}</li>
-        ))}
-      </ul>
-      {!all && names.length > few && (
-        <Button kind="soft" className="mt-1" onClick={() => setAll(true)}>
-          {c.more(names.length - few)}
-        </Button>
-      )}
-    </>
-  )
-}
 
 /** What a parent wants to know about a week, the current one first. */
 export function WeekSection({
@@ -72,7 +53,17 @@ export function WeekSection({
           />
         </div>
       </div>
-      <Card className="space-y-4 p-4">
+      {week.studyDays > 0 && (
+        <Stats
+          items={[
+            [w.days, `${week.studyDays}/7`],
+            [w.answers, `${week.correct}/${week.answers}`],
+            [w.words, week.words],
+            [w.stars, week.stars],
+          ]}
+        />
+      )}
+      <Card className="space-y-4">
         <DayStrip days={week.days} names={w.dayNames} locale={locale} c={c} />
         {week.studyDays === 0 ? (
           <p className="text-ink-soft">{w.quiet}</p>
@@ -84,30 +75,28 @@ export function WeekSection({
                   <div key={title}>
                     <dt className="text-sm text-ink-soft">{title}</dt>
                     <dd className="font-medium">
-                      <Names
+                      <FirstFew
                         key={week.startsOn}
-                        names={items.map((item) => item[language])}
-                        c={c}
-                      />
+                        items={items}
+                        few={3}
+                        more={c.more}
+                      >
+                        {(shown) => (
+                          <ul>
+                            {shown.map((item) => (
+                              <li key={item.en}>{item[language]}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </FirstFew>
                     </dd>
                   </div>
                 ),
             )}
           </dl>
         )}
-        {week.words > 0 && <p className="font-medium">{w.words(week.words)}</p>}
         {week.texts > 0 && <p className="font-medium">{w.texts(week.texts)}</p>}
       </Card>
-      {week.studyDays > 0 && (
-        <Stats
-          items={[
-            [w.days, `${week.studyDays}/7`],
-            [w.stars, week.stars],
-            [w.lessons, week.lessons.length],
-            [w.answers, `${week.correct}/${week.answers}`],
-          ]}
-        />
-      )}
     </section>
   )
 }

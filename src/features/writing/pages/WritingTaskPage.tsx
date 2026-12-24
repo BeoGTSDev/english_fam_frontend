@@ -64,9 +64,12 @@ export function WritingTaskPage({
         )
       ) : (
         <>
+          {!writing && latest.status === 'SUBMITTED' && detail.hasMarker && (
+            <Alert tone="success">{s.waiting}</Alert>
+          )}
           <Card>
             <TaskText
-              brief={latest?.status === 'MARKED' && !writing}
+              brief={!writing}
               task={detail.task}
               language={language}
               c={c}
@@ -92,12 +95,9 @@ export function WritingTaskPage({
             />
           ) : (
             latest.status === 'SUBMITTED' && (
-              <>
-                {detail.hasMarker && <Alert tone="success">{s.waiting}</Alert>}
-                <Card>
-                  <EnglishText title={s.label} text={latest.body} />
-                </Card>
-              </>
+              <Card>
+                <EnglishText title={s.label} text={latest.body} />
+              </Card>
             )
           )}
           {marked?.marks && (

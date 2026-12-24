@@ -43,7 +43,7 @@ export function PersonPage({
       </div>
       <EditRows words={c}>
         <div
-          className={`grid items-start gap-8 ${columns.length > 1 ? 'lg:grid-cols-2' : ''}`}
+          className={`grid items-start gap-8 ${columns.length > 1 ? 'lg:grid-cols-2' : 'max-w-2xl'}`}
         >
           {columns.map((sections, column) => (
             <div key={sections[0]!.title} className="min-w-0 space-y-8">

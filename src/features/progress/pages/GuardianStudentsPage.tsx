@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
-import { languageOf } from '../../../shared/i18n/language'
+import { dayFormat, languageOf } from '../../../shared/i18n/language'
 import { gradeName } from '../../../shared/i18n/school-grade'
 import { List, Row } from '../../../shared/ui/List'
 import {
@@ -14,7 +14,7 @@ import {
 import { Welcome } from '../../../shared/ui/Welcome'
 import { WaitingToMark } from '../../writing'
 import { assignedStudents } from '../api/progress-api'
-import { dayFormat, progressCopy } from '../progress.copy'
+import { progressCopy } from '../progress.copy'
 
 export function GuardianStudentsPage({
   request,

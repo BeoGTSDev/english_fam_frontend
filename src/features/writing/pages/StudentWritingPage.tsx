@@ -20,6 +20,9 @@ const tones = {
   MARKED: 'success',
 } as const
 
+/** What can still be written comes first. */
+const order = ['DRAFT', null, 'SUBMITTED', 'MARKED']
+
 export function StudentWritingPage({
   request,
   locale,
@@ -38,9 +41,8 @@ export function StudentWritingPage({
     ),
   )
   const own = (task: { grade: number }) => task.grade === tasks.value?.grade
-  // What is already marked comes last.
   const sorted = [...(tasks.value?.tasks ?? [])].sort(
-    (a, b) => Number(a.status === 'MARKED') - Number(b.status === 'MARKED'),
+    (a, b) => order.indexOf(a.status) - order.indexOf(b.status),
   )
   const groups = [
     [s.own, sorted.filter(own)],

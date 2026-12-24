@@ -113,6 +113,7 @@ it('keeps skills, English level and school programme apart', async () => {
   )
   await screen.findAllByText('3 days in a row')
   expect(screen.getByText('Quiz: A and the')).toBeDefined()
+  await user.click(screen.getByRole('button', { name: /^Grammar/ }))
   expect(screen.getByText('75% right · 4 answers')).toBeDefined()
   expect(screen.getByText('Lessons coming later: Speaking.')).toBeDefined()
   expect(screen.getByText('A1.2')).toBeDefined()

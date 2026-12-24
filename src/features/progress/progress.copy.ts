@@ -1,4 +1,4 @@
-import { familyTimeZone, languageOf } from '../../shared/i18n/language'
+import { languageOf } from '../../shared/i18n/language'
 
 const en = {
   title: 'My progress',
@@ -8,6 +8,7 @@ const en = {
   more: (count: number) => `Show ${count} more`,
   streak: (days: number) =>
     days === 1 ? '1 day in a row' : `${days} days in a row`,
+  started: 'Started',
   noStreak: 'Start a new streak today',
   week: 'Last 14 days',
   dayLabel: (date: string, answers: number, lessons: number) =>
@@ -37,9 +38,8 @@ const en = {
   goal: {
     title: 'Daily goal',
     today: 'Today',
-    points: (value: number, goal: number) =>
-      value > goal ? `${value} points` : `${value} of ${goal} points`,
-    reached: 'Goal reached! You earned a star.',
+    points: (value: number, goal: number) => `${value} / ${goal} points`,
+    reached: 'Goal reached!',
     stars: (count: number) => (count === 1 ? '1 star' : `${count} stars`),
     change: 'Change the goal',
     label: 'Points for each day',
@@ -79,14 +79,12 @@ const en = {
     current: 'This week',
     last: 'Last week',
     days: 'Days of study',
-    lessons: 'Lessons finished',
     answers: 'Right answers',
     stars: 'Stars',
     learned: 'Finished',
     texts: (count: number) =>
       count === 1 ? '1 text handed in' : `${count} texts handed in`,
-    words: (count: number) =>
-      count === 1 ? '1 word reviewed' : `${count} words reviewed`,
+    words: 'Words reviewed',
     strong: 'Went well',
     practise: 'Needs practice',
     quiet: 'No study in this week.',
@@ -110,10 +108,10 @@ const en = {
   gradeLabel: 'School grade',
   guardian: {
     hello: 'Hello',
-    list: 'Your students',
+    list: 'Learning at home',
     none: 'No student is linked to you yet',
     noneText: 'Ask the administrator to link a student to your account.',
-    back: 'All students',
+    back: 'Home',
     noGrade: 'School grade not set',
     last: (date: string) => `Last studied on ${date}`,
     today: 'Studied today',
@@ -123,8 +121,8 @@ const en = {
       count === 1 ? '1 thing to notice' : `${count} things to notice`,
     alerts: 'Worth noticing',
     noAlerts: 'Everything is on track. Nothing needs your attention.',
-    failedTest: (title: string) =>
-      `The quiz “${title}” was not passed yet. Reading the lesson once more helps.`,
+    failedTest: (title: string, name: string) =>
+      `The quiz “${title}” was not passed yet. Remind ${name} to read the lesson and try again.`,
     results: 'Latest results',
     noResults: 'No quiz or test yet.',
     placement: 'Placement test',
@@ -183,6 +181,7 @@ const vi: typeof en = {
   retry: 'Thử lại',
   more: (count: number) => `Xem thêm ${count}`,
   streak: (days: number) => `${days} ngày liên tiếp`,
+  started: 'Đã bắt đầu học',
   noStreak: 'Bắt đầu chuỗi ngày học mới từ hôm nay',
   week: '14 ngày gần đây',
   dayLabel: (date: string, answers: number, lessons: number) =>
@@ -212,9 +211,8 @@ const vi: typeof en = {
   goal: {
     title: 'Mục tiêu mỗi ngày',
     today: 'Hôm nay',
-    points: (value: number, goal: number) =>
-      value > goal ? `${value} điểm` : `${value} / ${goal} điểm`,
-    reached: 'Đạt mục tiêu rồi! Bạn được 1 sao.',
+    points: (value: number, goal: number) => `${value} / ${goal} điểm`,
+    reached: 'Đạt mục tiêu rồi!',
     stars: (count: number) => `${count} sao`,
     change: 'Đổi mục tiêu',
     label: 'Số điểm mỗi ngày',
@@ -254,12 +252,11 @@ const vi: typeof en = {
     current: 'Tuần này',
     last: 'Tuần trước',
     days: 'Ngày có học',
-    lessons: 'Bài học xong',
     answers: 'Câu đúng',
     stars: 'Sao',
     learned: 'Đã học xong',
     texts: (count: number) => `${count} bài viết đã nộp`,
-    words: (count: number) => `${count} lượt ôn từ vựng`,
+    words: 'Lượt ôn từ',
     strong: 'Làm tốt',
     practise: 'Cần luyện thêm',
     quiet: 'Tuần này chưa học.',
@@ -283,10 +280,10 @@ const vi: typeof en = {
   gradeLabel: 'Lớp ở trường',
   guardian: {
     hello: 'Xin chào',
-    list: 'Học sinh của bạn',
+    list: 'Cả nhà đang học',
     none: 'Chưa có học sinh nào được gán cho bạn',
     noneText: 'Hãy nhờ quản trị viên gán học sinh vào tài khoản của bạn.',
-    back: 'Tất cả học sinh',
+    back: 'Trang chủ',
     noGrade: 'Chưa đặt lớp',
     last: (date: string) => `Học lần cuối ngày ${date}`,
     today: 'Học hôm nay',
@@ -295,8 +292,8 @@ const vi: typeof en = {
     alertCount: (count: number) => `${count} điều cần để ý`,
     alerts: 'Điều cần để ý',
     noAlerts: 'Mọi thứ đang ổn, không có gì cần bạn để ý.',
-    failedTest: (title: string) =>
-      `Bài kiểm tra “${title}” chưa đạt. Con đọc lại bài rồi làm lại nhé.`,
+    failedTest: (title: string, name: string) =>
+      `Bài kiểm tra “${title}” chưa đạt. Nhắc ${name} đọc lại bài rồi làm lại nhé.`,
     results: 'Kết quả gần đây',
     noResults: 'Chưa có bài kiểm tra nào.',
     placement: 'Bài đầu vào',
@@ -326,11 +323,11 @@ const vi: typeof en = {
       PLACEMENT_UNDER_REVIEW: () =>
         'Quản trị viên cần kiểm tra kết quả đầu vào trước khi mở bài học.',
       NOT_STARTED: () =>
-        'Bài học đã sẵn sàng nhưng con chưa học bài nào. Hãy cùng con học vài phút nhé.',
+        'Bài học đã sẵn sàng nhưng chưa học bài nào. Hãy cùng học vài phút nhé.',
       INACTIVE: (value: number) =>
         `Đã ${value} ngày chưa học. Chỉ cần 10 phút hôm nay là tốt rồi.`,
       LOW_ACCURACY: (value: number) =>
-        `Có ${value} kỹ năng con đang thấy khó. Hãy cùng con đọc lại bài:`,
+        `Có ${value} kỹ năng đang thấy khó. Hãy cùng đọc lại bài:`,
       SKILLS_NEED_REVIEW: (value: number) =>
         `Có ${value} kỹ năng bị quên bớt, cần ôn lại:`,
       REVIEWS_OVERDUE: (value: number) => `Có ${value} câu ôn tập đang chờ.`,
@@ -346,14 +343,3 @@ const vi: typeof en = {
 export type ProgressCopy = typeof en
 export const progressCopy = (locale: string) =>
   languageOf(locale) === 'vi' ? vi : en
-
-/** Dates follow the family's calendar day, wherever the page is opened. */
-export const dayFormat = (locale: string) => {
-  const format = new Intl.DateTimeFormat(locale, {
-    day: 'numeric',
-    month: 'numeric',
-    year: 'numeric',
-    timeZone: familyTimeZone,
-  })
-  return (value: string) => format.format(new Date(value))
-}

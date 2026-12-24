@@ -10,7 +10,7 @@ export function LessonBody({
 }: {
   sections: LessonSection[]
   language: AppLanguage
-  /** The name of the button that reads an example aloud; none without it. */
+  /** For a student: each part is a card, and this button reads an example. */
   listen?: string
 }) {
   return (
@@ -18,10 +18,16 @@ export function LessonBody({
       {sections.map((section) => (
         <section
           key={section.heading.en}
-          className="rounded-2xl border border-line-soft bg-surface p-5"
+          className={
+            listen
+              ? 'rounded-2xl border border-line-soft bg-surface p-4 sm:p-5'
+              : undefined
+          }
         >
           <h3 className="text-lg font-semibold">{section.heading[language]}</h3>
-          <p className="mt-2 whitespace-pre-line">{section.body[language]}</p>
+          <p className="mt-2 max-w-2xl whitespace-pre-line">
+            {section.body[language]}
+          </p>
           <ul className="mt-4 space-y-2">
             {section.examples.map((example) => (
               <li

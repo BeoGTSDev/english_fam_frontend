@@ -23,11 +23,13 @@ export function Segmented<T extends string>({
       >
         {label}
       </legend>
-      <div className="flex gap-1 rounded-xl bg-hover p-1">
+      <div
+        className={`flex rounded-xl bg-hover p-1 ${value === '' ? 'divide-x divide-line' : 'gap-1'}`}
+      >
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-lg px-2 font-medium whitespace-nowrap text-ink-soft has-checked:bg-surface has-checked:text-action-hover has-checked:shadow-card has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+            className={`flex min-h-10 flex-1 cursor-pointer items-center justify-center px-3 has-checked:rounded-lg has-focus-visible:rounded-lg font-medium whitespace-nowrap hover:text-ink ${value === '' ? 'text-ink' : 'text-ink-soft'} has-checked:bg-raised has-checked:text-action-hover has-checked:shadow-card has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus`}
           >
             <input
               type="radio"

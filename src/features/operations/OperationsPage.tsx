@@ -27,7 +27,6 @@ import {
   type OperationsCopy,
   type OperationsFormat,
 } from './operations.copy'
-import { WaitingWork } from './WaitingWork'
 import { useHealth } from './useHealth'
 
 const shownChanges = 5
@@ -37,16 +36,14 @@ const rangeDays = { '24h': 1, '7d': 7, '30d': 30 }
 function Section({
   title,
   action,
-  className,
   children,
 }: {
   title: string
   action?: ReactNode
-  className?: string
   children: ReactNode
 }) {
   return (
-    <Card className={className}>
+    <Card>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h3 className="text-lg font-semibold">{title}</h3>
         {action}
@@ -95,7 +92,6 @@ function Details({
   )
   const since = history.value?.since
   return (
-    // On phones the two columns dissolve, and what needs doing comes first.
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[3fr_2fr]">
       <div className="lg:col-span-2">
         <HealthTiles
@@ -105,7 +101,7 @@ function Details({
           format={format}
         />
       </div>
-      <div className="grid min-w-0 gap-4 max-lg:contents">
+      <div className="grid min-w-0 gap-4">
         <Section
           title={c.chart}
           action={
@@ -151,10 +147,7 @@ function Details({
           </Section>
         )}
       </div>
-      <div className="grid min-w-0 gap-4 max-lg:contents">
-        <Section title={c.todo} className="max-lg:-order-1">
-          <WaitingWork plain waiting={health.waiting} c={c} format={format} />
-        </Section>
+      <div className="grid min-w-0 gap-4">
         <Section
           title={c.history}
           action={
@@ -196,7 +189,7 @@ export function OperationsPage({
         action={
           // A warning has its own button for this.
           well && (
-            <Button kind="secondary" icon="repeat" onClick={reload}>
+            <Button kind="soft" icon="repeat" onClick={reload}>
               {c.refresh}
             </Button>
           )

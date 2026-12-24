@@ -15,12 +15,10 @@ const places: Record<keyof Health['waiting'], string> = {
 /** What only the administrator can do, and how much of it there is. */
 export function WaitingWork({
   waiting,
-  plain,
   c,
   format,
 }: {
   waiting: Health['waiting']
-  plain?: boolean
   c: OperationsCopy
   format: OperationsFormat
 }) {
@@ -28,7 +26,7 @@ export function WaitingWork({
     (kind) => waiting[kind] > 0,
   )
   return kinds.length ? (
-    <List plain={plain}>
+    <List>
       {kinds.map((kind) => (
         <Row
           key={kind}

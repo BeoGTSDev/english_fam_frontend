@@ -138,25 +138,20 @@ function MomentField({
   c: OperationsCopy
 }) {
   return (
-    <div className="relative grid items-end gap-2 sm:grid-cols-[1fr_6.5rem]">
-      <DateField
-        tallLabel
-        label={label}
-        parts={c.filters.date}
-        value={date}
-        onChange={(value) => value && onDate(value)}
+    <DateField
+      label={label}
+      parts={c.filters.date}
+      value={date}
+      onChange={(value) => value && onDate(value)}
+    >
+      <Select
+        hideLabel
+        label={`${label}: ${c.filters.hour}`}
+        options={halfHours.map((value) => ({ value, text: value }))}
+        value={time}
+        onChange={onTime}
       />
-      {/* On phones it stands in the line of the name. */}
-      <div className="max-sm:absolute max-sm:top-0 max-sm:right-0 max-sm:w-28">
-        <Select
-          hideLabel
-          label={`${label}: ${c.filters.hour}`}
-          options={halfHours.map((value) => ({ value, text: value }))}
-          value={time}
-          onChange={onTime}
-        />
-      </div>
-    </div>
+    </DateField>
   )
 }
 

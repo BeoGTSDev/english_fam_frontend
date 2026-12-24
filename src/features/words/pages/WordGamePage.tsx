@@ -182,9 +182,11 @@ export function WordGamePage({
   const play = { words: load.value ?? [], onDone: save, locale, c }
   const share = score ? score.correct / score.total : 0
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <BackLink href="#/words" text={c.back} />
-      <PageHeader title={c.games[game][0]} intro={c.games[game][1]} />
+    <div className="space-y-4">
+      <div>
+        <BackLink href="#/words" text={c.back} />
+        <PageHeader title={c.games[game][0]} intro={c.games[game][1]} />
+      </div>
       {command.error && score && (
         <div className="space-y-3">
           <Alert tone="danger">{command.error}</Alert>

@@ -165,7 +165,7 @@ export function StudentHomePage({
     })
   const [first, ...rest] = tasks
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <Welcome hello={c.hello} name={displayName} locale={locale} />
       {!value ? (
         home.failed ? (

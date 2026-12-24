@@ -9,3 +9,14 @@ export const dayOf = (value: string | number) =>
 /** Accounts store a locale such as vi-VN; the interface has two languages. */
 export const languageOf = (locale: string): AppLanguage =>
   locale.toLowerCase().startsWith('vi') ? 'vi' : 'en'
+
+/** Dates follow the family's calendar day, wherever the page is opened. */
+export const dayFormat = (locale: string) => {
+  const format = new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'numeric',
+    year: 'numeric',
+    timeZone: familyTimeZone,
+  })
+  return (value: string) => format.format(new Date(value))
+}

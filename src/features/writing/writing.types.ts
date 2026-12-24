@@ -46,6 +46,7 @@ export interface TaskDetail {
 }
 export interface PieceToMark extends Piece {
   studentName: string
+  submittedAt: string
   task: WritingTask & { sampleAnswer: string }
 }
 export interface AdminTask extends WritingTask {
