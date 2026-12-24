@@ -50,7 +50,6 @@ it('shows who the student is and the measured level', async () => {
   render(<StudentProfilePage request={request} locale="en" />)
   await screen.findByText('An')
   expect(screen.getByText('A1')).toBeDefined()
-  expect(screen.getByText(/ask the administrator of your family/)).toBeDefined()
 })
 
 it('offers a retry when the profile cannot be read', async () => {

@@ -14,7 +14,6 @@ const en = {
   },
   path: {
     title: 'Learning path',
-    intro: 'Lessons in the best order for you. Finish one to open the next.',
     next: 'Up next',
     later: 'After that',
     done: 'Finished lessons',
@@ -91,7 +90,6 @@ const en = {
   },
   review: {
     title: 'Review',
-    intro: 'Short questions from earlier lessons, at the right moment.',
     empty: 'Nothing to review today',
     emptyText: 'Questions come back here some days after you practise.',
     more: 'More reviews',
@@ -112,8 +110,6 @@ const vi: typeof en = {
   },
   path: {
     title: 'Lộ trình học',
-    intro:
-      'Các bài xếp theo thứ tự hợp với bạn. Học xong một bài để mở bài tiếp theo.',
     next: 'Học tiếp',
     later: 'Sau đó',
     done: 'Bài đã học xong',
@@ -191,7 +187,6 @@ const vi: typeof en = {
   },
   review: {
     title: 'Ôn tập',
-    intro: 'Những câu ngắn từ các bài đã học, đúng lúc cần nhớ lại.',
     empty: 'Hôm nay không có gì cần ôn',
     emptyText: 'Vài ngày sau khi luyện tập, câu hỏi sẽ quay lại đây.',
     more: 'Ôn thêm',

@@ -15,11 +15,11 @@ export function ActionCard({
   onClick,
   disabled,
 }: Props) {
-  const style = `flex w-full items-center gap-4 rounded-2xl border border-line-soft bg-surface p-5 text-left shadow-card transition-colors hover:border-action disabled:opacity-60 ${focusRing}`
+  const style = `flex w-full items-center gap-3 rounded-2xl border border-line-soft bg-surface px-4 py-3 text-left shadow-card transition-colors hover:border-action disabled:opacity-60 ${focusRing}`
   const content = (
     <>
-      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-subtle text-action">
-        <Icon name={icon} className="size-6" />
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-subtle text-action">
+        <Icon name={icon} />
       </span>
       <span className="min-w-0 grow">
         <span className="block font-semibold">{title}</span>

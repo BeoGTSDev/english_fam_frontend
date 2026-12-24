@@ -4,14 +4,14 @@ import { useCommand } from '../../../shared/hooks/useCommand'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import { Confirm } from '../../../shared/ui/Confirm'
+import { List, Row } from '../../../shared/ui/List'
+import { Select } from '../../../shared/ui/Select'
 import {
   Alert,
   Badge,
   Button,
   Card,
   EmptyState,
-  Field,
-  fieldClass,
   LoadFailed,
   Loading,
   PageHeader,
@@ -42,19 +42,17 @@ export function CurriculumPage({
   const draft = version?.status === 'DRAFT'
 
   return (
-    <section aria-label={t.title} className="space-y-6">
-      <PageHeader title={t.title} intro={t.intro} />
+    <section aria-label={t.title} className="space-y-4">
+      <PageHeader title={t.title} />
       <div className="sticky top-16 z-10 lg:top-4">
         {command.notice && <Alert tone="success">{command.notice}</Alert>}
         {command.error && <Alert tone="danger">{command.error}</Alert>}
       </div>
       {version && grade ? (
         <>
-          <Card className="space-y-4">
+          <Card className="space-y-4 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-lg font-semibold">
-                {version.name[language]}
-              </h3>
+              <h3 className="font-semibold">{version.name[language]}</h3>
               <Badge tone={draft ? 'warning' : 'success'}>
                 {c.status[version.status]}
               </Badge>
@@ -92,36 +90,31 @@ export function CurriculumPage({
               ))}
           </Card>
           <div className="sm:max-w-xs">
-            <Field label={t.grade}>
-              <select
-                className={fieldClass}
-                value={gradeIndex}
-                onChange={(event) => setGradeIndex(Number(event.target.value))}
-              >
-                {version.grades.map((item, index) => (
-                  <option key={item.title.en} value={index}>
-                    {item.title[language]}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            <Select
+              hideLabel
+              label={t.grade}
+              options={version.grades.map((item, index) => ({
+                value: String(index),
+                text: item.title[language],
+              }))}
+              value={String(gradeIndex)}
+              onChange={(value) => setGradeIndex(Number(value))}
+            />
           </div>
           {(grade.number ?? 0) >= 10 && (
             <p className="text-ink-soft">{t.note}</p>
           )}
-          <ol className="space-y-3">
+          <List ordered>
             {grade.outcomes.map((outcome) => (
-              <li key={outcome.code}>
-                <Card>
-                  <p className="font-medium">{outcome.statement[language]}</p>
-                  <p className="mt-2 text-sm text-ink-soft">
-                    {t.skills}:{' '}
-                    {outcome.skills.map((skill) => skill[language]).join(' · ')}
-                  </p>
-                </Card>
-              </li>
+              <Row
+                key={outcome.code}
+                title={outcome.statement[language]}
+                note={outcome.skills
+                  .map((skill) => skill[language])
+                  .join(' · ')}
+              />
             ))}
-          </ol>
+          </List>
         </>
       ) : versions.value ? (
         <EmptyState icon="book" title={t.empty} />

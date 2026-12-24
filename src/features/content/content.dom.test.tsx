@@ -70,7 +70,8 @@ test('approves only the drafts on screen, after a second question', async () => 
   await screen.findByText('Prompt one')
   expect(screen.queryByText('Prompt old')).toBeNull()
   expect(screen.getAllByText('Correct answer:')).toHaveLength(2)
-  await user.selectOptions(screen.getByLabelText('Level'), '1')
+  await user.click(screen.getByRole('combobox', { name: /Level/ }))
+  await user.click(screen.getByRole('option', { name: 'Level 1' }))
   await user.click(
     screen.getByRole('button', { name: 'Approve these 1 questions' }),
   )
@@ -222,7 +223,8 @@ test('shows the goals of one grade', async () => {
   })
   render(<CurriculumPage request={request} locale="en-US" />)
   await screen.findByText('Goal of 1')
-  await user.selectOptions(screen.getByLabelText('Grade'), 'Grade 10')
+  await user.click(screen.getByRole('combobox', { name: /Grade/ }))
+  await user.click(screen.getByRole('option', { name: 'Grade 10' }))
   expect(screen.getByText('Goal of 10')).toBeTruthy()
   expect(screen.getByText(/share the same goals/)).toBeTruthy()
 })

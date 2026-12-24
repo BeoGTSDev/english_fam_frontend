@@ -1,5 +1,6 @@
 import type { AppLanguage } from '../../../shared/i18n/language'
-import { Badge, Card, type Tone } from '../../../shared/ui/ui'
+import { Icon } from '../../../shared/ui/Icon'
+import { Badge, focusRing, type Tone } from '../../../shared/ui/ui'
 import type { ProgressCopy } from '../progress.copy'
 import {
   masteryStates,
@@ -37,24 +38,34 @@ export function SkillsSection({
     .filter((domain) => !open(domain))
     .map((domain) => c.areas[domain.domain] ?? domain.domain)
   return (
-    <section className="space-y-4">
-      <div>
-        <h3 className="text-xl font-semibold">{c.skillsTitle}</h3>
-        <p className="mt-1 text-ink-soft">{c.skillsIntro}</p>
-      </div>
+    <section className="space-y-3">
+      <h3 className="text-lg font-semibold">{c.skillsTitle}</h3>
       {progress.skills.length === 0 && (
         <p className="text-ink-soft">{c.noSkills}</p>
       )}
-      <ul className="grid gap-4 md:grid-cols-2">
-        {progress.domains.filter(open).map((domain) => (
-          <li key={domain.domain}>
-            <Card className="h-full">
-              <h4 className="font-semibold">
-                {c.areas[domain.domain] ?? domain.domain}
-              </h4>
+      <ul className="divide-y divide-line-soft overflow-hidden rounded-2xl border border-line-soft bg-surface shadow-card">
+        {progress.domains.filter(open).map((domain) => {
+          const skills = progress.skills.filter(
+            (skill) => skill.domain === domain.domain,
+          )
+          const head = (
+            <>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <h4 className="font-semibold">
+                  {c.areas[domain.domain] ?? domain.domain}
+                </h4>
+                <p className="text-sm text-ink-soft">
+                  {masteryStates
+                    .filter((state) => domain.counts[state])
+                    .map(
+                      (state) => `${c.states[state]}: ${domain.counts[state]}`,
+                    )
+                    .join(' · ')}
+                </p>
+              </div>
               <div
                 aria-hidden="true"
-                className="mt-3 flex h-3 gap-0.5 overflow-hidden rounded-full"
+                className="mt-2 flex h-2 gap-0.5 overflow-hidden rounded-full"
               >
                 {masteryStates.map((state) =>
                   domain.counts[state] ? (
@@ -66,42 +77,51 @@ export function SkillsSection({
                   ) : null,
                 )}
               </div>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {masteryStates.map((state) =>
-                  domain.counts[state] ? (
-                    <li key={state}>
-                      <Badge tone={tone[state]}>
-                        {c.states[state]}: {domain.counts[state]}
-                      </Badge>
-                    </li>
-                  ) : null,
-                )}
-              </ul>
-              <ul className="mt-4 divide-y divide-line-soft empty:hidden">
-                {progress.skills
-                  .filter((skill) => skill.domain === domain.domain)
-                  .map((skill) => (
-                    <li key={skill.id} className="py-3 last:pb-0">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="font-medium">{skill.name[language]}</p>
+            </>
+          )
+          return (
+            <li key={domain.domain}>
+              {skills.length === 0 ? (
+                <div className="px-4 py-3">{head}</div>
+              ) : (
+                <details className="group">
+                  <summary
+                    className={`flex cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-hover ${focusRing} focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden`}
+                  >
+                    <div className="min-w-0 grow">{head}</div>
+                    <Icon
+                      name="down"
+                      className="size-5 shrink-0 text-ink-soft transition-transform group-open:rotate-180"
+                    />
+                  </summary>
+                  <ul className="divide-y divide-line-soft px-4 pb-2">
+                    {skills.map((skill) => (
+                      <li
+                        key={skill.id}
+                        className="flex items-center justify-between gap-3 py-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-medium">{skill.name[language]}</p>
+                          {skill.accuracy !== null && (
+                            <p className="text-sm text-ink-soft">
+                              {c.accuracy(
+                                Math.round(skill.accuracy * 100),
+                                skill.observations,
+                              )}
+                            </p>
+                          )}
+                        </div>
                         <Badge tone={tone[skill.state]}>
                           {c.states[skill.state]}
                         </Badge>
-                      </div>
-                      {skill.accuracy !== null && (
-                        <p className="mt-1 text-sm text-ink-soft">
-                          {c.accuracy(
-                            Math.round(skill.accuracy * 100),
-                            skill.observations,
-                          )}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-              </ul>
-            </Card>
-          </li>
-        ))}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </li>
+          )
+        })}
       </ul>
       {later.length > 0 && (
         <p className="text-sm text-ink-soft">{c.soonAreas(later.join(', '))}</p>
