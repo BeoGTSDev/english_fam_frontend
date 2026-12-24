@@ -11,6 +11,14 @@ export type OpenPrompt =
   | { kind: 'speak'; words: string | null }
   | { kind: 'write'; exact: boolean }
 
+/** Reads an answer back from the server. */
+export const givenAnswer = (value: unknown): GivenAnswer => {
+  const { option_key, heard, typed } = record(value)
+  if (option_key !== undefined) return { option_key: text(option_key) }
+  if (heard !== undefined) return { heard: list(heard).map(String) }
+  return typeof typed === 'string' ? { typed } : invalid()
+}
+
 export const optionOf = (answer: GivenAnswer | null) =>
   answer && 'option_key' in answer ? answer.option_key : ''
 

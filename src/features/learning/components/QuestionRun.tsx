@@ -50,11 +50,12 @@ export function QuestionRun({
     const share = correct / questions.length
     return (
       <Score
-        good={share >= 0.8}
         title={
           share >= 0.8 ? c.run.great : share >= 0.5 ? c.run.good : c.run.more
         }
-        score={c.run.score(correct, questions.length)}
+        correct={correct}
+        total={questions.length}
+        text={c.run.score}
       >
         {children(share)}
       </Score>
@@ -103,7 +104,7 @@ export function QuestionRun({
           if (selected && !busy && !feedback) void check(selected)
         }}
       >
-        <div ref={text} aria-live="polite" className="max-sm:scroll-mb-24">
+        <div ref={text} aria-live="polite" className="live max-sm:scroll-mb-24">
           <ChoiceQuestion
             key={question.id}
             question={question}

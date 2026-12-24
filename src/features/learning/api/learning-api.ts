@@ -9,10 +9,15 @@ import {
   record,
   text,
 } from '../../../shared/api/parse'
-import { openPrompt, type GivenAnswer } from '../../../shared/question/answer'
+import {
+  givenAnswer,
+  openPrompt,
+  type GivenAnswer,
+} from '../../../shared/question/answer'
 import { AppError } from '../../../shared/errors/app-error'
 import { lessonSections } from '../../content'
 import type {
+  Answers,
   Both,
   Choice,
   Feedback,
@@ -20,9 +25,12 @@ import type {
   LessonSession,
   Mistake,
   PathLesson,
+  PracticeTest,
   Quiz,
   QuizResult,
   QuizSummary,
+  TestKind,
+  TestSummary,
 } from '../learning.types'
 
 const both = (row: Record<string, unknown>, name: string): Both => ({
@@ -78,6 +86,48 @@ const result = (row: Record<string, unknown>) => ({
   ...feedback(row),
   selectedKey: text(row.selected_option_key),
 })
+const testKind = (value: unknown): TestKind => oneOf(value, ['SHORT', 'TERM'])
+const testSummary = (row: Record<string, unknown>): TestSummary => ({
+  id: text(row.id),
+  kind: testKind(row.kind),
+  level: count(row.level),
+  questionCount: count(row.question_count),
+  correctCount: nullable(row.correct_count, count),
+  finishedAt: nullable(row.finished_at, text),
+  secondsLeft: nullable(row.seconds_left, count),
+})
+const practiceTest = (value: unknown): PracticeTest => {
+  const row = record(value)
+  return {
+    ...testSummary(row),
+    questions: list(row.questions).map((value) => {
+      const item = record(value)
+      return {
+        ...choice(record(item.question).question_version_id, item.question),
+        domain: text(item.domain),
+        given: nullable(item.given, givenAnswer),
+        result: nullable(item.result, (marked) => ({
+          ...feedback(marked),
+          skillId: text(record(marked).skill_id),
+          title: both(record(marked), 'title'),
+        })),
+      }
+    }),
+  }
+}
+/** Null while the Student has no path yet, for example before placement. */
+const withPath = async <T>(load: () => Promise<T>) => {
+  try {
+    return await load()
+  } catch (error) {
+    if (error instanceof AppError && error.code === 'ROADMAP_NOT_AVAILABLE')
+      return null
+    throw error
+  }
+}
+/** Answers as the server takes them, each with the name of its question. */
+const answerRows = (answers: Answers, name: string) =>
+  Object.entries(answers).map(([id, answer]) => ({ [name]: id, ...answer }))
 const quizSummary = (value: unknown): QuizSummary => {
   const row = record(value)
   return {
@@ -114,27 +164,27 @@ export function createLearningApi(
       }),
     ).data
   const session = (id: string) => `learning-sessions/${encodeURIComponent(id)}`
+  const sendTest = (id: string, answers: Answers, finish: boolean) =>
+    post(`practice-tests/${encodeURIComponent(id)}`, {
+      finish,
+      answers: answerRows(answers, 'question_version_id'),
+    })
   return {
-    /** Null while the Student has no path yet, for example before placement. */
     path: async (): Promise<LearningPath | null> => {
-      try {
-        const row = record(await get('roadmap'))
-        return {
-          items: list(row.items).map((value) => {
-            const item = record(value)
-            return {
-              ...pathLesson(value),
-              id: text(item.id),
-              reason: text(item.reason_code),
-              locked: oneOf(item.status, ['READY', 'LOCKED']) === 'LOCKED',
-            }
-          }),
-          completed: list(row.completed).map(pathLesson),
-        }
-      } catch (error) {
-        if (error instanceof AppError && error.code === 'ROADMAP_NOT_AVAILABLE')
-          return null
-        throw error
+      const found = await withPath(() => get('roadmap'))
+      if (!found) return null
+      const row = record(found)
+      return {
+        items: list(row.items).map((value) => {
+          const item = record(value)
+          return {
+            ...pathLesson(value),
+            id: text(item.id),
+            reason: text(item.reason_code),
+            locked: oneOf(item.status, ['READY', 'LOCKED']) === 'LOCKED',
+          }
+        }),
+        completed: list(row.completed).map(pathLesson),
       }
     },
     start: async (roadmapItemId: string) =>
@@ -195,6 +245,34 @@ export function createLearningApi(
           ...answer,
         }),
       ),
+    tests: async () => {
+      const found = await withPath(() => get('practice-tests'))
+      if (!found) return null
+      const row = record(found)
+      return {
+        level: count(row.level),
+        kinds: list(row.kinds).map((value) => {
+          const item = record(value)
+          return {
+            kind: testKind(item.kind),
+            minutes: count(item.minutes),
+            questionCount: count(item.question_count),
+          }
+        }),
+        /** The newest first; at most one is still open. */
+        items: list(row.tests).map((item) => testSummary(record(item))),
+      }
+    },
+    startTest: async (kind: TestKind) =>
+      practiceTest(await post('practice-tests', { kind })),
+    test: async (id: string) =>
+      practiceTest(await get(`practice-tests/${encodeURIComponent(id)}`)),
+    /** Keeps these answers beside the earlier ones; says whether the test has ended. */
+    saveTest: async (id: string, answers: Answers) =>
+      testSummary(record(await sendTest(id, answers, false))).finishedAt !==
+      null,
+    finishTest: async (id: string, answers: Answers) =>
+      practiceTest(await sendTest(id, answers, true)),
     quiz: async (id: string): Promise<Quiz> => {
       const row = record(await get(`${session(id)}/quiz`))
       return {
@@ -210,15 +288,12 @@ export function createLearningApi(
     submitQuiz: async (
       id: string,
       submissionId: string,
-      answers: Record<string, GivenAnswer>,
+      answers: Answers,
     ): Promise<QuizResult> => {
       const row = record(
         await post(`${session(id)}/quiz`, {
           submission_id: submissionId,
-          answers: Object.entries(answers).map(([activity, answer]) => ({
-            activity_version_id: activity,
-            ...answer,
-          })),
+          answers: answerRows(answers, 'activity_version_id'),
         }),
       )
       return {

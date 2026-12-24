@@ -15,11 +15,12 @@ import { createProgressApi } from '../../progress'
 import { createLearningApi } from '../api/learning-api'
 import { MistakesPanel } from '../components/MistakesPanel'
 import { QuestionRun } from '../components/QuestionRun'
+import { TestsPanel } from '../components/TestsPanel'
 import { learningCopy, type LearningCopy } from '../learning.copy'
 
-const tabs = ['due', 'mistakes'] as const
+const tabs = ['due', 'mistakes', 'tests'] as const
 
-/** What is due, and the questions that went wrong. */
+/** What is due, the questions that went wrong, and tests as at school. */
 export function ReviewPage({
   request,
   locale,
@@ -46,6 +47,8 @@ export function ReviewPage({
       />
       {tab === 'mistakes' ? (
         <MistakesPanel request={request} language={languageOf(locale)} c={c} />
+      ) : tab === 'tests' ? (
+        <TestsPanel request={request} locale={locale} c={c} />
       ) : (
         <DuePanel request={request} locale={locale} c={c} />
       )}

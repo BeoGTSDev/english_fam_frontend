@@ -266,6 +266,15 @@ const results = (value: unknown): Results => {
         at: text(quiz.submitted_at),
       }
     }),
+    practiceTests: list(row.practice_tests).map((item) => {
+      const test = record(item)
+      return {
+        kind: oneOf(test.kind, ['SHORT', 'TERM']),
+        correct: count(test.correct_count),
+        total: count(test.question_count),
+        at: text(test.submitted_at),
+      }
+    }),
   }
 }
 

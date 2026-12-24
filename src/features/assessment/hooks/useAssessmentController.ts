@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppError } from '../../../shared/errors/app-error'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
+import {
+  useCountdown,
+  type Countdown,
+} from '../../../shared/hooks/useCountdown'
 import type { GivenAnswer } from '../../../shared/question/answer'
 import { createAssessmentApi } from '../api/assessment-api'
 import type {
@@ -25,11 +29,8 @@ export function useAssessmentController(request: AuthorizedApiRequest) {
   const [pending, setPending] = useState<PendingAnswer | null>(null)
   const [active, setActive] = useState(false)
   const [discovered, setDiscovered] = useState(false)
-  const [clock, setClock] = useState<{
-    duration: number
-    anchor: number
-  } | null>(null)
-  const [remaining, setRemaining] = useState<number | null>(null)
+  const [clock, setClock] = useState<Countdown | null>(null)
+  const remaining = useCountdown(clock)
   const generation = useRef(0),
     refreshEvidence = useRef(false),
     controller = useRef<AbortController | null>(null),
@@ -51,7 +52,6 @@ export function useAssessmentController(request: AuthorizedApiRequest) {
         setCurrent({ session_id: value.session_id, status: value.status })
         setItem(null)
         setClock(null)
-        setRemaining(null)
         setActive(false)
         setPending(null)
         answerRef.current = null
@@ -225,21 +225,6 @@ export function useAssessmentController(request: AuthorizedApiRequest) {
       }),
     [current.session_id, finishKey, run, showResult],
   )
-  useEffect(() => {
-    if (!clock) return
-    const update = () =>
-      setRemaining(
-        Math.max(
-          0,
-          Math.ceil(
-            (clock.duration - (performance.now() - clock.anchor)) / 1000,
-          ),
-        ),
-      )
-    update()
-    const interval = window.setInterval(update, 1000)
-    return () => window.clearInterval(interval)
-  }, [clock])
   useEffect(() => {
     if (clock && remaining === 0 && !busy && !timeoutSent.current) {
       timeoutSent.current = true

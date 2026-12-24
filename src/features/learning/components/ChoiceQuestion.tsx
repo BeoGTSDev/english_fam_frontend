@@ -102,7 +102,7 @@ export function ChoiceQuestion({
       )}
       {feedback && (
         <div
-          className={`mt-4 rounded-xl p-4 ${feedback.correct ? 'bg-success-soft' : 'bg-warning-soft'}`}
+          className={`mt-4 rounded-xl p-4 ${feedback.correct ? 'bg-success-soft' : `bg-warning-soft ${question.open ? 'motion-safe:in-[.live]:animate-shake' : ''}`}`}
         >
           <p
             className={`font-semibold ${feedback.correct ? 'text-success' : 'text-warning'}`}

@@ -61,7 +61,7 @@ export function LettersGame({
       </div>
       <ol
         aria-label={c.letters.answer}
-        className="mt-5 flex flex-wrap justify-center gap-1.5"
+        className={`mt-5 flex flex-wrap justify-center gap-1.5 ${state === 'wrong' ? 'motion-safe:animate-shake' : ''}`}
       >
         {letters.map((_, position) => {
           const letter = shown[position]
@@ -80,7 +80,7 @@ export function LettersGame({
                 </button>
               ) : (
                 <span
-                  className={`${tile} ${state === 'right' ? 'border-success bg-success-soft text-success' : letter ? 'border-line bg-canvas' : 'border-dashed border-line'}`}
+                  className={`${tile} ${state === 'right' ? 'border-success bg-success-soft text-success motion-safe:animate-pop' : letter ? 'border-line bg-canvas' : 'border-dashed border-line'}`}
                 >
                   {letter}
                 </span>

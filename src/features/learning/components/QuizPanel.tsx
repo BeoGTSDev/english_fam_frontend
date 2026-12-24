@@ -91,13 +91,14 @@ export function QuizPanel({
     return (
       <div className="space-y-6">
         <Score
-          good={result.passed}
           title={
             result.passed
               ? c.quiz.passed[result.kind]
               : c.quiz.failed[result.kind]
           }
-          score={c.run.score(result.correctCount, result.questionCount)}
+          correct={result.correctCount}
+          total={result.questionCount}
+          text={c.run.score}
         >
           {result.passed && result.kind === 'QUIZ' && (
             <p className="w-full text-ink-soft">{c.quiz.tomorrow}</p>

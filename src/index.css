@@ -191,6 +191,54 @@ dialog.drawer::backdrop {
   background: var(--color-veil);
 }
 
+@theme {
+  --animate-pop: pop 320ms ease-out backwards;
+  --animate-shake: shake 320ms ease-in-out;
+  --animate-vanish: vanish 480ms ease-out forwards;
+  --animate-drift: drift 16s ease-in-out infinite alternate;
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+  }
+  @keyframes shake {
+    25% {
+      transform: translateX(-5px);
+    }
+    50% {
+      transform: translateX(4px);
+    }
+    75% {
+      transform: translateX(-2px);
+    }
+  }
+  @keyframes vanish {
+    35% {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+  /* A little wider than its place, so no end ever shows. */
+  @keyframes drift {
+    from {
+      transform: translateX(-2.5%) scaleX(1.06);
+    }
+    to {
+      transform: translateX(2.5%) scaleX(1.06);
+    }
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] {
     animation: dialog-in 160ms ease-out;
