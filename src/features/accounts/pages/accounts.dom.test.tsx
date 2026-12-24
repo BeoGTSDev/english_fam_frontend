@@ -1,5 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react'
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
@@ -283,7 +289,7 @@ it('moves a deleted account to its own list and restores it', async () => {
   })
   render(<AccountsPage request={request} locale="en-US" />)
   await menu(user, 'Synthetic student', 'Delete')
-  await user.click(screen.getByRole('button', { name: 'Delete' }))
+  await user.click(screen.getByRole('button', { name: 'Delete account' }))
   await screen.findByText('Account deleted: Synthetic student.')
   await user.click(
     await screen.findByRole('button', { name: 'Deleted accounts (1)' }),
@@ -340,7 +346,7 @@ it('shows a password only on request and hides it again', async () => {
   await screen.findByText(/set before the app could show it/)
 })
 
-it('edits details, and the grade only when it changed', async () => {
+it('changes one detail at a time and keeps the others', async () => {
   let saved = {}
   const { request, posts } = server((path, init) => {
     if (init?.method) {
@@ -354,28 +360,35 @@ it('edits details, and the grade only when it changed', async () => {
   })
   const user = userEvent.setup()
   render(<AccountPage request={request} locale="en-US" param="student" />)
-  const edit = async (address: string) => {
-    await user.click(
-      await screen.findByRole('button', { name: 'Edit information' }),
-    )
-    const field = screen.getByLabelText('Current address (optional)')
-    await user.clear(field)
-    await user.type(field, address)
-  }
-  await edit('Synthetic street 1')
-  await user.click(screen.getByRole('button', { name: 'Save' }))
-  await screen.findByText('Information saved for Synthetic student.')
+  const open = async (label: string) =>
+    user.click(await screen.findByRole('button', { name: `Edit: ${label}` }))
+  const save = () => user.click(screen.getByRole('button', { name: 'Save' }))
+  await user.click(
+    await screen.findByRole('button', { name: 'Add: Current address' }),
+  )
+  // One at a time, so nothing typed is lost.
+  expect(
+    screen.getByRole('button', { name: 'Edit: Full name' }).className,
+  ).toContain('invisible')
+  const field = screen.getByLabelText('Current address (optional)')
+  expect(document.activeElement).toBe(field)
+  await user.type(field, 'Synthetic street 1')
+  await save()
   await screen.findByText('Synthetic street 1')
-  expect(posts().map((call) => call[0])).toEqual([
-    'admin/accounts/student/details',
-  ])
-  await edit('Synthetic street 2')
-  await user.click(screen.getByLabelText('Female'))
+  expect(screen.getByRole('status').textContent).toBe('Saved')
+  expect(body(posts()[0]!)).toEqual({
+    display_name: 'Synthetic student',
+    email: 'student@example.test',
+    locale: 'vi-VN',
+    date_of_birth: null,
+    gender: null,
+    address: 'Synthetic street 1',
+  })
+  await open('School grade')
   await choose(user, /^School grade/, 'Grade 3')
-  await user.click(screen.getByRole('button', { name: 'Save' }))
-  await screen.findByText('Synthetic street 2')
-  expect(screen.getByText('Female')).toBeDefined()
-  expect(posts()[2]).toMatchObject([
+  await save()
+  await waitFor(() => expect(posts()).toHaveLength(2))
+  expect(posts()[1]).toMatchObject([
     'admin/students/student/school-grade',
     { body: JSON.stringify({ school_grade: 'GRADE_3' }) },
   ])
@@ -400,7 +413,7 @@ it('links and unlinks a guardian on the page of the student', async () => {
   await user.click(
     await screen.findByRole('button', { name: 'Bỏ gán: Synthetic guardian' }),
   )
-  await user.click(screen.getByRole('button', { name: 'Đúng, tiếp tục' }))
+  await user.click(screen.getByRole('button', { name: 'Bỏ gán' }))
   await screen.findByText('Chưa gán phụ huynh nào.')
   expect(posts().map((call) => call[0])).toEqual([
     'admin/guardian-assignments',
@@ -472,10 +485,14 @@ it('lets a guardian change the own password and says who can see it', async () =
       locale="en"
     />,
   )
-  await user.click(screen.getByRole('button', { name: 'Change password' }))
+  await user.click(screen.getByRole('button', { name: 'Change: Password' }))
   expect(
     screen.getByText(/The administrator can see this password/),
   ).toBeDefined()
+  // The app explains it itself, not the browser.
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  expect(screen.getAllByText('Please fill this in.')).toHaveLength(2)
+  expect(document.activeElement).toBe(screen.getByLabelText('Current password'))
   await user.type(screen.getByLabelText('Current password'), 'old')
   await user.type(screen.getByLabelText('New password'), 'synthetic-only-1')
   const save = () => user.click(screen.getByRole('button', { name: 'Save' }))
@@ -521,7 +538,9 @@ it('deletes permanently only with the 6-digit code', async () => {
 
   codeIsSet = true
   await menu(user, 'Synthetic student', 'Delete permanently')
-  const dialog = screen.getByRole('dialog', { name: 'Delete permanently' })
+  const dialog = screen.getByRole('dialog', {
+    name: 'Delete permanently Synthetic student?',
+  })
   expect(dialog.textContent).toContain('Synthetic student')
   expect(dialog.textContent).toContain('cannot be undone')
   const first = await screen.findByLabelText('Digit 1')
@@ -564,7 +583,9 @@ it('lets an administrator set the deletion code with the sign-in password', asyn
     />,
   )
   await user.click(
-    await screen.findByRole('button', { name: 'Set a deletion code' }),
+    await screen.findByRole('button', {
+      name: 'Add: Permanent deletion code',
+    }),
   )
   await user.type(
     screen.getByLabelText('Your sign-in password'),
@@ -573,8 +594,8 @@ it('lets an administrator set the deletion code with the sign-in password', asyn
   await user.click(screen.getByLabelText('Digit 1'))
   await user.keyboard('204060')
   await user.click(screen.getByRole('button', { name: 'Save' }))
-  await screen.findByText('Deletion code saved.')
-  await screen.findByRole('button', { name: 'Change the code' })
+  await screen.findByText('Saved')
+  await screen.findByRole('button', { name: 'Change: Permanent deletion code' })
   expect(body(posts()[0]!)).toEqual({
     current_password: 'synthetic-password',
     code: '204060',
@@ -594,7 +615,11 @@ it('leaves the password out of the guide unless the administrator adds it', asyn
   const user = userEvent.setup()
   render(<AccountPage request={request} locale="en" param="student" />)
   const download = async (withPassword: boolean) => {
-    await user.click(await screen.findByRole('button', { name: 'PDF guide' }))
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Download: Sign-in guide (PDF)',
+      }),
+    )
     if (withPassword) await user.click(screen.getByRole('checkbox'))
     await user.click(
       screen.getByRole('button', { name: 'Download the PDF guide' }),
@@ -651,11 +676,11 @@ it('asks a student for the missing details once, before the app', async () => {
   await screen.findByText('Hello Bé An!')
   expect(screen.queryByText('The app')).toBeNull()
   const problem = () => screen.getByRole('alert').textContent
-  await choose(user, /^Day/, '5')
+  await choose(user, /^Day/, 'Day 5')
   await start()
   expect(problem()).toContain('day, month and year')
-  await choose(user, /^Month/, '9')
-  await choose(user, /^Year/, '2017')
+  await choose(user, /^Month/, 'Month 9')
+  await choose(user, /^Year/, 'Year 2017')
   await start()
   expect(problem()).toContain('gender')
   await user.click(screen.getByLabelText('Male'))
@@ -698,8 +723,8 @@ it('lets a guardian change the own details in the profile', async () => {
     />,
   )
   await screen.findByText('June 12, 1988')
-  await user.click(screen.getByRole('button', { name: 'Edit' }))
-  expect(screen.queryByRole('combobox', { name: /^School grade/ })).toBeNull()
+  expect(screen.queryByText('School grade')).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Add: Current address' }))
   await user.type(
     screen.getByLabelText('Current address (optional)'),
     'Synthetic street 3',

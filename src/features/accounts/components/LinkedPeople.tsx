@@ -1,12 +1,14 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import { useCommand } from '../../../shared/hooks/useCommand'
 import { useLoad } from '../../../shared/hooks/useLoad'
+import { EditRow, RowAction, useOpenRow } from '../../../shared/ui/EditRow'
+import { Confirm } from '../../../shared/ui/Confirm'
+import { Row } from '../../../shared/ui/List'
 import { Select } from '../../../shared/ui/Select'
-import { Alert, Avatar, Button, Card } from '../../../shared/ui/ui'
+import { Alert, Avatar, focusRing, LoadFailed } from '../../../shared/ui/ui'
 import { errorMessage, type AccountsCopy } from '../accounts.copy'
 import type { AccountWithDetails, Assignment } from '../accounts.types'
 import type { AccountsApi } from '../api/accounts-api'
-import { Confirmation } from './Confirmation'
 
 /** The guardians of a student, or the students of a guardian. */
 export function LinkedPeople({
@@ -26,8 +28,7 @@ export function LinkedPeople({
     'accounts',
     useCallback((signal: AbortSignal) => api.list(signal), [api]),
   )
-  const [adding, setAdding] = useState(false)
-  const [asking, setAsking] = useState('')
+  const { open: asking, show: setAsking } = useOpenRow()
   const other = (item: Assignment) =>
     isStudent
       ? { id: item.guardian_id, name: item.guardian_name }
@@ -40,9 +41,8 @@ export function LinkedPeople({
         item.account_status === 'ACTIVE' &&
         !linked.has(item.profile_id),
     ) ?? []
-  const title = isStudent ? c.guardians : c.students
 
-  const link = async (id: string) => {
+  const link = async (id: string, close: (saved: string) => void) => {
     const input = isStudent
       ? { guardian_id: id, student_id: account.profile_id }
       : { guardian_id: account.profile_id, student_id: id }
@@ -51,10 +51,10 @@ export function LinkedPeople({
       'link',
       input,
       (key) => api.assign(input, key),
-      `${c.linkSaved} ${name}.`,
+      '',
     )
     if (!done) return
-    setAdding(false)
+    close(`${c.linkSaved} ${name}.`)
     onChanged()
   }
   const unlink = async (item: Assignment) => {
@@ -62,89 +62,96 @@ export function LinkedPeople({
       'unlink',
       item.assignment_id,
       (key) => api.revoke(item.assignment_id, key),
-      `${c.unlinkSaved} ${other(item).name}.`,
+      '',
     )
     if (!done) return
     setAsking('')
     onChanged()
   }
   return (
-    <Card className="space-y-4">
-      <div className="flex min-h-11 items-center justify-between gap-3">
-        <h3 className="text-lg font-semibold">{title}</h3>
-        {account.account_status === 'ACTIVE' && !adding && (
-          <Button
-            kind="ghost"
-            icon="plus"
-            className="-mr-3"
-            disabled={!people.value}
-            onClick={() => setAdding(true)}
-          >
-            {isStudent ? c.addGuardian : c.addStudent}
-          </Button>
-        )}
-      </div>
-      {command.error && <Alert tone="danger">{command.error}</Alert>}
-      {adding &&
-        (available.length ? (
-          <Select
-            label={isStudent ? c.chooseGuardian : c.chooseStudent}
-            placeholder="—"
-            disabled={command.busy}
-            options={available.map((item) => ({
-              value: item.profile_id,
-              text: item.display_name,
-            }))}
-            value=""
-            onChange={(id) => void link(id)}
-          />
-        ) : (
-          <p className="text-ink-soft">
-            {isStudent ? c.noGuardians : c.noStudents}
-          </p>
-        ))}
-      {account.assignments.length ? (
-        <ul aria-label={title} className="divide-y divide-line-soft">
-          {account.assignments.map((item) => (
-            <li
-              key={item.assignment_id}
-              className="flex flex-wrap items-center gap-3 py-2 first:pt-0 last:pb-0"
+    <>
+      {account.assignments.map((item) => (
+        <Row
+          key={item.assignment_id}
+          lead={<Avatar name={other(item).name} />}
+          title={
+            <a
+              href={`#/account/${other(item).id}`}
+              className={`break-words hover:text-action-hover ${focusRing}`}
             >
-              <Avatar name={other(item).name} />
-              <a
-                href={`#/account/${other(item).id}`}
-                className="min-w-0 grow font-semibold break-words hover:text-action-hover"
-              >
-                {other(item).name}
-              </a>
-              {asking === item.assignment_id ? (
-                <Confirmation
-                  c={c}
-                  busy={command.busy}
-                  question={c.confirmUnlink}
-                  onConfirm={() => void unlink(item)}
-                  onCancel={() => setAsking('')}
-                />
-              ) : (
-                <Button
-                  kind="ghost"
-                  disabled={command.busy}
-                  aria-label={`${c.unlink}: ${other(item).name}`}
-                  onClick={() => setAsking(item.assignment_id)}
-                >
-                  {c.unlink}
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        !adding && (
-          <p className="text-ink-soft">
-            {isStudent ? c.noneGuardians : c.noneStudents}
-          </p>
-        )
+              {other(item).name}
+            </a>
+          }
+          end={
+            <RowAction
+              kind="linkDanger"
+              className="-mr-2"
+              disabled={command.busy}
+              aria-label={`${c.unlink}: ${other(item).name}`}
+              onClick={() => setAsking(item.assignment_id)}
+            >
+              {c.unlink}
+            </RowAction>
+          }
+        >
+          {asking === item.assignment_id && (
+            <Confirm
+              danger
+              yes={c.unlink}
+              no={c.cancel}
+              busy={command.busy}
+              question={c.confirmUnlink(item.guardian_name, item.student_name)}
+              onConfirm={() => void unlink(item)}
+              onCancel={() => setAsking('')}
+            />
+          )}
+        </Row>
+      ))}
+      {!account.assignments.length && (
+        <li className="py-3 text-ink-soft">
+          {isStudent ? c.noneGuardians : c.noneStudents}
+          {account.account_status !== 'ACTIVE' && ` ${c.linkWhenActive}`}
+        </li>
       )}
-    </Card>
+      {account.account_status === 'ACTIVE' && (
+        <EditRow label={isStudent ? c.addGuardian : c.addStudent}>
+          {(close) =>
+            people.failed ? (
+              <LoadFailed
+                message={c.errors.load}
+                retry={c.retry}
+                onRetry={people.reload}
+              />
+            ) : !people.value ? (
+              <p className="text-ink-soft">{c.loading}</p>
+            ) : available.length ? (
+              <div className="max-w-md">
+                <Select
+                  hideLabel
+                  label={isStudent ? c.chooseGuardian : c.chooseStudent}
+                  placeholder="—"
+                  disabled={command.busy}
+                  options={available.map((item) => ({
+                    value: item.profile_id,
+                    text: item.display_name,
+                  }))}
+                  value=""
+                  onChange={(id) => void link(id, close)}
+                />
+              </div>
+            ) : (
+              <p className="text-ink-soft">
+                {isStudent ? c.noGuardians : c.noStudents}
+              </p>
+            )
+          }
+        </EditRow>
+      )}
+      {command.error && (
+        <li className="py-3">
+          <Alert tone="danger">{command.error}</Alert>
+        </li>
+      )}
+    </>
   )
 }

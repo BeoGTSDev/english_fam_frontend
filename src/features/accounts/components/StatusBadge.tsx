@@ -15,7 +15,7 @@ export const StatusBadge = ({
   account: Account
   c: AccountsCopy
 }) => (
-  <Badge tone={tones[account.account_status]}>
+  <Badge plain tone={tones[account.account_status]}>
     {c[account.account_status]}
   </Badge>
 )

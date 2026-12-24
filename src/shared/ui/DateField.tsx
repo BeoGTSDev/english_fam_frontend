@@ -14,11 +14,14 @@ export function DateField({
   parts,
   value,
   onChange,
+  hideLabel = false,
 }: {
   label: string
   parts: { day: string; month: string; year: string; none: string }
   value: string
   onChange: (value: string | null) => void
+  /** The label is then only read by screen readers. */
+  hideLabel?: boolean
 }) {
   const [date, setDate] = useState(() => {
     const [year = '', month = '', day = ''] = value.split('-')
@@ -42,13 +45,18 @@ export function DateField({
   const thisYear = new Date().getFullYear()
   const numbers = (from: number, count: number, step = 1) =>
     Array.from({ length: count }, (_, index) => two(from + index * step))
-  const options = (values: string[]) => [
+  const options = (part: 'day' | 'month' | 'year', values: string[]) => [
     { value: '', text: parts.none },
-    ...values.map((item) => ({ value: item, text: String(Number(item)) })),
+    ...values.map((item) => ({
+      value: item,
+      text: `${parts[part]} ${Number(item)}`,
+    })),
   ]
   return (
     <fieldset>
-      <legend className="text-sm font-semibold">{label}</legend>
+      <legend className={hideLabel ? 'sr-only' : 'text-sm font-semibold'}>
+        {label}
+      </legend>
       <div className="mt-1.5 grid grid-cols-[1fr_1fr_1.3fr] gap-2">
         {(
           [
@@ -62,7 +70,7 @@ export function DateField({
             label={parts[part]}
             hideLabel
             placeholder={parts[part]}
-            options={options(values)}
+            options={options(part, values)}
             value={date[part]}
             onChange={(next) => change({ [part]: next })}
           />

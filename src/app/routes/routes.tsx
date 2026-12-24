@@ -1,8 +1,6 @@
 import {
   AccountPage,
   AccountsPage,
-  ChangePassword,
-  OwnDetailsCard,
   MyAccountPage,
 } from '../../features/accounts'
 import {
@@ -18,9 +16,9 @@ import {
 } from '../../features/learning'
 import { OperationsPage } from '../../features/operations'
 import {
+  GoalRow,
   GuardianStudentPage,
   GuardianStudentsPage,
-  StudentProfilePage,
   StudentProgressPage,
 } from '../../features/progress'
 import {
@@ -182,29 +180,16 @@ export const routes: readonly AppRouteDefinition[] = [
     label: { en: 'Placement test', vi: 'Bài đánh giá đầu vào' },
     render: (context) => <StudentAssessmentPage {...context} />,
   },
-  {
-    path: '/profile',
-    fromAccount: true,
-    role: 'STUDENT',
-    icon: 'user',
-    label: profile,
-    render: (context) => (
-      <div className="space-y-8">
-        <StudentProfilePage {...context}>
-          <OwnDetailsCard {...context} />
-        </StudentProfilePage>
-        <ChangePassword {...context} role="STUDENT" />
-      </div>
-    ),
-  },
-  ...(['ADMIN', 'GUARDIAN'] as const).map((role) => ({
+  ...(['STUDENT', 'ADMIN', 'GUARDIAN'] as const).map((role) => ({
     path: '/profile',
     fromAccount: true as const,
     role,
     icon: 'user' as const,
     label: profile,
     render: (context: RouteContext) => (
-      <MyAccountPage {...context} role={role} />
+      <MyAccountPage {...context} role={role}>
+        {role === 'STUDENT' && <GoalRow {...context} />}
+      </MyAccountPage>
     ),
   })),
   {

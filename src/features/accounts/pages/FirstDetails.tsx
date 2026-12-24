@@ -55,8 +55,6 @@ export function FirstDetails({
           <OwnDetailsForm
             request={request}
             details={found.value}
-            asksGrade={found.value.missing.includes('school_grade')}
-            submit={c.start}
             onSaved={found.reload}
             c={c}
           />

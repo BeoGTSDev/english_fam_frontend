@@ -1,113 +1,104 @@
-import { useCallback, useMemo, useState } from 'react'
-import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
+import { useCallback, useState } from 'react'
 import { useCommand } from '../../../shared/hooks/useCommand'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { CodeField } from '../../../shared/ui/CodeField'
-import { Alert, Button, Card, Field, fieldClass } from '../../../shared/ui/ui'
-import { accountsCopy, errorMessage } from '../accounts.copy'
-import { createAccountsApi } from '../api/accounts-api'
+import { EditRow, RowForm } from '../../../shared/ui/EditRow'
+import { Field, fieldClass } from '../../../shared/ui/ui'
+import { errorMessage, type AccountsCopy } from '../accounts.copy'
+import type { AccountsApi } from '../api/accounts-api'
 
 /** The administrator's own code for deleting accounts permanently. */
 export function DeletionCode({
-  request,
-  locale,
+  api,
+  c,
 }: {
-  request: AuthorizedApiRequest
-  locale: string
+  api: AccountsApi
+  c: AccountsCopy
 }) {
-  const c = accountsCopy(locale)
-  const api = useMemo(() => createAccountsApi(request), [request])
   const isSet = useLoad(
     'deletion-code',
     useCallback((signal: AbortSignal) => api.hasDeletionCode(signal), [api]),
   )
+  return (
+    <EditRow
+      label={c.codeCard}
+      value={
+        isSet.value === undefined ? (
+          '…'
+        ) : (
+          <span>
+            {isSet.value ? c.codeSet : c.codeNotSet}
+            <span className="block text-sm font-normal text-ink-soft">
+              {c.codeAbout}
+            </span>
+          </span>
+        )
+      }
+      action={isSet.value ? c.change : c.add}
+    >
+      {(close) => (
+        <CodeForm
+          api={api}
+          onSaved={() => {
+            close(c.saved)
+            isSet.reload()
+          }}
+          c={c}
+        />
+      )}
+    </EditRow>
+  )
+}
+
+function CodeForm({
+  api,
+  onSaved,
+  c,
+}: {
+  api: AccountsApi
+  onSaved: () => void
+  c: AccountsCopy
+}) {
   const command = useCommand((error) => errorMessage(error, c))
-  const [open, setOpen] = useState(false)
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
-  const close = () => {
-    setPassword('')
-    setCode('')
-    setOpen(false)
-  }
   const save = async () => {
     const input = { current_password: password, code }
-    const done = await command.run(
-      'code',
-      input,
-      (key) => api.setDeletionCode(input, key),
-      c.codeSaved,
+    if (
+      await command.run(
+        'code',
+        input,
+        (key) => api.setDeletionCode(input, key),
+        '',
+      )
     )
-    if (!done) return
-    close()
-    isSet.reload()
+      onSaved()
   }
   return (
-    <Card className="space-y-4">
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 className="text-lg font-semibold">{c.codeCard}</h3>
-          <p className="text-sm text-ink-soft">{c.codeHint}</p>
-        </div>
-        {!open && (
-          <Button
-            kind="secondary"
-            icon="trash"
-            onClick={() => {
-              command.clear()
-              setOpen(true)
-            }}
-          >
-            {isSet.value ? c.changeCode : c.setCode}
-          </Button>
-        )}
-      </div>
-      {command.notice && <Alert tone="success">{command.notice}</Alert>}
-      {open && (
-        <form
-          className="max-w-md space-y-4"
-          onSubmit={(event) => {
-            event.preventDefault()
-            void save()
-          }}
-        >
-          <Field label={c.signInPassword}>
-            <input
-              className={fieldClass}
-              autoFocus
-              required
-              type="password"
-              maxLength={256}
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          </Field>
-          <CodeField
-            label={c.newCode}
-            digitLabel={c.digit}
-            disabled={command.busy}
-            value={code}
-            onChange={setCode}
-          />
-          {command.error && <Alert tone="danger">{command.error}</Alert>}
-          <div className="grid grid-cols-2 gap-3">
-            <Button
-              kind="secondary"
-              disabled={command.busy}
-              onClick={() => {
-                command.clear()
-                close()
-              }}
-            >
-              {c.cancel}
-            </Button>
-            <Button type="submit" disabled={command.busy || code.length !== 6}>
-              {command.busy ? c.working : c.save}
-            </Button>
-          </div>
-        </form>
-      )}
-    </Card>
+    <RowForm
+      busy={command.busy}
+      error={command.error}
+      ready={code.length === 6}
+      onSubmit={() => void save()}
+    >
+      <Field label={c.signInPassword}>
+        <input
+          className={fieldClass}
+          required
+          type="password"
+          maxLength={256}
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+      </Field>
+      <CodeField
+        label={c.newCode}
+        digitLabel={c.digit}
+        disabled={command.busy}
+        value={code}
+        onChange={setCode}
+      />
+    </RowForm>
   )
 }
