@@ -2,12 +2,11 @@ import { useCallback, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
-import { Icon } from '../../../shared/ui/Icon'
 import {
   Alert,
+  BackLink,
   Button,
   Card,
-  focusRing,
   LoadFailed,
   Loading,
   PageHeader,
@@ -50,13 +49,7 @@ export function WritingTaskPage({
   return (
     <div className="space-y-5">
       <div>
-        <a
-          href="#/writing"
-          className={`inline-flex min-h-11 items-center gap-1 rounded-lg font-semibold text-action hover:underline ${focusRing}`}
-        >
-          <Icon name="back" />
-          {s.back}
-        </a>
+        <BackLink href="#/writing" text={s.back} />
         {detail && <PageHeader title={detail.task.title[language]} />}
       </div>
       {!detail ? (

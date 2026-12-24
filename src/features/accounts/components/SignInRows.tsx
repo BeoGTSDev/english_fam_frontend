@@ -109,7 +109,6 @@ export function SignInRows({
           title={c.guideTitle}
           end={
             <RowAction
-              className="-mr-2"
               aria-label={`${c.download}: ${c.guideTitle}`}
               onClick={() => setGuide(true)}
             >

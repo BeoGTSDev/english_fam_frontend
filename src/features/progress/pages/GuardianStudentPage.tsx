@@ -4,8 +4,8 @@ import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import { Icon } from '../../../shared/ui/Icon'
 import {
+  BackLink,
   Card,
-  focusRing,
   LoadFailed,
   Loading,
   PageHeader,
@@ -56,15 +56,7 @@ export function GuardianStudentPage({
       [request, param],
     ),
   )
-  const back = (
-    <a
-      href="#/students"
-      className={`inline-flex min-h-11 items-center gap-1 rounded-lg font-semibold text-action hover:underline ${focusRing}`}
-    >
-      <Icon name="back" />
-      {g.back}
-    </a>
-  )
+  const back = <BackLink href="#/students" text={g.back} />
   if (!all.value)
     return (
       <div className="space-y-4">

@@ -79,7 +79,7 @@ it.each(['VERIFIED', 'ACTIVE'])(
     const user = userEvent.setup()
     render(<StudentAssessmentPage request={request} locale="en" />)
     const recovery = await screen.findByRole('button', {
-      name: 'Recover current state',
+      name: 'Reload the test',
     })
     expect(
       (
@@ -332,7 +332,7 @@ it('shows unavailable configuration safely and offers retry without mock success
     )
   render(<StudentAssessmentPage request={request} locale="vi-VN" />)
   // The microphone notice of a browser without speech recognition is separate.
-  await screen.findByRole('button', { name: 'Khôi phục trạng thái hiện tại' })
+  await screen.findByRole('button', { name: 'Tải lại bài' })
   expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
   expect(screen.queryByText('private configuration payload')).toBeNull()
   expect(screen.queryByText('Đã xác minh', { exact: true })).toBeNull()

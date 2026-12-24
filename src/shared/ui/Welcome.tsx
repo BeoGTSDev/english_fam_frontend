@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react'
 import { useNow } from '../hooks/useNow'
-
-/** The family's own time, wherever the page is opened. */
-const timeZone = 'Asia/Ho_Chi_Minh'
+import { familyTimeZone as timeZone } from '../i18n/language'
 
 function Clock({ locale }: { locale: string }) {
   const now = useNow()
@@ -10,10 +8,10 @@ function Clock({ locale }: { locale: string }) {
     now.toLocaleString(locale, { timeZone, ...options })
   return (
     <time dateTime={now.toISOString()} className="shrink-0 text-right">
-      <span className="block text-xl font-bold tabular-nums sm:text-3xl">
+      <span className="block text-lg font-medium tabular-nums sm:text-xl">
         {show({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}
       </span>
-      <span className="block text-sm sm:text-base">
+      <span className="block text-sm">
         {show({
           weekday: 'long',
           day: 'numeric',
@@ -38,9 +36,9 @@ export function Welcome({
   children?: ReactNode
 }) {
   return (
-    <div className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-hero-from to-hero-to px-5 pt-5 pb-12 text-white sm:px-8 sm:pt-7 sm:pb-14">
+    <div className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-hero-from to-hero-to px-5 pt-4 pb-10 text-white sm:px-8 sm:pt-5">
       <div className="flex items-start justify-between gap-4">
-        <h2 className="min-w-0 text-xl font-bold tracking-tight break-words sm:text-3xl">
+        <h2 className="min-w-0 text-xl font-bold tracking-tight break-words sm:text-2xl">
           {hello}, <span className="inline-block">{name}!</span>
         </h2>
         <Clock locale={locale} />

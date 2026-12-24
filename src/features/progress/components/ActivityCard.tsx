@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Icon } from '../../../shared/ui/Icon'
 import { Meter } from '../../../shared/ui/Meter'
-import { Alert, Card, focusRing } from '../../../shared/ui/ui'
+import { Alert, Button, Card } from '../../../shared/ui/ui'
 import type { ProgressCopy } from '../progress.copy'
 import type { Activity } from '../progress.types'
 import { DayStrip } from './DayStrip'
@@ -71,14 +71,13 @@ export function ActivityCard({
       </div>
       {onGoal && (
         <div>
-          <button
-            type="button"
+          <Button
+            kind="soft"
             aria-expanded={open}
-            className={`-my-2 inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-action hover:underline ${focusRing}`}
             onClick={() => setOpen(!open)}
           >
             {open ? g.close : g.change}
-          </button>
+          </Button>
           {open && (
             <div className="mt-2 space-y-2">
               <GoalField

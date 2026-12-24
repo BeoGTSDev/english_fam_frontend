@@ -1,19 +1,15 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { useCommand } from '../../../shared/hooks/useCommand'
 import { useLoad } from '../../../shared/hooks/useLoad'
-import {
-  EditRow,
-  RowAction,
-  RowForm,
-  useOpenRow,
-} from '../../../shared/ui/EditRow'
+import { EditRow, RowForm, useOpenRow } from '../../../shared/ui/EditRow'
 import { Confirm } from '../../../shared/ui/Confirm'
 import { Row } from '../../../shared/ui/List'
 import { Select } from '../../../shared/ui/Select'
 import {
   Alert,
   Avatar,
-  focusRing,
+  Button,
+  buttonClass,
   givenName,
   LoadFailed,
 } from '../../../shared/ui/ui'
@@ -37,6 +33,7 @@ function LinkForm({
   busy,
   error,
   onSave,
+  other,
   c,
 }: {
   people?: Account[]
@@ -45,6 +42,7 @@ function LinkForm({
   busy: boolean
   error: string
   onSave: (relation: ChosenRelation, person?: Account) => Promise<void> | void
+  other?: ReactNode
   c: AccountsCopy
 }) {
   const [person, setPerson] = useState('')
@@ -56,6 +54,7 @@ function LinkForm({
     <RowForm
       busy={busy}
       error={error}
+      other={other}
       onSubmit={() =>
         void onSave(
           chosen,
@@ -104,6 +103,8 @@ export function LinkedPeople({
     isStudent
       ? { id: item.guardian_id, name: item.guardian_name }
       : { id: item.student_id, name: item.student_name }
+  const isOpen = (item: Assignment) =>
+    asking === relationRow(item) || asking === item.assignment_id
   const linked = new Set(account.assignments.map((item) => other(item).id))
   const available =
     people.value?.filter(
@@ -163,67 +164,67 @@ export function LinkedPeople({
                 )
               : c.noRelation
           }
-          title={
-            <a
-              href={`#/account/${other(item).id}`}
-              className={`break-words hover:text-action-hover ${focusRing}`}
-            >
-              {other(item).name}
-            </a>
-          }
-          end={
-            <span className="-mr-2 flex shrink-0 gap-1">
-              <RowAction
-                aria-label={`${item.relation ? c.edit : c.choose}: ${c.relation}, ${other(item).name}`}
-                onClick={() => {
-                  setProblem('')
-                  setAsking(relationRow(item))
-                }}
-              >
-                {item.relation ? c.edit : c.choose}
-              </RowAction>
-              <RowAction
-                kind="linkDanger"
-                disabled={command.busy}
-                aria-label={`${c.unlink}: ${other(item).name}`}
-                onClick={() => setAsking(item.assignment_id)}
-              >
-                {c.unlink}
-              </RowAction>
-            </span>
-          }
+          title={other(item).name}
+          label={`${item.relation ? c.edit : c.choose}: ${c.relation}, ${other(item).name}`}
+          expanded={isOpen(item)}
+          disabled={Boolean(asking) && !isOpen(item)}
+          onClick={() => {
+            setProblem('')
+            setAsking(isOpen(item) ? '' : relationRow(item))
+          }}
         >
-          {asking === relationRow(item) && (
-            <LinkForm
-              relation={item.relation}
-              busy={command.busy}
-              error={problem || command.error}
-              onSave={async (relation) => {
-                if (
-                  await save(item.assignment_id, relation, (input, key) =>
-                    api.relate(item.assignment_id, input, key),
-                  )
-                )
-                  setAsking('')
-              }}
-              c={c}
-            />
-          )}
-          {asking === item.assignment_id && (
-            <Confirm
-              danger
-              yes={c.unlink}
-              no={c.cancel}
-              busy={command.busy}
-              question={c.confirmUnlink(item.guardian_name, item.student_name)}
-              onConfirm={() => void unlink(item)}
-              onCancel={() => setAsking('')}
-            />
-          )}
+          {isOpen(item) &&
+            (asking === item.assignment_id ? (
+              <Confirm
+                danger
+                yes={c.unlink}
+                no={c.cancel}
+                busy={command.busy}
+                question={c.confirmUnlink(
+                  item.guardian_name,
+                  item.student_name,
+                )}
+                onConfirm={() => void unlink(item)}
+                onCancel={() => setAsking('')}
+              />
+            ) : (
+              <div className="space-y-4">
+                <a
+                  href={`#/account/${other(item).id}`}
+                  className={buttonClass('soft')}
+                >
+                  {c.openAccount}
+                </a>
+                <LinkForm
+                  relation={item.relation}
+                  busy={command.busy}
+                  error={problem || command.error}
+                  onSave={async (relation) => {
+                    if (
+                      await save(item.assignment_id, relation, (input, key) =>
+                        api.relate(item.assignment_id, input, key),
+                      )
+                    )
+                      setAsking('')
+                  }}
+                  other={
+                    <Button
+                      kind="softDanger"
+                      disabled={command.busy}
+                      aria-label={`${c.unlink}: ${other(item).name}`}
+                      onClick={() => setAsking(item.assignment_id)}
+                    >
+                      {c.unlink}
+                    </Button>
+                  }
+                  c={c}
+                />
+              </div>
+            ))}
         </Row>
       ))}
       {!account.assignments.length && (
-        <li className="py-3 text-ink-soft">
+        <li className="px-4 py-3 text-ink-soft">
           {isStudent ? c.noneGuardians : c.noneStudents}
           {account.account_status !== 'ACTIVE' && ` ${c.linkWhenActive}`}
         </li>
@@ -274,7 +275,7 @@ export function LinkedPeople({
         </EditRow>
       )}
       {command.error && !asking && (
-        <li className="py-3">
+        <li className="px-4 py-3">
           <Alert tone="danger">{command.error}</Alert>
         </li>
       )}

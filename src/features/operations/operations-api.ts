@@ -7,67 +7,218 @@ import {
   record,
   text,
 } from '../../shared/api/parse'
+import type { Page } from '../../shared/hooks/usePages'
 
+export const warningKinds = [
+  'DATABASE_DOWN',
+  'DATABASE_SLOW',
+  'SERVER_SLOW',
+  'SERVER_BUSY',
+  'SERVER_ERRORS',
+  'BACKGROUND_DELAYED',
+  'PLAN_TRAFFIC',
+  'PLAN_STORAGE',
+] as const
+export type WarningKind = (typeof warningKinds)[number]
+/** Three slow answers in a row, from here on, and the server warns. */
+export const slowMs = 500
+export interface Warning {
+  kind: WarningKind
+  critical: boolean
+  /** Null when only the present is known. */
+  startedAt: string | null
+  /** Null while it goes on. */
+  endedAt: string | null
+}
 export interface Health {
-  ok: boolean
   checkedAt: string
   databaseMs: number
-  background: { ok: boolean; pending: number }
-  reviewsWaiting: number
   testsInProgress: number
+  requestsToday: number
+  signInsToday: number
+  traffic: { used: number; limit: number }
+  storage: { used: number; limit: number }
+  waiting: {
+    questions: number
+    lessons: number
+    tasks: number
+    words: number
+    results: number
+    grades: number
+  }
+  active: Warning[]
+  past: Warning[]
 }
-export interface AuditEvent {
-  id: string
+export const ranges = ['24h', '7d', '30d'] as const
+export type Range = (typeof ranges)[number]
+export interface HistoryPoint {
   at: string
+  averageMs: number | null
+  slowestMs: number | null
+  requests: number
+}
+export interface History {
+  range: Range
+  bucketMinutes: number
+  /** The very first measurement; null before it. */
+  since: string | null
+  points: HistoryPoint[]
+}
+/** Everything one person did of one kind on one day. */
+export interface ChangeGroup {
+  id: string
+  day: string
   action: string
   succeeded: boolean
   actor: string
   target: string | null
+  items: number
+  lastAt: string
+}
+export interface AuditEvent {
+  id: string
+  at: string
+  target: string | null
+  items: number
+  names: { en: string; vi: string }[]
+}
+export const changeKinds = ['ACCOUNTS', 'CONTENT', 'RESULTS'] as const
+export type ChangeKind = (typeof changeKinds)[number]
+export interface ChangeFilter {
+  from?: string
+  to?: string
+  kind?: ChangeKind
+  person?: string
+}
+
+const readWarning = (value: unknown): Warning => {
+  const row = record(value)
+  return {
+    kind: oneOf(row.kind, warningKinds),
+    critical: oneOf(row.level, ['WARNING', 'CRITICAL']) === 'CRITICAL',
+    startedAt: nullable(row.started_at, text),
+    endedAt: nullable(row.ended_at, text),
+  }
 }
 
 export function createOperationsApi(
   request: AuthorizedApiRequest,
   signal?: AbortSignal,
 ) {
+  const get = async (
+    path: string,
+    search: Record<string, string | undefined | null> = {},
+  ) => {
+    const query = new URLSearchParams(
+      Object.entries(search).filter((entry): entry is [string, string] =>
+        Boolean(entry[1]),
+      ),
+    ).toString()
+    return record(
+      await request(`admin/operations/${path}${query && `?${query}`}`, {
+        signal,
+      }),
+    )
+  }
+  const page = async <T>(
+    path: string,
+    search: Parameters<typeof get>[1],
+    read: (row: Record<string, unknown>) => T,
+  ): Promise<Page<T>> => {
+    const body = await get(path, search)
+    return {
+      items: list(body.data).map((value) => read(record(value))),
+      next: nullable(record(body.meta).next_cursor, text),
+    }
+  }
   return {
     health: async (): Promise<Health> => {
-      const row = record(
-        record(await request('admin/operations/health', { signal })).data,
-      )
-      const background = record(row.background_work)
+      const row = record((await get('health')).data)
       const tests = record(row.assessments)
+      const traffic = record(row.traffic)
+      const plan = record(row.plan)
+      const used = record(plan.used)
+      const limits = record(plan.limits)
+      const waiting = record(row.waiting_approval)
+      const warnings = record(row.warnings)
       return {
-        ok: oneOf(row.status, ['OK', 'DEGRADED']) === 'OK',
         checkedAt: text(row.checked_at),
         databaseMs: count(record(row.database).response_ms),
-        background: {
-          ok: oneOf(background.status, ['OK', 'DELAYED']) === 'OK',
-          pending: count(background.pending_events),
-        },
-        reviewsWaiting: count(tests.waiting_review),
         testsInProgress: count(tests.in_progress),
+        requestsToday: count(traffic.requests_today),
+        signInsToday: count(traffic.sign_ins_today),
+        traffic: {
+          used: count(used.traffic_bytes),
+          limit: count(limits.traffic_bytes),
+        },
+        storage: {
+          used: count(used.storage_bytes),
+          limit: count(limits.storage_bytes),
+        },
+        waiting: {
+          questions: count(waiting.questions),
+          lessons: count(waiting.lessons),
+          tasks: count(waiting.writing_tasks),
+          words: count(waiting.words),
+          results: count(tests.waiting_review),
+          grades: count(record(row.accounts).students_without_grade),
+        },
+        active: list(warnings.active).map(readWarning),
+        past: list(warnings.past).map(readWarning),
       }
     },
-    audit: async (cursor: string | null) => {
-      const next = cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''
-      const body = record(
-        await request(`admin/operations/audit?page_size=20${next}`, { signal }),
-      )
+    history: async (range: Range): Promise<History> => {
+      const row = record((await get('history', { range })).data)
       return {
-        items: list(body.data).map((value): AuditEvent => {
-          const row = record(value)
+        range,
+        bucketMinutes: count(row.bucket_minutes),
+        since: nullable(row.since, text),
+        points: list(row.points).map((value) => {
+          const point = record(value)
           return {
-            id: text(row.id),
-            at: text(row.created_at),
-            action: text(row.action),
-            succeeded:
-              oneOf(row.outcome, ['SUCCEEDED', 'FAILED']) === 'SUCCEEDED',
-            actor: text(row.actor_name),
-            target: nullable(row.target_name, text),
+            at: text(point.at),
+            averageMs: nullable(point.average_ms, count),
+            slowestMs: nullable(point.slowest_ms, count),
+            requests: count(point.requests),
           }
         }),
-        next: nullable(record(body.meta).next_cursor, text),
       }
     },
+    changes: (
+      filter: ChangeFilter,
+      cursor: string | null,
+      size: number,
+    ): Promise<Page<ChangeGroup>> =>
+      page(
+        'changes',
+        { ...filter, cursor, page_size: String(size) },
+        (row) => ({
+          id: text(row.id),
+          day: text(row.day),
+          action: text(row.action),
+          succeeded:
+            oneOf(row.outcome, ['SUCCEEDED', 'FAILED']) === 'SUCCEEDED',
+          actor: text(row.actor_name),
+          target: nullable(row.target_name, text),
+          items: count(row.items),
+          lastAt: text(row.last_at),
+        }),
+      ),
+    /** What is behind one line of the changes, under the same filter. */
+    events: (
+      group: string,
+      { from, to, person }: ChangeFilter,
+      cursor: string | null,
+    ): Promise<Page<AuditEvent>> =>
+      page('audit', { group, from, to, person, cursor }, (row) => ({
+        id: text(row.id),
+        at: text(row.created_at),
+        target: nullable(row.target_name, text),
+        items: count(row.items),
+        names: list(row.names).map((value) => {
+          const name = record(value)
+          return { en: text(name.en), vi: text(name.vi) }
+        }),
+      })),
   }
 }

@@ -15,6 +15,7 @@ export function DateField({
   value,
   onChange,
   hideLabel = false,
+  tallLabel = false,
 }: {
   label: string
   parts: { day: string; month: string; year: string; none: string }
@@ -22,6 +23,8 @@ export function DateField({
   onChange: (value: string | null) => void
   /** The label is then only read by screen readers. */
   hideLabel?: boolean
+  /** On phones the line of the label has room for one more field. */
+  tallLabel?: boolean
 }) {
   const [date, setDate] = useState(() => {
     const [year = '', month = '', day = ''] = value.split('-')
@@ -49,15 +52,22 @@ export function DateField({
     { value: '', text: parts.none },
     ...values.map((item) => ({
       value: item,
-      text: `${parts[part]} ${Number(item)}`,
+      // A year is clear without its name, and this fits a small phone.
+      text: part === 'year' ? item : `${parts[part]} ${Number(item)}`,
     })),
   ]
   return (
-    <fieldset>
-      <legend className={hideLabel ? 'sr-only' : 'text-sm font-semibold'}>
+    <fieldset className="min-w-0">
+      <legend
+        className={
+          hideLabel
+            ? 'sr-only'
+            : `text-sm font-semibold ${tallLabel ? 'max-sm:leading-11' : ''}`
+        }
+      >
         {label}
       </legend>
-      <div className="mt-1.5 grid grid-cols-[1fr_1fr_1.3fr] gap-2">
+      <div className="mt-1.5 grid grid-cols-[1fr_1.1fr_1fr] gap-2">
         {(
           [
             ['day', numbers(1, daysIn(date.year, date.month))],

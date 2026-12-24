@@ -75,78 +75,85 @@ export function AssessmentReviewPage({
       )}
       {state.detail && (
         <Card className="space-y-4">
-          <p className="font-semibold">
-            {c.student}: {state.detail.student_name}
-          </p>
-          <ResultSummary result={state.detail} c={c} />
+          <ResultSummary
+            result={state.detail}
+            title={state.detail.student_name}
+            c={c}
+          />
           <p>
-            {c.eventCount}: {state.detail.events.length}
+            {c.integrityScore}:{' '}
+            <span className="font-semibold">
+              {state.detail.integrity_score}/100
+            </span>
           </p>
-          <p>
-            {c.integrityScore}: {state.detail.integrity_score} / 100
-          </p>
-          <details>
-            <summary className="cursor-pointer font-medium">
-              {c.history}
-            </summary>
-            <ol className="mt-3 space-y-3">
-              {state.detail.reviews.map((review, index) => (
-                <li
-                  key={`${review.created_at}-${index}`}
-                  className="rounded-lg bg-canvas p-3 text-sm"
-                >
-                  <p className="font-medium">
-                    {review.action === 'verify'
-                      ? c.verify
-                      : review.action === 'invalidate'
-                        ? c.invalidate
-                        : c.authorize}{' '}
-                    · {review.reviewer_name}
-                  </p>
-                  <time dateTime={review.created_at}>
-                    {new Date(review.created_at).toLocaleString(
-                      languageOf(locale) === 'vi' ? 'vi-VN' : 'en-GB',
+          {state.detail.reviews.length > 0 && (
+            <details>
+              <summary className="cursor-pointer font-medium">
+                {c.history}
+              </summary>
+              <ol className="mt-3 space-y-3">
+                {state.detail.reviews.map((review, index) => (
+                  <li
+                    key={`${review.created_at}-${index}`}
+                    className="rounded-lg bg-canvas p-3 text-sm"
+                  >
+                    <p className="font-medium">
+                      {review.action === 'verify'
+                        ? c.verify
+                        : review.action === 'invalidate'
+                          ? c.invalidate
+                          : c.authorize}{' '}
+                      · {review.reviewer_name}
+                    </p>
+                    <time dateTime={review.created_at}>
+                      {new Date(review.created_at).toLocaleString(
+                        languageOf(locale) === 'vi' ? 'vi-VN' : 'en-GB',
+                      )}
+                    </time>
+                    <p className="mt-2 whitespace-pre-wrap">{review.reason}</p>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+          {state.detail.events.length > 0 && (
+            <details>
+              <summary className="cursor-pointer font-medium">
+                {c.eventCount}: {state.detail.events.length}
+              </summary>
+              <ul className="mt-3 space-y-2">
+                {state.detail.events.map((event, index) => (
+                  <li
+                    key={`${event.event_type}-${event.received_at}-${index}`}
+                    className="rounded-lg bg-canvas p-3 text-sm"
+                  >
+                    <span>
+                      {c.events[
+                        event.event_type as keyof AssessmentCopy['events']
+                      ] ?? c.eventCount}
+                    </span>
+                    <time className="ml-2" dateTime={event.received_at}>
+                      {new Date(event.received_at).toLocaleString(
+                        languageOf(locale) === 'vi' ? 'vi-VN' : 'en-GB',
+                      )}
+                    </time>
+                    {!event.scorable && (
+                      <span className="ml-2">· {c.excluded}</span>
                     )}
-                  </time>
-                  <p className="mt-2 whitespace-pre-wrap">{review.reason}</p>
-                </li>
-              ))}
-            </ol>
-          </details>
-          <details>
-            <summary className="cursor-pointer font-medium">
-              {c.eventCount}
-            </summary>
-            <ul className="mt-3 space-y-2">
-              {state.detail.events.map((event, index) => (
-                <li
-                  key={`${event.event_type}-${event.received_at}-${index}`}
-                  className="rounded-lg bg-canvas p-3 text-sm"
-                >
-                  <span>
-                    {c.events[
-                      event.event_type as keyof AssessmentCopy['events']
-                    ] ?? c.eventCount}
-                  </span>
-                  <time className="ml-2" dateTime={event.received_at}>
-                    {new Date(event.received_at).toLocaleString(
-                      languageOf(locale) === 'vi' ? 'vi-VN' : 'en-GB',
-                    )}
-                  </time>
-                  {!event.scorable && (
-                    <span className="ml-2">· {c.excluded}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </details>
-          <Button
-            kind="secondary"
-            disabled={state.busy}
-            onClick={() => void state.open(state.detail!.session_id)}
-          >
-            {c.retry}
-          </Button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {(state.error || state.pending) && (
+            <Button
+              kind="secondary"
+              disabled={state.busy}
+              onClick={() => void state.open(state.detail!.session_id)}
+            >
+              {c.retry}
+            </Button>
+          )}
           <p className="text-sm text-ink-soft">{c.reviewWarning}</p>
           <Field label={c.reason}>
             <textarea

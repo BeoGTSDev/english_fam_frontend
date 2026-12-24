@@ -5,6 +5,7 @@ import { languageOf } from '../../../shared/i18n/language'
 import { Icon } from '../../../shared/ui/Icon'
 import {
   Alert,
+  BackLink,
   Button,
   EmptyState,
   focusRing,
@@ -148,15 +149,7 @@ export function LessonPage({
       setBusy(false)
     }
   }
-  const back = (
-    <a
-      href="#/path"
-      className={`inline-flex min-h-11 items-center gap-1 rounded-lg font-semibold text-action hover:underline ${focusRing}`}
-    >
-      <Icon name="back" />
-      {c.lesson.back}
-    </a>
-  )
+  const back = <BackLink href="#/path" text={c.lesson.back} />
   if (!lesson.value)
     return (
       <div className="space-y-4">

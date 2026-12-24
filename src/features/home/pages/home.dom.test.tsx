@@ -153,10 +153,10 @@ it('counts active people and offers a retry when loading fails', async () => {
   const view = render(
     <AdminHomePage request={request} locale="vi-VN" displayName="Lan" />,
   )
-  await screen.findByText('Chưa bắt đầu bài đầu vào')
+  await screen.findByText('Chưa làm bài đầu vào')
   expect(
     [...view.container.querySelectorAll('dd')].map((item) => item.textContent),
-  ).toEqual(['1', '1', '1', '1'])
+  ).toEqual(['1', '1', '1'])
   cleanup()
   const broken = vi
     .fn()

@@ -64,15 +64,7 @@ it('moves between Admin pages, marks the current one and moves focus', async () 
 it.each([
   [
     'STUDENT',
-    [
-      '#/home',
-      '#/path',
-      '#/review',
-      '#/words',
-      '#/writing',
-      '#/progress',
-      '#/placement',
-    ],
+    ['#/home', '#/path', '#/review', '#/words', '#/writing', '#/progress'],
   ],
   ['GUARDIAN', ['#/students', '#/marking']],
 ] as const)('shows %s only its own pages', (role, own) => {

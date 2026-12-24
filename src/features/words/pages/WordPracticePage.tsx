@@ -5,6 +5,7 @@ import { languageOf } from '../../../shared/i18n/language'
 import { List } from '../../../shared/ui/List'
 import { useNoEnglishVoice } from '../../../shared/ui/speech'
 import {
+  BackLink,
   Button,
   EmptyState,
   LoadFailed,
@@ -13,7 +14,6 @@ import {
 } from '../../../shared/ui/ui'
 import { learningCopy, QuestionRun } from '../../learning'
 import { createWordsApi } from '../api/words-api'
-import { BackLink } from '../components/BackLink'
 import { WordLine } from '../components/WordLine'
 import { feedbackOf, questionOf } from '../word-questions'
 import { wordsCopy } from '../words.copy'
@@ -41,7 +41,7 @@ export function WordPracticePage({
   const fresh = cards?.filter((card) => card.isNew) ?? []
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <BackLink text={c.back} />
+      <BackLink href="#/words" text={c.back} />
       {load.failed ? (
         <LoadFailed message={c.failed} retry={c.retry} onRetry={load.reload} />
       ) : !cards ? (

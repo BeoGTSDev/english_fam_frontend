@@ -132,12 +132,12 @@ export function LettersGame({
           </ul>
           <div className="mt-4 flex min-h-11 justify-center gap-2">
             {placed.length > 0 && (
-              <Button kind="ghost" onClick={() => setPlaced([])}>
+              <Button kind="soft" onClick={() => setPlaced([])}>
                 {c.letters.clear}
               </Button>
             )}
             {missed && (
-              <Button kind="ghost" onClick={() => setState('shown')}>
+              <Button kind="soft" onClick={() => setState('shown')}>
                 {c.letters.show}
               </Button>
             )}

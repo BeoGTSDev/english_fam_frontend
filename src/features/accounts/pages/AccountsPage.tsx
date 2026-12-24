@@ -4,24 +4,84 @@ import { useCommand } from '../../../shared/hooks/useCommand'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { plainText } from '../../../shared/i18n/plain-text'
 import { Icon } from '../../../shared/ui/Icon'
-import { MoreMenu } from '../../../shared/ui/MoreMenu'
+import { List } from '../../../shared/ui/List'
+import { MoreMenu, type MoreAction } from '../../../shared/ui/MoreMenu'
 import { Select } from '../../../shared/ui/Select'
 import {
+  Avatar,
   Button,
   EmptyState,
   focusRing,
+  givenName,
   LoadFailed,
   Loading,
   PageHeader,
 } from '../../../shared/ui/ui'
-import { accountsCopy, errorMessage } from '../accounts.copy'
+import { accountsCopy, errorMessage, type AccountsCopy } from '../accounts.copy'
 import type { Account, AccountRole, NewAccount } from '../accounts.types'
 import { createAccountsApi } from '../api/accounts-api'
 import { AccountReadyDialog } from '../components/AccountReadyDialog'
 import { CreateAccountDialog } from '../components/CreateAccountDialog'
 import { Notices } from '../components/Notices'
-import { AvatarWithStatus, roleAndGrade } from '../components/StatusBadge'
+import { StatusBadge } from '../components/StatusBadge'
 import { useAccountActions } from '../components/useAccountActions'
+
+/** The whole line opens the account; the three dots are for quick actions. */
+function AccountRow({
+  account,
+  withEmail,
+  actions,
+  locale,
+  c,
+}: {
+  account: Account
+  /** People of the same name are told apart by it. */
+  withEmail: boolean
+  actions: readonly MoreAction[]
+  locale: string
+  c: AccountsCopy
+}) {
+  const note =
+    account.closed_at && account.account_status === 'DISABLED'
+      ? `${c.deletedOn} ${new Date(account.closed_at).toLocaleDateString(locale, { dateStyle: 'medium' })}`
+      : account.role === 'STUDENT' &&
+        (account.school_grade ? c.gradeName(account.school_grade) : c.noGrade)
+  return (
+    <li className="relative flex min-h-16 items-center gap-3 py-2 pr-2 pl-4 hover:bg-hover has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-focus">
+      <Avatar name={account.display_name} />
+      <div className="min-w-0 grow lg:grid lg:grid-cols-[1fr_12rem_1fr] lg:items-center lg:gap-4">
+        {/* The link covers the whole line, below the menu. */}
+        <a
+          href={`#/account/${account.profile_id}`}
+          className="block truncate font-medium outline-none after:absolute after:inset-0"
+        >
+          {account.display_name}
+        </a>
+        <p className="flex flex-wrap gap-x-3 text-sm text-ink-soft">
+          {note}
+          {account.account_status === 'SUSPENDED' && (
+            <StatusBadge account={account} c={c} />
+          )}
+        </p>
+        <p
+          className={`truncate text-sm text-ink-soft ${withEmail || !note ? '' : 'max-lg:hidden'}`}
+        >
+          {account.email}
+        </p>
+      </div>
+      {actions.length > 0 ? (
+        <div className="relative z-1 has-aria-expanded:z-2">
+          <MoreMenu
+            label={`${c.actions}: ${account.display_name}`}
+            actions={actions}
+          />
+        </div>
+      ) : (
+        <span className="size-11 max-lg:hidden" />
+      )}
+    </li>
+  )
+}
 
 export function AccountsPage({
   request,
@@ -47,14 +107,26 @@ export function AccountsPage({
     [false, c.inUse, (accounts.value?.length ?? 0) - deletedCount],
     [true, c.deleted, deletedCount],
   ] as const
-  const shown = accounts.value?.filter(
-    (item) =>
-      isDeleted(item) === showDeleted &&
-      (role === 'ALL' || item.role === role) &&
-      plainText(`${item.display_name} ${item.email ?? ''}`).includes(
-        plainText(search.trim()),
-      ),
-  )
+  const shown = accounts.value
+    ?.filter(
+      (item) =>
+        isDeleted(item) === showDeleted &&
+        (role === 'ALL' || item.role === role) &&
+        plainText(`${item.display_name} ${item.email ?? ''}`).includes(
+          plainText(search.trim()),
+        ),
+    )
+    // As in a Vietnamese class list: by the given name first.
+    .sort(
+      (a, b) =>
+        givenName(a.display_name).localeCompare(
+          givenName(b.display_name),
+          'vi',
+        ) || a.display_name.localeCompare(b.display_name, 'vi'),
+    )
+  const sameName = (account: Account) =>
+    shown!.filter((item) => item.display_name === account.display_name).length >
+    1
 
   const create = async (input: NewAccount) => {
     const done = await command.run(
@@ -69,7 +141,7 @@ export function AccountsPage({
     accounts.reload()
   }
   return (
-    <section aria-label={c.accounts} className="space-y-4">
+    <div className="space-y-4">
       <PageHeader
         title={c.accounts}
         action={
@@ -157,44 +229,35 @@ export function AccountsPage({
             ))}
           </div>
           {shown.length ? (
-            <ul
+            <section
               aria-label={showDeleted ? c.deleted : c.accounts}
-              className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 xl:grid-cols-3"
+              className="space-y-5"
             >
-              {shown.map((account) => {
-                const menu = actions.menu(account)
+              {(['STUDENT', 'GUARDIAN', 'ADMIN'] as const).map((kind) => {
+                const people = shown.filter((item) => item.role === kind)
                 return (
-                  <li
-                    key={account.profile_id}
-                    className="relative flex items-center gap-3 rounded-2xl border border-line-soft bg-surface p-3 shadow-card hover:border-action has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-focus"
-                  >
-                    <AvatarWithStatus account={account} c={c} />
-                    <div className="min-w-0 grow">
-                      {/* The link covers the whole card, below the menu. */}
-                      <a
-                        href={`#/account/${account.profile_id}`}
-                        className="block truncate font-semibold outline-none after:absolute after:inset-0"
-                      >
-                        {account.display_name}
-                      </a>
-                      <p className="text-sm break-words text-ink-soft">
-                        {account.closed_at && showDeleted
-                          ? `${c.deletedOn} ${new Date(account.closed_at).toLocaleDateString(locale, { dateStyle: 'medium' })}`
-                          : roleAndGrade(account, c, true)}
-                      </p>
-                    </div>
-                    {menu.length > 0 && (
-                      <div className="relative z-1 has-aria-expanded:z-2">
-                        <MoreMenu
-                          label={`${c.actions}: ${account.display_name}`}
-                          actions={menu}
-                        />
-                      </div>
-                    )}
-                  </li>
+                  people.length > 0 && (
+                    <section key={kind} className="space-y-2">
+                      <h3 className="font-semibold text-ink-soft">
+                        {c[kind]} · {people.length}
+                      </h3>
+                      <List>
+                        {people.map((account) => (
+                          <AccountRow
+                            key={account.profile_id}
+                            account={account}
+                            withEmail={sameName(account)}
+                            actions={actions.menu(account)}
+                            locale={locale}
+                            c={c}
+                          />
+                        ))}
+                      </List>
+                    </section>
+                  )
                 )
               })}
-            </ul>
+            </section>
           ) : showDeleted && !deletedCount ? (
             <EmptyState icon="users" title={c.noDeleted} />
           ) : (
@@ -212,6 +275,6 @@ export function AccountsPage({
       ) : (
         <Loading label={c.loading} />
       )}
-    </section>
+    </div>
   )
 }

@@ -33,7 +33,7 @@ export function GoalRow({
         note={home.failed ? c.failed : c.loading}
         end={
           home.failed && (
-            <Button kind="link" onClick={home.reload}>
+            <Button kind="soft" onClick={home.reload}>
               {c.retry}
             </Button>
           )
