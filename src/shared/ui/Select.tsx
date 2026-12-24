@@ -195,7 +195,7 @@ export function Select<T extends string>({
         >
           <span
             id={`${id}-value`}
-            className={`truncate ${value ? 'text-ink' : 'text-ink-soft'}`}
+            className={`min-w-0 break-words ${value ? 'text-ink' : 'text-ink-soft'}`}
           >
             {(value && options[chosen]?.text) || placeholder}
           </span>

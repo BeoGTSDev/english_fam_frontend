@@ -24,6 +24,8 @@ import {
   type AssignedStudent,
   type Both,
   type Coverage,
+  type Homework,
+  type HomeworkLesson,
   type LearningAlert,
   type Overview,
   type PlanAction,
@@ -98,7 +100,7 @@ const week = (value: unknown): Week => {
     texts: count(row.texts_handed_in),
     words: count(row.words_answered),
     days: list(row.days).map(day),
-    lessons: names(row.lessons),
+    lessons: list(row.lessons).map((item) => both(record(item), 'title')),
     strong: names(row.strong),
     toPractise: names(row.to_practise),
   }
@@ -232,7 +234,36 @@ const assigned = (value: unknown): AssignedStudent => {
     nextStep: oneOf(row.next_step, nextSteps),
     streak: count(row.streak_days),
     lastActiveOn: nullable(row.last_active_on, text),
-    alertCount: count(row.alert_count),
+    alertCount: count(row.alert_count) + count(row.failed_quiz_count),
+    homework: count(row.open_homework_count),
+    overdueHomework: count(row.overdue_homework_count),
+  }
+}
+const lesson = (row: Record<string, unknown>) => ({
+  lessonId: text(row.lesson_version_id),
+  title: both(row, 'title'),
+  domain: text(row.domain),
+  level: nullable(row.level, count),
+  locked: flag(row.locked),
+})
+const homework = (value: unknown): Homework => {
+  const row = record(value)
+  return {
+    ...lesson(row),
+    id: text(row.id),
+    skillId: text(row.skill_id),
+    dueOn: text(row.due_on),
+    finishedAt: nullable(row.finished_at, text),
+    late: flag(row.late),
+    quiz: nullable(row.quiz, (item) => {
+      const quiz = record(item)
+      return {
+        correct: count(quiz.correct_count),
+        total: count(quiz.question_count),
+      }
+    }),
+    roadmapItemId: nullable(row.roadmap_item_id ?? null, text),
+    sessionId: nullable(row.session_id ?? null, text),
   }
 }
 const alert = (value: unknown): LearningAlert => {
@@ -294,7 +325,38 @@ export function createProgressApi(
 ) {
   const get = async (path: string) =>
     record(await request(`${base}/${path}`, { signal })).data
+  const send = (path: string, body: object) =>
+    request(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal,
+    })
   return {
+    homework: async () => {
+      const row = record(await get('homework'))
+      return {
+        open: list(row.open).map(homework),
+        finished: list(row.finished).map(homework),
+      }
+    },
+    /** What a Guardian can choose from, in the order of the path. */
+    homeworkLessons: async (): Promise<HomeworkLesson[]> =>
+      list(record(await get('homework/lessons')).lessons).map((item) => {
+        const row = record(item)
+        return {
+          ...lesson(row),
+          dueOn: nullable(row.homework, (set) => text(record(set).due_on)),
+        }
+      }),
+    /** Setting a lesson again moves its date. */
+    setHomework: (lessonIds: string[], dueOn: string) =>
+      send(`${base}/homework`, {
+        lesson_version_ids: lessonIds,
+        due_on: dueOn,
+      }),
+    removeHomework: (id: string) =>
+      send(`guardian/homework/${encodeURIComponent(id)}/remove`, {}),
     home: async () => overview(await get('home')),
     overview: async () => overview(await get('overview')),
     progress: async () => progress(await get('progress')),
@@ -302,13 +364,27 @@ export function createProgressApi(
     ability: async () => ability(await get('ability')),
     alerts: async () => list(record(await get('alerts')).alerts).map(alert),
     weeks: async () => list(record(await get('weeks')).weeks).map(week),
-    setGoal: async (points: number) => {
-      await request(`${base}/daily-goal`, {
+    reminder: async () => {
+      const row = record(
+        record(await request('student/reminder', { signal })).data,
+      )
+      return {
+        time: nullable(row.time, text),
+        publicKey: text(row.public_key),
+      }
+    },
+    /** A time and the address of this device, or null to stop every reminder. */
+    setReminder: async (
+      reminder: { time: string; endpoint: string } | null,
+    ) => {
+      await request('student/reminder', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ points }),
-        signal,
+        body: JSON.stringify(reminder ?? { time: null }),
       })
+    },
+    setGoal: async (points: number) => {
+      await send(`${base}/daily-goal`, { points })
     },
     results: async () => results(await get('assessments')),
   }

@@ -35,7 +35,7 @@ export function AddressField({
   /** The text whose places are shown. */
   const [answered, setAnswered] = useState('')
   const text = typed.trim().replace(/\s+/g, ' ')
-  const wanted = !unavailable && text.length >= fewestLetters
+  const wanted = text.length >= fewestLetters
   const searching = wanted && answered !== text
   const known = useRef(new Map<string, FoundAddress[]>())
   const list = useRef<HTMLUListElement>(null)
@@ -56,7 +56,7 @@ export function AddressField({
       }
       if (stop.signal.aborted) return
       if (found) known.current.set(text, found)
-      else setUnavailable(true)
+      setUnavailable(!found)
       show(found ?? [])
       setAnswered(text)
     }
@@ -83,14 +83,16 @@ export function AddressField({
     close()
   }
   const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && (searching || places.length)) {
+      event.stopPropagation()
+      event.preventDefault()
+      return close()
+    }
     if (!places.length) return
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
     if (step) setActive(Math.min(Math.max(active + step, 0), places.length - 1))
     else if (event.key === 'Enter' && active >= 0) pick(active)
-    else if (event.key === 'Escape') {
-      event.stopPropagation()
-      close()
-    } else return
+    else return
     event.preventDefault()
   }
   return (
@@ -99,7 +101,13 @@ export function AddressField({
       <Field
         {...rest}
         label={<span id={`${id}-label`}>{`${c.address} (${c.optional})`}</span>}
-        hint={unavailable ? c.mapUnavailable : undefined}
+        hint={
+          unavailable
+            ? c.mapUnavailable
+            : wanted && !searching && !places.length
+              ? c.mapNothing
+              : undefined
+        }
       >
         <input
           className={fieldClass}
@@ -114,6 +122,7 @@ export function AddressField({
           onChange={(event) => {
             onChange(event.target.value)
             setTyped(event.target.value)
+            if (!event.target.value.trim()) close()
           }}
           onKeyDown={onKeyDown}
         />

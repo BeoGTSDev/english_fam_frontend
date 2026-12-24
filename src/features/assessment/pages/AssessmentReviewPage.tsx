@@ -1,3 +1,5 @@
+import { dayFormat, languageOf } from '../../../shared/i18n/language'
+import { gradeName } from '../../../shared/i18n/school-grade'
 import { useEffect, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { Confirm } from '../../../shared/ui/Confirm'
@@ -88,6 +90,13 @@ export function AssessmentReviewPage({
             <Row
               key={item.session_id}
               title={item.student_name}
+              note={[
+                item.school_grade &&
+                  gradeName(item.school_grade, languageOf(locale)),
+                item.submitted_at && dayFormat(locale)(item.submitted_at),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
               label={`${c.open}: ${item.student_name}`}
               disabled={state.busy}
               onClick={() => void state.open(item.session_id)}

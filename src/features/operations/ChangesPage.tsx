@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../shared/api/api-client'
 import { useLoad } from '../../shared/hooks/useLoad'
 import { usePages } from '../../shared/hooks/usePages'
+import { halfHours } from '../../shared/i18n/half-hours'
 import { dayOf, languageOf } from '../../shared/i18n/language'
 import { DateField } from '../../shared/ui/DateField'
 import { Segmented } from '../../shared/ui/Segmented'
@@ -36,11 +37,6 @@ const pageSize = 30
 const moment = (date: string, time: string) =>
   new Date(`${date}T${time}:00+07:00`).toISOString()
 const daysAgo = (days: number) => dayOf(Date.now() - days * 86_400_000)
-const halfHours = Array.from(
-  { length: 49 },
-  (_, index) =>
-    `${String(Math.floor(index / 2)).padStart(2, '0')}:${index % 2 ? '30' : '00'}`,
-)
 
 function More({
   more,

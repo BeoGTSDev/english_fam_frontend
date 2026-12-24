@@ -93,6 +93,7 @@ export function TestResult({
                 <Row
                   key={skillId}
                   title={title[language]}
+                  note={path && !canOpen && c.path.locked}
                   disabled={lesson.busy}
                   onClick={
                     canOpen

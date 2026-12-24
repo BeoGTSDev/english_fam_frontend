@@ -55,7 +55,11 @@ const server = (handler: Handler) => {
   })
   return {
     request: request as unknown as AuthorizedApiRequest,
-    posts: () => request.mock.calls.filter((call) => call[1]?.method),
+    /** What was saved; a search while typing depends on the speed. */
+    posts: () =>
+      request.mock.calls.filter(
+        (call) => call[1]?.method && call[0] !== 'address-search',
+      ),
   }
 }
 const key = (call: [string, RequestInit?]) =>
@@ -479,7 +483,7 @@ it('fills in an address found on the map, or typed by hand', async () => {
   await user.type(field, '1 mẫ')
   await new Promise((done) => setTimeout(done, 600))
   expect(searchAddress).not.toHaveBeenCalled()
-  await user.type(field, 'u A')
+  await user.paste('u A')
   // It says at once that it is looking.
   screen.getByText(/Đang tìm/)
   await user.click(await screen.findByRole('option', { name: /1 Đường Mẫu/ }))
@@ -492,6 +496,11 @@ it('fills in an address found on the map, or typed by hand', async () => {
   searchAddress.mockResolvedValue(null)
   await user.type(field, ', nhà sau')
   await screen.findByText(/gõ tay/)
+  // The next text is asked again; nothing found is said too.
+  searchAddress.mockResolvedValue([])
+  await user.type(field, ' b')
+  await screen.findByText(/Không thấy trên bản đồ/)
+  await user.type(field, '{Backspace}{Backspace}')
   expect(field.value).toBe('1 Đường Mẫu, Phường Mới, Tỉnh A, nhà sau')
 })
 

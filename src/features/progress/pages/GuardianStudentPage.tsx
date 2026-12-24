@@ -4,6 +4,7 @@ import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import { gradeName } from '../../../shared/i18n/school-grade'
 import { Icon } from '../../../shared/ui/Icon'
+import { FirstFew } from '../../../shared/ui/List'
 import {
   BackLink,
   Card,
@@ -16,6 +17,7 @@ import { createProgressApi } from '../api/progress-api'
 import { AbilitySection } from '../components/AbilitySection'
 import { BadgesSection } from '../components/BadgesSection'
 import { CoverageSection } from '../components/CoverageSection'
+import { HomeworkSection } from '../components/HomeworkSection'
 import { ResultsSection } from '../components/ResultsSection'
 import { SkillsSection } from '../components/SkillsSection'
 import { WeekSection } from '../components/WeekSection'
@@ -71,7 +73,7 @@ export function GuardianStudentPage({
     )
   const { overview, alerts, results, progress, ability, coverage, weeks } =
     all.value
-  /** Only the last try of each quiz counts. */
+  /** Only the last try of each quiz counts, for a week. */
   const lastTries = new Map(
     [...results.quizzes]
       .sort((a, b) => a.at.localeCompare(b.at))
@@ -83,7 +85,9 @@ export function GuardianStudentPage({
       text: `${g.alert[alert.code](alert.days ?? alert.count ?? 0)}${alert.skills.length ? ` ${alert.skills.map((skill) => skill[language]).join(', ')}.` : ''}`,
     })),
     ...[...lastTries.values()]
-      .filter((quiz) => !quiz.passed)
+      .filter(
+        (quiz) => !quiz.passed && Date.parse(quiz.at) > Date.now() - 7 * 864e5,
+      )
       .map((quiz) => ({
         warning: true,
         text: g.failedTest(quiz.title[language], givenName(overview.name)),
@@ -108,22 +112,32 @@ export function GuardianStudentPage({
                 <p>{g.noAlerts}</p>
               </Card>
             ) : (
-              <ul className="space-y-2">
-                {notes.map((note) => (
-                  <li
-                    key={note.text}
-                    className={`flex items-start gap-3 rounded-2xl px-4 py-3 ${note.warning ? 'bg-warning-soft' : 'bg-brand-subtle'}`}
-                  >
-                    <Icon
-                      name="alert"
-                      className={`mt-0.5 size-5 ${note.warning ? 'text-warning' : 'text-action'}`}
-                    />
-                    <p>{note.text}</p>
-                  </li>
-                ))}
-              </ul>
+              <FirstFew items={notes} few={3} more={c.more}>
+                {(shown) => (
+                  <ul className="space-y-2">
+                    {shown.map((note) => (
+                      <li
+                        key={note.text}
+                        className={`flex items-start gap-3 rounded-2xl px-4 py-3 ${note.warning ? 'bg-warning-soft' : 'bg-brand-subtle'}`}
+                      >
+                        <Icon
+                          name="alert"
+                          className={`mt-0.5 size-5 ${note.warning ? 'text-warning' : 'text-action'}`}
+                        />
+                        <p>{note.text}</p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </FirstFew>
             )}
           </section>
+          <HomeworkSection
+            request={request}
+            student={overview}
+            locale={locale}
+            c={c}
+          />
           <WeekSection weeks={weeks} locale={locale} c={c} />
         </div>
         <div className="min-w-0 space-y-6">

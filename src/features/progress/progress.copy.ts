@@ -35,6 +35,17 @@ const en = {
     NEEDS_REVIEW: 'Review again',
     NOT_LEARNED: 'Not started',
   },
+  reminder: {
+    title: 'Study reminder',
+    off: 'Off',
+    each: (time: string) => `Every day at ${time}`,
+    blocked:
+      'Notifications are turned off for EnglishFam. Allow them in the settings of this device, then try again.',
+    failed: 'This could not be saved. Please try again.',
+    homeScreen:
+      'On an iPhone or iPad: tap Share, then “Add to Home Screen”. Open EnglishFam from there and turn the reminder on.',
+    none: 'This browser cannot show reminders. Open EnglishFam in Chrome or Edge.',
+  },
   goal: {
     title: 'Daily goal',
     today: 'Today',
@@ -106,6 +117,39 @@ const en = {
   coverageTitle: 'School programme',
   grade: (value: number) => `Grade ${value}`,
   gradeLabel: 'School grade',
+  homework: {
+    title: 'Homework',
+    one: 'Homework',
+    set: 'Set homework',
+    setFor: (name: string) => `Homework for ${name}`,
+    none: 'No homework right now',
+    waiting: 'Homework can be set once the lessons are open.',
+    allDone: 'Every open lesson is finished.',
+    today: 'today',
+    tomorrow: 'tomorrow',
+    due: (day: string) => `Due ${day}`,
+    overdue: (day: string) => `Overdue since ${day}`,
+    finished: (day: string) => `Finished ${day}`,
+    late: 'late',
+    quiz: (correct: number, total: number) => `quiz ${correct}/${total}`,
+    noQuiz: 'quiz not taken yet',
+    dueDay: 'To finish by',
+    lessons: 'Lessons',
+    locked: 'Opens after an earlier lesson',
+    save: (count: number) =>
+      count === 0
+        ? 'Choose lessons'
+        : count === 1
+          ? 'Set 1 lesson'
+          : `Set ${count} lessons`,
+    remove: 'Remove homework',
+    close: 'Close',
+    failed: 'This could not be saved. Please try again.',
+    changed: 'The lessons have changed meanwhile. Please choose again.',
+    level: 'Level',
+    open: (count: number) => `${count} homework`,
+    overdueCount: (count: number) => `${count} homework overdue`,
+  },
   guardian: {
     hello: 'Hello',
     list: 'Learning at home',
@@ -120,7 +164,7 @@ const en = {
     alertCount: (count: number) =>
       count === 1 ? '1 thing to notice' : `${count} things to notice`,
     alerts: 'Worth noticing',
-    noAlerts: 'Everything is on track. Nothing needs your attention.',
+    noAlerts: 'No lesson needs your help right now.',
     failedTest: (title: string, name: string) =>
       `The quiz “${title}” was not passed yet. Remind ${name} to read the lesson and try again.`,
     results: 'Latest results',
@@ -210,6 +254,17 @@ const vi: typeof en = {
     NEEDS_REVIEW: 'Cần ôn lại',
     NOT_LEARNED: 'Chưa học',
   },
+  reminder: {
+    title: 'Nhắc học',
+    off: 'Tắt',
+    each: (time: string) => `Mỗi ngày lúc ${time}`,
+    blocked:
+      'Thông báo của EnglishFam đang bị tắt. Bạn cho phép trong phần cài đặt của máy rồi thử lại nhé.',
+    failed: 'Chưa lưu được. Vui lòng thử lại.',
+    homeScreen:
+      'Trên iPhone, iPad: bấm nút Chia sẻ, chọn “Thêm vào MH chính”, mở EnglishFam từ đó rồi bật nhắc học.',
+    none: 'Trình duyệt này không hiện được nhắc học. Bạn mở EnglishFam bằng Chrome hoặc Edge nhé.',
+  },
   goal: {
     title: 'Mục tiêu mỗi ngày',
     today: 'Hôm nay',
@@ -280,6 +335,35 @@ const vi: typeof en = {
   coverageTitle: 'Chương trình ở trường',
   grade: (value: number) => `Lớp ${value}`,
   gradeLabel: 'Lớp ở trường',
+  homework: {
+    title: 'Bài tập về nhà',
+    one: 'Bài tập',
+    set: 'Giao bài',
+    setFor: (name: string) => `Giao bài cho ${name}`,
+    none: 'Chưa giao bài nào',
+    waiting: 'Giao bài được khi bài học đã mở.',
+    allDone: 'Đã học xong mọi bài đang mở.',
+    today: 'hôm nay',
+    tomorrow: 'ngày mai',
+    due: (day: string) => `Hạn ${day}`,
+    overdue: (day: string) => `Quá hạn từ ${day}`,
+    finished: (day: string) => `Xong ${day}`,
+    late: 'trễ hạn',
+    quiz: (correct: number, total: number) => `kiểm tra ${correct}/${total}`,
+    noQuiz: 'chưa làm bài kiểm tra',
+    dueDay: 'Hạn xong',
+    lessons: 'Bài học',
+    locked: 'Mở sau khi xong bài trước',
+    save: (count: number) =>
+      count === 0 ? 'Chọn bài học' : `Giao ${count} bài`,
+    remove: 'Bỏ bài tập này',
+    close: 'Đóng',
+    failed: 'Chưa lưu được. Vui lòng thử lại.',
+    changed: 'Bài học vừa thay đổi. Hãy chọn lại nhé.',
+    level: 'Cấp độ',
+    open: (count: number) => `${count} bài tập`,
+    overdueCount: (count: number) => `${count} bài tập quá hạn`,
+  },
   guardian: {
     hello: 'Xin chào',
     list: 'Cả nhà đang học',
@@ -293,7 +377,7 @@ const vi: typeof en = {
     never: 'Chưa học lần nào',
     alertCount: (count: number) => `${count} điều cần để ý`,
     alerts: 'Điều cần để ý',
-    noAlerts: 'Mọi thứ đang ổn, không có gì cần bạn để ý.',
+    noAlerts: 'Chưa có bài học nào cần bạn giúp.',
     failedTest: (title: string, name: string) =>
       `Bài kiểm tra “${title}” chưa đạt. Nhắc ${name} đọc lại bài rồi làm lại nhé.`,
     results: 'Kết quả gần đây',

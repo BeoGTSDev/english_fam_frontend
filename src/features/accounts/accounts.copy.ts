@@ -51,6 +51,7 @@ const en = {
   formerly: 'Formerly',
   mapData: 'Map data: VIETMAP',
   mapSearching: 'Searching the map…',
+  mapNothing: 'Not found on the map. Please type the whole address.',
   mapUnavailable:
     'The map cannot be searched right now. Please type the address.',
   optional: 'optional',
@@ -196,7 +197,7 @@ const en = {
   openAccount: 'Open this account',
   confirmUnlink: (guardian: string, student: string) =>
     `Unlink ${guardian}? They will no longer follow ${student}.`,
-  linkSaved: 'Student linked:',
+  linkSaved: 'Linked:',
   loading: 'Loading…',
   working: 'Saving…',
   retry: 'Try again',
@@ -276,6 +277,7 @@ const vi: AccountsCopy = {
   formerly: 'Trước đây',
   mapData: 'Dữ liệu bản đồ: VIETMAP',
   mapSearching: 'Đang tìm trên bản đồ…',
+  mapNothing: 'Không thấy trên bản đồ. Bạn cứ gõ đủ địa chỉ nhé.',
   mapUnavailable: 'Chưa tìm được trên bản đồ. Bạn cứ gõ tay nhé.',
   optional: 'không bắt buộc',
   empty: 'Chưa điền',
@@ -421,7 +423,7 @@ const vi: AccountsCopy = {
   openAccount: 'Mở tài khoản này',
   confirmUnlink: (guardian, student) =>
     `Bỏ gán ${guardian}? Người này sẽ không theo dõi được ${student} nữa.`,
-  linkSaved: 'Đã gán học sinh:',
+  linkSaved: 'Đã gán:',
   loading: 'Đang tải…',
   working: 'Đang lưu…',
   retry: 'Thử lại',

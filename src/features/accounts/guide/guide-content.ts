@@ -40,6 +40,7 @@ const signIn = (role: Role): GuideSection => ({
     'Mở trang web ở khung trên bằng điện thoại, máy tính bảng hoặc máy tính.',
     'Email viết hoa hay thường đều được, còn mật khẩu phải đúng từng ký tự.',
     'Thông tin của bạn chỉ cần điền một lần. Chỗ ở có thể điền sau.',
+    'Muốn mở như một ứng dụng: trên iPhone, bấm Chia sẻ rồi chọn Thêm vào MH chính. Trên Android, bấm dấu ba chấm của Chrome rồi chọn Thêm vào màn hình chính.',
     'Mỗi lần mở lại hoặc tải lại trang, bạn cần đăng nhập lại để giữ an toàn cho tài khoản.',
   ],
 })
@@ -132,7 +133,9 @@ export const guideSections = (role: Role): GuideSection[] =>
             'Bài được xếp theo lớp của bạn, dựa trên chương trình tiếng Anh phổ thông.',
             'Mỗi bài có ba phần: Học, Luyện tập, rồi Kiểm tra. Bấm hình cái loa để nghe.',
             'Vào Viết để chọn đề và viết bằng tiếng Anh. Phụ huynh chấm xong thì bạn xem được kết quả ở đó.',
-            'Vào Ôn tập để làm lại những phần cần nhớ lâu hơn, vào Tiến bộ của tôi để xem bạn đã nắm được những gì.',
+            'Bài tập phụ huynh giao nằm đầu trang chủ, kèm hạn xong.',
+            'Vào Ôn tập để làm lại phần cần nhớ và các câu sai, hoặc làm đề 15 phút và đề cuối kỳ như ở trường.',
+            'Tiến bộ của tôi cho biết bạn đã nắm được những gì. Muốn được nhắc giờ học thì bật Nhắc học trong hồ sơ.',
           ],
         },
         changePassword(role),
@@ -161,6 +164,7 @@ export const guideSections = (role: Role): GuideSection[] =>
           steps: [
             'Chưa thấy con thì nhờ quản trị viên gán con cho bạn.',
             'Mục Điều cần để ý cho biết lúc nào con cần bạn giúp.',
+            'Bấm Giao bài trong trang của con để chọn bài học và hạn xong. Con làm xong thì bạn thấy ngay ở đó.',
             'Chấm bài viết chỉ cần trả lời năm câu hỏi ngắn. Có bài viết mẫu để so sánh.',
           ],
         },
