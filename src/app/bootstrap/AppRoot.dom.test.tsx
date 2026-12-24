@@ -129,10 +129,12 @@ describe('browser Auth through feature API and HTTP envelopes', () => {
 
     cleanup()
     online = false
+    const device = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
     render(<AppRoot />)
     expect(screen.getByText('Opening…')).toBeDefined()
     const again = await screen.findByRole('button', { name: 'Try again' })
     online = true
+    device.mockRestore()
     await user.click(again)
     await screen.findByText('Signed in as Synthetic Learner.')
   })

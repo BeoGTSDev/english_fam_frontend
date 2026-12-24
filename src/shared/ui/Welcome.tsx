@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useNow } from '../hooks/useNow'
 import { familyTimeZone as timeZone } from '../i18n/language'
+import { waves } from './waves'
 
 function Clock({ locale }: { locale: string }) {
   const now = useNow()
@@ -53,12 +54,12 @@ export function Welcome({
         <path
           className="origin-center fill-wave-one motion-safe:animate-drift"
           fillOpacity="0.35"
-          d="M0 50c176-40 282 30 461-7 191-40 317 41 495 3 186-40 309 31 484-4v78H0Z"
+          d={waves[0]}
         />
         <path
           className="origin-center fill-wave-two [animation-direction:alternate-reverse]! motion-safe:animate-drift"
           fillOpacity="0.5"
-          d="M0 86c169-32 294 24 462-8 174-33 306 30 482 0 177-30 320 25 496-6v48H0Z"
+          d={waves[1]}
         />
       </svg>
     </div>

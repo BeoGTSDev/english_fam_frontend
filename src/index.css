@@ -29,6 +29,7 @@
   --color-wave-one: #12cfe8;
   --color-wave-two: #a8dfff;
   --color-veil: rgb(226 232 240 / 72%);
+  --color-shine: rgb(255 255 255 / 70%);
   --shadow-card: 0 1px 2px rgb(15 23 42 / 6%), 0 4px 12px rgb(15 23 42 / 5%);
   --shadow-panel: 0 12px 32px rgb(15 23 42 / 12%);
 }
@@ -106,6 +107,7 @@
   --color-wave-one: #38bdf8;
   --color-wave-two: #0a6a9c;
   --color-veil: rgb(6 14 22 / 72%);
+  --color-shine: rgb(255 255 255 / 8%);
   --shadow-card: 0 0 0 1px #1a3042;
   --shadow-panel: 0 12px 32px rgb(0 0 0 / 60%);
 }
@@ -196,6 +198,13 @@ dialog.drawer::backdrop {
   --animate-shake: shake 320ms ease-in-out;
   --animate-vanish: vanish 480ms ease-out forwards;
   --animate-drift: drift 16s ease-in-out infinite alternate;
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  --animate-appear: appear 260ms ease-out;
+  /* The opening screen; Launch.tsx waits just as long. */
+  --animate-launch-fill: launch-fill 500ms ease-in-out both;
+  --animate-launch-sway: launch-sway 750ms ease-in-out both;
+  --animate-launch-wave: launch-wave 690ms both;
+  --animate-launch-leave: launch-leave 750ms both;
 
   @keyframes pop {
     from {
@@ -226,6 +235,54 @@ dialog.drawer::backdrop {
     to {
       opacity: 0;
       transform: scale(0.9);
+    }
+  }
+  @keyframes shimmer {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes launch-sway {
+    from {
+      transform: translateX(-22%);
+    }
+    to {
+      transform: translateX(22%);
+    }
+  }
+  @keyframes launch-fill {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes launch-wave {
+    from {
+      transform: translateY(115%);
+      animation-timing-function: ease-out;
+    }
+    48%,
+    54% {
+      transform: none;
+      animation-timing-function: ease-in-out;
+    }
+    to {
+      transform: translateY(115%);
+    }
+  }
+  /* The page behind shows while the wave covers everything. */
+  @keyframes launch-leave {
+    0%,
+    51% {
+      visibility: visible;
+    }
+    52%,
+    to {
+      visibility: hidden;
     }
   }
   /* A little wider than its place, so no end ever shows. */

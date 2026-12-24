@@ -261,7 +261,7 @@ export function AccountsPage({
           onRetry={accounts.reload}
         />
       ) : (
-        <Loading label={c.loading} />
+        <Loading label={c.loading} shape="people" />
       )}
     </div>
   )

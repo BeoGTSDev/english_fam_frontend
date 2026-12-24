@@ -80,7 +80,7 @@ export function LearningPathPage({
       {path.failed ? (
         <LoadFailed message={c.failed} retry={c.retry} onRetry={path.reload} />
       ) : path.value === undefined ? (
-        <Loading label={c.loading} />
+        <Loading label={c.loading} shape="start" heading={c.path.later} />
       ) : path.value === null ? (
         <EmptyState icon="flag" title={c.path.empty}>
           <p>{c.path.emptyText}</p>
