@@ -2,6 +2,7 @@ import {
   AccountPage,
   AccountsPage,
   ChangePassword,
+  OwnDetailsCard,
   MyAccountPage,
 } from '../../features/accounts'
 import {
@@ -148,7 +149,9 @@ export const routes: readonly AppRouteDefinition[] = [
     label: profile,
     render: (context) => (
       <div className="space-y-8">
-        <StudentProfilePage {...context} />
+        <StudentProfilePage {...context}>
+          <OwnDetailsCard {...context} />
+        </StudentProfilePage>
         <ChangePassword {...context} role="STUDENT" />
       </div>
     ),

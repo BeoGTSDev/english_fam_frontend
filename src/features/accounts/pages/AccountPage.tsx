@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useCommand } from '../../../shared/hooks/useCommand'
 import { useLoad } from '../../../shared/hooks/useLoad'
@@ -16,6 +16,7 @@ import { accountsCopy, errorMessage } from '../accounts.copy'
 import type { AccountDetails, SchoolGrade } from '../accounts.types'
 import { createAccountsApi } from '../api/accounts-api'
 import { EditAccountDialog } from '../components/EditAccountDialog'
+import { Facts, personFacts } from '../components/Facts'
 import { LinkedPeople } from '../components/LinkedPeople'
 import { Notices } from '../components/Notices'
 import { SignInCard } from '../components/SignInCard'
@@ -95,18 +96,45 @@ export function AccountPage({
   }
   const menu = actions.menu(account)
   const editable = account.role !== 'ADMIN'
-  const facts: [string, string | null][] = [
-    [
-      c.birth,
-      account.date_of_birth &&
-        new Date(`${account.date_of_birth}T00:00:00Z`).toLocaleDateString(
-          locale,
-          { dateStyle: 'long', timeZone: 'UTC' },
-        ),
-    ],
-    [c.address, account.address],
-    [c.language, account.locale.startsWith('en') ? 'English' : 'Tiếng Việt'],
+  const closed = account.account_status === 'DISABLED'
+  const known = personFacts(account, locale, c)
+  const unknown = [
+    ...known.filter(([, value]) => !value).map(([label]) => label),
+    ...(account.role === 'STUDENT' && !account.school_grade
+      ? [c.gradeLabel]
+      : []),
   ]
+  // The address can wait, so it alone brings no question at the next sign-in.
+  const asked = unknown.some((label) => label !== c.address)
+  const facts: [string, ReactNode][] = known.filter(([, value]) => value)
+  if (account.placement_state)
+    facts.push([
+      c.placementTest,
+      <span className="inline-flex flex-wrap items-center justify-end gap-x-1">
+        {c.placement[account.placement_state]}
+        {account.account_status === 'ACTIVE' &&
+          (account.placement_state === 'REQUIRED' ||
+            account.placement_state === 'OVERRIDDEN') && (
+            <Button
+              kind="ghost"
+              className="-mr-3 px-3"
+              aria-label={
+                account.placement_state === 'REQUIRED' ? c.skip : c.unskip
+              }
+              onClick={() =>
+                actions.start(
+                  account,
+                  account.placement_state === 'REQUIRED' ? 'skip' : 'unskip',
+                )
+              }
+            >
+              {account.placement_state === 'REQUIRED'
+                ? c.skipShort
+                : c.unskipShort}
+            </Button>
+          )}
+      </span>,
+    ])
   return (
     <section aria-label={account.display_name} className="space-y-4">
       {back}
@@ -114,101 +142,73 @@ export function AccountPage({
         notice={actions.notice || edit.notice}
         error={actions.error || (editing ? '' : edit.error)}
       />
-      <Card className="flex items-center gap-4">
-        <Avatar name={account.display_name} />
-        <div className="min-w-0 grow">
-          <h2 className="text-xl font-bold break-words">
-            {account.display_name}
-          </h2>
-          <p className="text-ink-soft">{roleAndGrade(account, c)}</p>
-          <div className="mt-1">
-            <StatusBadge account={account} c={c} />
-          </div>
-        </div>
-        {menu.length > 0 && (
-          <MoreMenu
-            label={`${c.actions}: ${account.display_name}`}
-            actions={menu}
-          />
-        )}
-      </Card>
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        <Card className="space-y-4">
-          <div className="flex min-h-11 items-center justify-between gap-3">
-            <h3 className="text-lg font-semibold">{c.information}</h3>
-            {editable && (
+        <Card className="space-y-3">
+          <div className="flex items-center gap-3">
+            <Avatar name={account.display_name} />
+            <div className="min-w-0 grow">
+              <h2 className="text-lg font-bold break-words">
+                {account.display_name}
+              </h2>
+              <p className="text-sm text-ink-soft">
+                {roleAndGrade(account, c)}
+              </p>
+            </div>
+            {menu.length > 0 && (
+              <MoreMenu
+                label={`${c.actions}: ${account.display_name}`}
+                actions={menu}
+              />
+            )}
+          </div>
+          {editable && (
+            <>
+              <Facts
+                items={[
+                  [c.status, <StatusBadge account={account} c={c} />],
+                  ...facts,
+                ]}
+              />
+              {unknown.length > 0 && (
+                <p className="rounded-xl bg-hover px-3 py-2 text-sm text-ink-soft">
+                  {c.notFilled} {unknown.join(', ').toLowerCase()}.
+                  {asked && !closed && ` ${c.askedNext}`}
+                </p>
+              )}
               <Button
-                kind="ghost"
+                kind="secondary"
                 icon="pencil"
-                className="-mr-3"
+                className="w-full"
                 onClick={() => {
                   edit.clear()
                   setEditing(true)
                 }}
               >
-                {c.edit}
+                {c.editTitle}
               </Button>
-            )}
-          </div>
-          <dl className="space-y-3">
-            {facts.map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-sm text-ink-soft">{label}</dt>
-                <dd
-                  className={`break-words ${value ? 'font-medium' : 'text-ink-soft'}`}
-                >
-                  {value ?? c.empty}
-                </dd>
-              </div>
-            ))}
-            {account.placement_state && (
-              <div>
-                <dt className="text-sm text-ink-soft">{c.placementTest}</dt>
-                <dd className="flex min-h-11 items-center justify-between gap-3 font-medium">
-                  {c.placement[account.placement_state]}
-                  {account.account_status === 'ACTIVE' &&
-                    (account.placement_state === 'REQUIRED' ||
-                      account.placement_state === 'OVERRIDDEN') && (
-                      <Button
-                        kind="ghost"
-                        className="-mr-3"
-                        onClick={() =>
-                          actions.start(
-                            account,
-                            account.placement_state === 'REQUIRED'
-                              ? 'skip'
-                              : 'unskip',
-                          )
-                        }
-                      >
-                        {account.placement_state === 'REQUIRED'
-                          ? c.skip
-                          : c.unskip}
-                      </Button>
-                    )}
-                </dd>
-              </div>
-            )}
-          </dl>
+            </>
+          )}
         </Card>
-        <SignInCard
-          key={`${version}-${account.email}`}
-          api={api}
-          account={account}
-          onNewPassword={() => {
-            setVersion(version + 1)
-            actions.start(account, 'newPassword')
-          }}
-          c={c}
-        />
-        {editable && (
-          <LinkedPeople
+        <div className="space-y-4">
+          <SignInCard
+            key={`${version}-${account.email}`}
             api={api}
             account={account}
-            onChanged={found.reload}
+            onNewPassword={() => {
+              setVersion(version + 1)
+              actions.start(account, 'newPassword')
+            }}
             c={c}
           />
-        )}
+          {editable && (
+            <LinkedPeople
+              api={api}
+              account={account}
+              onChanged={found.reload}
+              c={c}
+            />
+          )}
+        </div>
       </div>
       {editing && (
         <EditAccountDialog

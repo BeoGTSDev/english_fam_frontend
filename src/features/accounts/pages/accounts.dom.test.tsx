@@ -6,8 +6,11 @@ import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { AppError } from '../../../shared/errors/app-error'
 import { AccountsPage } from './AccountsPage'
 import { AccountPage } from './AccountPage'
+import { downloadAccountGuide } from '../guide/account-guide'
+import { FirstDetails } from './FirstDetails'
 import { MyAccountPage } from './MyAccountPage'
 
+vi.mock('../guide/account-guide', () => ({ downloadAccountGuide: vi.fn() }))
 afterEach(cleanup)
 
 const person = (id: string, role: string, status = 'ACTIVE') => ({
@@ -77,6 +80,7 @@ const details = (id: string, extra = {}) => ({
     ...people.find((item) => item.profile_id === id)!,
     locale: 'vi-VN',
     date_of_birth: null,
+    gender: null,
     address: null,
     assignments: [],
     ...extra,
@@ -144,16 +148,10 @@ it('fills in the email and password and retries with the same key', async () => 
   expect(email.value).toBe('CuongLM2')
   const password = (screen.getByLabelText('Password') as HTMLInputElement).value
   expect(password).toMatch(/^([a-hjkmnp-z1-9]{4}-){3}[a-hjkmnp-z1-9]{4}$/)
-  await choose(user, /^School grade/, 'Grade 3')
-  await choose(user, /^Day/, '5')
+  // The person fills in the rest at the first sign-in.
+  expect(screen.queryByRole('combobox', { name: /^Day/ })).toBeNull()
   const submit = () =>
     user.click(screen.getByRole('button', { name: 'Create account' }))
-  await submit()
-  expect((await screen.findByRole('alert')).textContent).toContain(
-    'Choose the day, month and year',
-  )
-  await choose(user, /^Month/, '9')
-  await choose(user, /^Year/, '2017')
   await submit()
   expect((await screen.findByRole('alert')).textContent).toContain(
     'did not confirm',
@@ -170,7 +168,6 @@ it('fills in the email and password and retries with the same key', async () => 
   expect(posts().map((call) => call[0])).toEqual([
     'auth/admin-create-user',
     'auth/admin-create-user',
-    'admin/students/new/school-grade',
   ])
   expect(key(posts()[0]!)).toBe(key(posts()[1]!))
   expect(body(posts()[1]!)).toEqual({
@@ -179,8 +176,6 @@ it('fills in the email and password and retries with the same key', async () => 
     email: 'CuongLM2@efa.com',
     initial_password: password,
     locale: 'vi-VN',
-    date_of_birth: '2017-09-05',
-    address: null,
     credential_delivery: 'ADMIN_MANAGED',
   })
   await user.click(within(ready).getByRole('button', { name: 'Done' }))
@@ -360,7 +355,9 @@ it('edits details, and the grade only when it changed', async () => {
   const user = userEvent.setup()
   render(<AccountPage request={request} locale="en-US" param="student" />)
   const edit = async (address: string) => {
-    await user.click(await screen.findByRole('button', { name: 'Edit' }))
+    await user.click(
+      await screen.findByRole('button', { name: 'Edit information' }),
+    )
     const field = screen.getByLabelText('Current address (optional)')
     await user.clear(field)
     await user.type(field, address)
@@ -373,9 +370,11 @@ it('edits details, and the grade only when it changed', async () => {
     'admin/accounts/student/details',
   ])
   await edit('Synthetic street 2')
+  await user.click(screen.getByLabelText('Female'))
   await choose(user, /^School grade/, 'Grade 3')
   await user.click(screen.getByRole('button', { name: 'Save' }))
   await screen.findByText('Synthetic street 2')
+  expect(screen.getByText('Female')).toBeDefined()
   expect(posts()[2]).toMatchObject([
     'admin/students/student/school-grade',
     { body: JSON.stringify({ school_grade: 'GRADE_3' }) },
@@ -580,4 +579,132 @@ it('lets an administrator set the deletion code with the sign-in password', asyn
     current_password: 'synthetic-password',
     code: '204060',
   })
+})
+
+it('leaves the password out of the guide unless the administrator adds it', async () => {
+  vi.mocked(downloadAccountGuide).mockReset().mockResolvedValue()
+  // What the server answers after the student changed the password alone.
+  const { request, posts } = server((path, init) =>
+    init?.method
+      ? { data: { status: 'READABLE', password: 'chosen-by-the-student' } }
+      : path.startsWith('admin/accounts?')
+        ? listed
+        : details('student'),
+  )
+  const user = userEvent.setup()
+  render(<AccountPage request={request} locale="en" param="student" />)
+  const download = async (withPassword: boolean) => {
+    await user.click(await screen.findByRole('button', { name: 'PDF guide' }))
+    if (withPassword) await user.click(screen.getByRole('checkbox'))
+    await user.click(
+      screen.getByRole('button', { name: 'Download the PDF guide' }),
+    )
+    expect(screen.queryByRole('dialog')).toBeNull()
+  }
+  await download(false)
+  expect(posts()).toHaveLength(0)
+  await download(true)
+  const person = {
+    role: 'STUDENT',
+    display_name: 'Synthetic student',
+    email: 'student@example.test',
+  }
+  expect(
+    vi.mocked(downloadAccountGuide).mock.calls.map((call) => call[0]),
+  ).toEqual([
+    { ...person, password: null },
+    { ...person, password: 'chosen-by-the-student' },
+  ])
+})
+
+const own = (missing: string[], extra = {}) => ({
+  data: {
+    date_of_birth: null,
+    gender: null,
+    address: null,
+    school_grade: null,
+    missing,
+    ...extra,
+  },
+})
+const first = (request: AuthorizedApiRequest) =>
+  render(
+    <FirstDetails
+      request={request}
+      locale="en"
+      displayName="Bé An"
+      onSignOut={() => {}}
+    >
+      The app
+    </FirstDetails>,
+  )
+
+it('asks a student for the missing details once, before the app', async () => {
+  let answer = own(['date_of_birth', 'gender', 'school_grade'])
+  const { request, posts } = server((_path, init) => {
+    if (init?.method) answer = own([])
+    return answer
+  })
+  const user = userEvent.setup()
+  first(request)
+  const start = () => user.click(screen.getByRole('button', { name: 'Start' }))
+  await screen.findByText('Hello Bé An!')
+  expect(screen.queryByText('The app')).toBeNull()
+  const problem = () => screen.getByRole('alert').textContent
+  await choose(user, /^Day/, '5')
+  await start()
+  expect(problem()).toContain('day, month and year')
+  await choose(user, /^Month/, '9')
+  await choose(user, /^Year/, '2017')
+  await start()
+  expect(problem()).toContain('gender')
+  await user.click(screen.getByLabelText('Male'))
+  await start()
+  expect(problem()).toContain('school grade')
+  await choose(user, /^School grade/, 'Grade 3')
+  await start()
+  expect(await screen.findByText('The app')).toBeDefined()
+  expect(posts()[0]![0]).toBe('me/details')
+  expect(body(posts()[0]!)).toEqual({
+    date_of_birth: '2017-09-05',
+    gender: 'MALE',
+    address: null,
+    school_grade: 'GRADE_3',
+  })
+})
+
+it('opens the app when nothing is missing or the question cannot load', async () => {
+  first(server(() => own([])).request)
+  expect(await screen.findByText('The app')).toBeDefined()
+  cleanup()
+  first(server(() => new AppError('unknown', 'private detail')).request)
+  expect(await screen.findByText('The app')).toBeDefined()
+})
+
+it('lets a guardian change the own details in the profile', async () => {
+  let answer = own([], { date_of_birth: '1988-06-12', gender: 'FEMALE' })
+  const { request, posts } = server((_path, init) => {
+    if (init?.method)
+      answer = own([], JSON.parse(init.body as string) as object)
+    return answer
+  })
+  const user = userEvent.setup()
+  render(
+    <MyAccountPage
+      request={request}
+      displayName="Mẹ Hoa"
+      role="GUARDIAN"
+      locale="en-US"
+    />,
+  )
+  await screen.findByText('June 12, 1988')
+  await user.click(screen.getByRole('button', { name: 'Edit' }))
+  expect(screen.queryByRole('combobox', { name: /^School grade/ })).toBeNull()
+  await user.type(
+    screen.getByLabelText('Current address (optional)'),
+    'Synthetic street 3',
+  )
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  expect(await screen.findByText('Synthetic street 3')).toBeDefined()
+  expect(body(posts()[0]!)).toMatchObject({ school_grade: null })
 })

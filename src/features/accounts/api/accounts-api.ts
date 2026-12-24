@@ -8,7 +8,10 @@ import {
   text,
 } from '../../../shared/api/parse'
 import {
+  genders,
   schoolGrades,
+  type OwnDetails,
+  type PersonalDetails,
   type SchoolGrade,
   type Account,
   type AccountDetails,
@@ -47,6 +50,11 @@ const account = (value: unknown): Account => {
     closed_at: nullable(row.closed_at, text),
   }
 }
+const personal = (row: Record<string, unknown>): PersonalDetails => ({
+  date_of_birth: nullable(row.date_of_birth, text),
+  gender: nullable(row.gender, (gender) => oneOf(gender, genders)),
+  address: nullable(row.address, text),
+})
 const assignment = (value: unknown): Assignment => {
   const row = record(value)
   return {
@@ -107,8 +115,7 @@ export function createAccountsApi(request: AuthorizedApiRequest) {
       return {
         ...account(row),
         locale: text(row.locale),
-        date_of_birth: nullable(row.date_of_birth, text),
-        address: nullable(row.address, text),
+        ...personal(row),
         assignments: list(row.assignments)
           .map(assignment)
           .filter((item) => item.assignment_status === 'ACTIVE'),
@@ -143,21 +150,29 @@ export function createAccountsApi(request: AuthorizedApiRequest) {
       input: { current_password: string; new_password: string },
       key: string,
     ) => post('auth/change-password', input, key),
-    /** One key covers both steps: repeating it never creates a second person. */
-    async create(
-      { school_grade, ...input }: NewAccount,
-      key: string,
-    ): Promise<void> {
-      const body = record(
-        await post(
-          'auth/admin-create-user',
-          { ...input, credential_delivery: 'ADMIN_MANAGED' },
-          key,
+    /** The signed-in student's or guardian's own details. */
+    async ownDetails(signal?: AbortSignal): Promise<OwnDetails> {
+      const row = record(record(await get('me/details', signal)).data)
+      return {
+        ...personal(row),
+        school_grade: nullable(row.school_grade, (grade) =>
+          oneOf(grade, schoolGrades),
         ),
-      )
-      if (school_grade)
-        await setGrade(text(record(body.data).profile_id), school_grade, key)
+        missing: list(row.missing).map((field) =>
+          oneOf(field, ['date_of_birth', 'gender', 'school_grade']),
+        ),
+      }
     },
+    saveOwnDetails: (
+      input: PersonalDetails & { school_grade: SchoolGrade | null },
+      key: string,
+    ) => post('me/details', input, key),
+    create: (input: NewAccount, key: string) =>
+      post(
+        'auth/admin-create-user',
+        { ...input, credential_delivery: 'ADMIN_MANAGED' },
+        key,
+      ),
     setStatus: (
       input: { profile_id: string; account_status: Account['account_status'] },
       key: string,

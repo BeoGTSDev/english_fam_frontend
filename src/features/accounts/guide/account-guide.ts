@@ -13,8 +13,11 @@ const blue = '#0b5cff'
 
 export type GuideAccount = Pick<
   NewAccount,
-  'role' | 'display_name' | 'email' | 'initial_password'
->
+  'role' | 'display_name' | 'email'
+> & {
+  /** Null keeps the password out of the file. */
+  password: string | null
+}
 
 const loadImage = (source: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
@@ -105,10 +108,10 @@ export async function createAccountGuide(
   )
   y += 170
 
-  const rows: [string, string][] = [
+  const rows: [string, string | null][] = [
     ['Trang web', address],
     ['Email', account.email],
-    ['Mật khẩu', account.initial_password],
+    ['Mật khẩu', account.password],
   ]
   pen.fillStyle = '#eff6ff'
   pen.beginPath()
@@ -119,6 +122,11 @@ export async function createAccountGuide(
     font(30)
     pen.fillStyle = soft
     pen.fillText(label, margin + 44, base)
+    if (value === null) {
+      // A line to write on by hand.
+      pen.fillRect(margin + 256, base + 6, 700, 2)
+      return
+    }
     font(36, 700)
     pen.fillStyle = ink
     // Shrinks a long value instead of cutting it off.
@@ -132,7 +140,9 @@ export async function createAccountGuide(
   font(28)
   pen.fillStyle = soft
   pen.fillText(
-    'Hãy cất tờ này ở nơi an toàn, vì ai cầm nó cũng đăng nhập được.',
+    account.password === null
+      ? 'Hỏi quản trị viên của gia đình để biết mật khẩu.'
+      : 'Hãy cất tờ này ở nơi an toàn, vì ai cầm nó cũng đăng nhập được.',
     margin,
     y + 10,
   )
