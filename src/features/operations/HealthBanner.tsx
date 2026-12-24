@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Icon } from '../../shared/ui/Icon'
-import { Button, buttonClass } from '../../shared/ui/ui'
+import { Button, buttonClass, Spinner } from '../../shared/ui/ui'
 import type { Warning } from './operations-api'
 import type { OperationsCopy, OperationsFormat } from './operations.copy'
 import type { Check } from './useHealth'
@@ -42,10 +42,7 @@ function Banner({
       {icon ? (
         <Icon name={icon} className={`mt-0.5 size-6 shrink-0 ${color}`} />
       ) : (
-        <span
-          aria-hidden="true"
-          className={`mt-1 size-5 shrink-0 rounded-full border-2 border-current border-r-transparent motion-safe:animate-spin ${color}`}
-        />
+        <Spinner className={`mt-1 ${color}`} />
       )}
       <div className="min-w-0 grow">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4">
