@@ -1,18 +1,50 @@
 import type { ReactNode } from 'react'
+import { useNow } from '../hooks/useNow'
+
+/** The family's own time, wherever the page is opened. */
+const timeZone = 'Asia/Ho_Chi_Minh'
+
+function Clock({ locale }: { locale: string }) {
+  const now = useNow()
+  const show = (options: Intl.DateTimeFormatOptions) =>
+    now.toLocaleString(locale, { timeZone, ...options })
+  return (
+    <time dateTime={now.toISOString()} className="shrink-0 text-right">
+      <span className="block text-xl font-bold tabular-nums sm:text-3xl">
+        {show({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}
+      </span>
+      <span className="block text-sm sm:text-base">
+        {show({
+          weekday: 'long',
+          day: 'numeric',
+          month: 'numeric',
+          year: 'numeric',
+        })}
+      </span>
+    </time>
+  )
+}
 
 /** The greeting repeats the sign-in page's waves, so the app feels like one place. */
 export function Welcome({
-  title,
+  hello,
+  name,
+  locale,
   children,
 }: {
-  title: string
+  hello: string
+  name: string
+  locale: string
   children?: ReactNode
 }) {
   return (
     <div className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-hero-from to-hero-to px-5 pt-5 pb-12 text-white sm:px-8 sm:pt-7 sm:pb-14">
-      <h2 className="text-xl font-bold tracking-tight break-words sm:text-3xl">
-        {title}
-      </h2>
+      <div className="flex items-start justify-between gap-4">
+        <h2 className="min-w-0 text-xl font-bold tracking-tight break-words sm:text-3xl">
+          {hello}, <span className="inline-block">{name}!</span>
+        </h2>
+        <Clock locale={locale} />
+      </div>
       {children && <p className="mt-1 max-w-xl">{children}</p>}
       <svg
         aria-hidden="true"

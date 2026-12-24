@@ -36,7 +36,7 @@ export function GuardianStudentsPage({
   )
   return (
     <div className="space-y-5">
-      <Welcome title={`${g.hello}, ${displayName}!`} />
+      <Welcome hello={g.hello} name={displayName} locale={locale} />
       <WaitingToMark request={request} locale={locale} />
       <section className="space-y-3">
         <h3 className="text-lg font-semibold">{g.list}</h3>
