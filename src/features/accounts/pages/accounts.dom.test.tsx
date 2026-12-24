@@ -491,3 +491,93 @@ it('lets a guardian change the own password and says who can see it', async () =
     new_password: 'synthetic-only-1',
   })
 })
+
+it('deletes permanently only with the 6-digit code', async () => {
+  let codeIsSet = false
+  let erased = false
+  const { request, posts } = server((path, init) => {
+    if (path === 'admin/deletion-code') return { data: { is_set: codeIsSet } }
+    if (init?.method) {
+      if (!(init.body as string).includes('204060'))
+        return new AppError('validation', 'private detail', {
+          code: 'DELETION_CODE_WRONG',
+        })
+      erased = true
+      return { data: { erased: true } }
+    }
+    return {
+      data: erased ? [] : [person('student', 'STUDENT', 'DISABLED')],
+      meta: { next_cursor: null },
+    }
+  })
+  const user = userEvent.setup()
+  render(<AccountsPage request={request} locale="en" />)
+  await user.click(
+    await screen.findByRole('button', { name: 'Deleted accounts (1)' }),
+  )
+  await menu(user, 'Synthetic student', 'Delete permanently')
+  const link = await screen.findByRole('link', { name: 'Set a deletion code' })
+  expect(link.getAttribute('href')).toBe('#/profile')
+  await user.click(screen.getAllByRole('button', { name: 'Cancel' })[1]!)
+
+  codeIsSet = true
+  await menu(user, 'Synthetic student', 'Delete permanently')
+  const dialog = screen.getByRole('dialog', { name: 'Delete permanently' })
+  expect(dialog.textContent).toContain('Synthetic student')
+  expect(dialog.textContent).toContain('cannot be undone')
+  const first = await screen.findByLabelText('Digit 1')
+  const confirm = within(dialog).getByRole('button', {
+    name: 'Delete permanently',
+  }) as HTMLButtonElement
+  await user.click(first)
+  await user.keyboard('00000')
+  expect(confirm.disabled).toBe(true)
+  await user.keyboard('0')
+  await user.click(confirm)
+  await screen.findByText('The code is not correct.')
+  const again = screen.getByLabelText('Digit 1') as HTMLInputElement
+  expect(again.value).toBe('')
+  expect(document.activeElement).toBe(again)
+  await user.keyboard('204060')
+  await user.click(confirm)
+  await screen.findByText('Permanently deleted: Synthetic student.')
+  await screen.findByText('No deleted accounts.')
+  expect(posts().map((call) => call[0])).toEqual([
+    'admin/accounts/student/erase',
+    'admin/accounts/student/erase',
+  ])
+  expect(body(posts()[1]!)).toEqual({ code: '204060' })
+})
+
+it('lets an administrator set the deletion code with the sign-in password', async () => {
+  let isSet = false
+  const { request, posts } = server((path, init) => {
+    if (init?.method) isSet = true
+    return path === 'admin/deletion-code' ? { data: { is_set: isSet } } : {}
+  })
+  const user = userEvent.setup()
+  render(
+    <MyAccountPage
+      request={request}
+      displayName="Synthetic admin"
+      role="ADMIN"
+      locale="en"
+    />,
+  )
+  await user.click(
+    await screen.findByRole('button', { name: 'Set a deletion code' }),
+  )
+  await user.type(
+    screen.getByLabelText('Your sign-in password'),
+    'synthetic-password',
+  )
+  await user.click(screen.getByLabelText('Digit 1'))
+  await user.keyboard('204060')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  await screen.findByText('Deletion code saved.')
+  await screen.findByRole('button', { name: 'Change the code' })
+  expect(body(posts()[0]!)).toEqual({
+    current_password: 'synthetic-password',
+    code: '204060',
+  })
+})

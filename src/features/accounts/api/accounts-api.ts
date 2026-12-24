@@ -82,6 +82,19 @@ export function createAccountsApi(request: AuthorizedApiRequest) {
   return {
     list: (signal?: AbortSignal): Promise<Account[]> =>
       readAll((path) => get(path, signal), 'admin/accounts', account),
+    async hasDeletionCode(signal?: AbortSignal): Promise<boolean> {
+      const body = record(
+        await request<unknown>('admin/deletion-code', { signal }),
+      )
+      return record(body.data).is_set === true
+    },
+    setDeletionCode: (
+      input: { current_password: string; code: string },
+      key: string,
+    ) => post('admin/deletion-code', input, key),
+    /** Removes a deleted account and everything learned with it, for good. */
+    erase: (id: string, code: string, key: string) =>
+      post(`admin/accounts/${encodeURIComponent(id)}/erase`, { code }, key),
     async find(
       profileId: string,
       signal?: AbortSignal,
