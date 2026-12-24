@@ -61,12 +61,12 @@ const changePassword = (role: Role): GuideSection => {
       {
         name: `${own}-password`,
         mark: role === 'STUDENT' ? [190, 551, 163, 44] : [190, 542, 163, 44],
-        text: 'Bấm Đổi mật khẩu, nhập mật khẩu hiện tại và mật khẩu mới.',
+        text: 'Bấm Mật khẩu, nhập mật khẩu hiện tại và mật khẩu mới.',
       },
     ],
     steps: [
       'Mật khẩu mới cần ít nhất 12 ký tự. Quản trị viên của gia đình xem được nó, nên đừng dùng chung với tài khoản khác.',
-      'Cũng ở trang hồ sơ này, bấm Sửa để đổi thông tin của bạn.',
+      'Cũng ở trang hồ sơ này, bấm vào từng dòng để đổi thông tin của bạn.',
     ],
   }
 }

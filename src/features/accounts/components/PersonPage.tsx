@@ -12,53 +12,65 @@ export interface PersonSection {
 }
 
 /**
- * One person: who it is, and rows in sections. On a wide screen the name stays
- * beside the sections.
+ * One person: who it is, and rows in sections. On a wide screen the sections
+ * stand in two columns.
  */
 export function PersonPage({
   name,
   note,
-  sections,
+  columns,
   children,
   c,
 }: {
   name: string
   note: string
-  sections: PersonSection[]
+  columns: PersonSection[][]
   /** What should not happen by accident, apart from the rest. */
   children?: ReactNode
   c: AccountsCopy
 }) {
   const id = useId()
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[17rem_minmax(0,32rem)] lg:gap-12">
-      <div className="flex items-center gap-4 lg:sticky lg:top-10 lg:flex-col lg:items-start lg:rounded-2xl lg:border lg:border-line-soft lg:bg-surface lg:p-6">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="flex items-center gap-4 sm:gap-5">
         <Avatar large name={name} />
         <div className="min-w-0">
-          <h3 className="text-2xl font-bold break-words">{name}</h3>
+          <h2 className="text-xl font-bold tracking-tight break-words sm:text-3xl">
+            {name}
+          </h2>
           <p className="text-ink-soft">{note}</p>
         </div>
       </div>
-      <div className="min-w-0 space-y-8">
-        <EditRows words={c}>
-          {sections.map(({ title, content, hint }, index) => (
-            <section key={title} aria-labelledby={`${id}-${index}`}>
-              <h3 id={`${id}-${index}`} className="text-lg font-semibold">
-                {title}
-              </h3>
-              {hint && (
-                <p className="mt-0.5 mb-2 text-sm text-ink-soft">{hint}</p>
-              )}
-              <div className={hint ? '' : 'mt-2'}>
-                <List>{content}</List>
-              </div>
-            </section>
+      <EditRows words={c}>
+        <div
+          className={`grid items-start gap-8 ${columns.length > 1 ? 'lg:grid-cols-2' : ''}`}
+        >
+          {columns.map((sections, column) => (
+            <div key={sections[0]!.title} className="min-w-0 space-y-8">
+              {sections.map(({ title, content, hint }, index) => (
+                <section
+                  key={title}
+                  aria-labelledby={`${id}-${column}-${index}`}
+                >
+                  <h3
+                    id={`${id}-${column}-${index}`}
+                    className="mb-2 text-lg font-semibold"
+                  >
+                    {title}
+                  </h3>
+                  <List>{content}</List>
+                  {hint && (
+                    <p className="mt-2 px-1 text-sm text-ink-soft">{hint}</p>
+                  )}
+                </section>
+              ))}
+            </div>
           ))}
-          {children && (
-            <div className="border-t border-line pt-6">{children}</div>
-          )}
-        </EditRows>
-      </div>
+        </div>
+        {children && (
+          <div className="border-t border-line pt-6">{children}</div>
+        )}
+      </EditRows>
     </div>
   )
 }

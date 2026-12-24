@@ -68,13 +68,11 @@ export function RowAction({
 }
 
 /**
- * A detail with its value. Pressing the row opens its form right there, or,
- * when changing it is more than a new value, the button named by `action`.
+ * A detail with its value. Pressing the row opens its form right there.
  */
 export function EditRow({
   label,
   value,
-  action,
   changing = label,
   children,
 }: {
@@ -83,7 +81,6 @@ export function EditRow({
   changing?: string
   /** Null shows that it is not filled in. Without it, the row is one button. */
   value?: ReactNode
-  action?: string
   children: (close: (saved?: string) => void) => ReactNode
 }) {
   const { words, open, done, show } = useOpenRow()
@@ -100,7 +97,6 @@ export function EditRow({
     wasOpen.current = isOpen
   }, [isOpen])
   const start = () => show(label)
-  const name = `${action ?? (value === null ? words.add : words.edit)}: ${label}`
   const saved = done?.label === label && (
     <span
       role="status"
@@ -138,20 +134,11 @@ export function EditRow({
           {saved}
         </span>
       }
-      {...(action
-        ? {
-            end: (
-              <RowAction ref={button} aria-label={name} onClick={start}>
-                {action}
-              </RowAction>
-            ),
-          }
-        : {
-            ref: button,
-            label: name,
-            disabled: Boolean(open),
-            onClick: start,
-          })}
+      ref={button}
+      label={`${value === null ? words.add : words.edit}: ${label}`}
+      expanded={false}
+      disabled={Boolean(open)}
+      onClick={start}
     />
   )
 }

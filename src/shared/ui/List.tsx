@@ -69,12 +69,8 @@ export function Row({
   const content = (
     <>
       {lead}
-      <span
-        className={`min-w-0 grow ${detail ? 'lg:flex lg:items-baseline lg:gap-4' : ''}`}
-      >
-        <span
-          className={`block ${detail ? `${small} lg:w-44 lg:shrink-0` : 'font-medium'}`}
-        >
+      <span className="min-w-0 grow">
+        <span className={`block ${detail ? small : 'font-medium'}`}>
           {title}
         </span>
         {note && (

@@ -554,7 +554,7 @@ it('lets a guardian change the own password and says who can see it', async () =
       locale="en"
     />,
   )
-  await user.click(screen.getByRole('button', { name: 'Change: Password' }))
+  await user.click(screen.getByRole('button', { name: 'Edit: Password' }))
   expect(
     screen.getByText(/The administrator can see this password/),
   ).toBeDefined()
@@ -664,7 +664,7 @@ it('lets an administrator set the deletion code with the sign-in password', asyn
   await user.keyboard('204060')
   await user.click(screen.getByRole('button', { name: 'Save' }))
   await screen.findByText('Saved')
-  await screen.findByRole('button', { name: 'Change: Permanent deletion code' })
+  await screen.findByRole('button', { name: 'Edit: Permanent deletion code' })
   expect(body(posts()[0]!)).toEqual({
     current_password: 'synthetic-password',
     code: '204060',
