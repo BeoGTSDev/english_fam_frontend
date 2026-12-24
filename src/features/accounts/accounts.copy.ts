@@ -30,13 +30,28 @@ const en = {
   created: 'Account created for',
   ACTIVE: 'Active',
   SUSPENDED: 'Paused',
-  DISABLED: 'Closed',
+  DISABLED: 'Deleted',
   pause: 'Pause',
-  close: 'Close account',
+  remove: 'Delete',
   reactivate: 'Reactivate',
+  restore: 'Restore',
+  newPassword: 'Set a new password',
+  newPasswordLabel: 'New password',
+  newPasswordEffect:
+    'The old password stops working, and this person is signed out everywhere.',
+  newPasswordSave: 'Save new password',
+  newPasswordSaved: 'New password set for',
+  inUse: 'In use',
+  deleted: 'Deleted accounts',
+  deletedIntro:
+    'These people cannot sign in. Their learning data is kept, and you can restore an account at any time.',
+  noDeleted: 'No deleted accounts.',
+  deletedOn: 'Deleted on',
+  removeSaved: 'Account deleted:',
+  restoreSaved: 'Account restored:',
   confirmPause: 'This person will be signed out and cannot sign in. Pause',
-  confirmClose:
-    'This person will be signed out and cannot sign in. You can reactivate the account later. Close',
+  confirmRemove:
+    'This person will be signed out and cannot sign in. The learning data is kept, and you can restore the account under Deleted accounts. Delete',
   placement: {
     REQUIRED: 'Placement test: not started',
     IN_PROGRESS: 'Placement test: in progress',
@@ -90,7 +105,7 @@ const en = {
   retry: 'Try again',
   errors: {
     ACCOUNT_PROVISIONING_REJECTED:
-      'This email is already used by another account.',
+      'This email is already used by another account. It may be a deleted one, which you can restore.',
     ASSIGNMENT_ALREADY_ACTIVE: 'This student is already linked.',
     PLACEMENT_OVERRIDE_NOT_ALLOWED:
       'This student has already started the placement test, so it cannot be skipped.',
@@ -133,14 +148,29 @@ const vi: AccountsCopy = {
   created: 'Đã tạo tài khoản cho',
   ACTIVE: 'Đang hoạt động',
   SUSPENDED: 'Tạm dừng',
-  DISABLED: 'Đã đóng',
+  DISABLED: 'Đã xóa',
   pause: 'Tạm dừng',
-  close: 'Đóng tài khoản',
+  remove: 'Xóa',
   reactivate: 'Mở lại',
+  restore: 'Khôi phục',
+  newPassword: 'Đặt mật khẩu mới',
+  newPasswordLabel: 'Mật khẩu mới',
+  newPasswordEffect:
+    'Mật khẩu cũ sẽ không dùng được nữa, và người này bị đăng xuất ở mọi nơi.',
+  newPasswordSave: 'Lưu mật khẩu mới',
+  newPasswordSaved: 'Đã đặt mật khẩu mới cho',
+  inUse: 'Đang dùng',
+  deleted: 'Tài khoản đã xóa',
+  deletedIntro:
+    'Những người này không đăng nhập được. Dữ liệu học vẫn được giữ, và bạn khôi phục được bất cứ lúc nào.',
+  noDeleted: 'Chưa có tài khoản nào bị xóa.',
+  deletedOn: 'Đã xóa lúc',
+  removeSaved: 'Đã xóa tài khoản:',
+  restoreSaved: 'Đã khôi phục tài khoản:',
   confirmPause:
     'Người này sẽ bị đăng xuất và không đăng nhập được. Tạm dừng tài khoản',
-  confirmClose:
-    'Người này sẽ bị đăng xuất và không đăng nhập được. Bạn có thể mở lại sau. Đóng tài khoản',
+  confirmRemove:
+    'Người này sẽ bị đăng xuất và không đăng nhập được. Dữ liệu học vẫn được giữ, và bạn khôi phục được trong mục Tài khoản đã xóa. Xóa tài khoản',
   placement: {
     REQUIRED: 'Bài đầu vào: chưa làm',
     IN_PROGRESS: 'Bài đầu vào: đang làm',
@@ -192,7 +222,8 @@ const vi: AccountsCopy = {
   working: 'Đang lưu…',
   retry: 'Thử lại',
   errors: {
-    ACCOUNT_PROVISIONING_REJECTED: 'Email này đã dùng cho tài khoản khác.',
+    ACCOUNT_PROVISIONING_REJECTED:
+      'Email này đã dùng cho tài khoản khác. Có thể đó là tài khoản đã xóa, bạn khôi phục lại được.',
     ASSIGNMENT_ALREADY_ACTIVE: 'Học sinh này đã được gán rồi.',
     PLACEMENT_OVERRIDE_NOT_ALLOWED:
       'Học sinh này đã bắt đầu bài đầu vào nên không miễn được nữa.',

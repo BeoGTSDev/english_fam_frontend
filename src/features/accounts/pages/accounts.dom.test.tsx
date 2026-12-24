@@ -123,7 +123,7 @@ it('explains a used email and sends the corrected try with a new key', async () 
   render(<AccountsPage request={request} locale="en" />)
   await fillForm(user)
   expect((await screen.findByRole('alert')).textContent).toBe(
-    'This email is already used by another account.',
+    'This email is already used by another account. It may be a deleted one, which you can restore.',
   )
   await user.click(screen.getByRole('button', { name: 'Create account' }))
   expect(posts()).toHaveLength(2)
@@ -298,4 +298,87 @@ it('saves the school grade of a student', async () => {
     'admin/students/student/school-grade',
     { body: JSON.stringify({ school_grade: 'GRADE_3' }) },
   ])
+})
+
+it('sets a new password and sends a changed one as a new command', async () => {
+  let attempts = 0
+  const user = userEvent.setup()
+  const { request, posts } = server((_path, init) => {
+    if (!init?.method) return listed
+    return ++attempts < 3
+      ? new AppError('retryable-dependency', 'private detail')
+      : { data: {} }
+  })
+  render(<AccountsPage request={request} locale="en" />)
+  await manage(user, 'Synthetic student')
+  await user.click(
+    screen.getByRole('button', {
+      name: 'Set a new password: Synthetic student',
+    }),
+  )
+  const input = screen.getByLabelText('New password') as HTMLInputElement
+  const save = () =>
+    user.click(screen.getByRole('button', { name: 'Save new password' }))
+  await user.type(input, 'synthetic-only-1')
+  await save()
+  await save()
+  await user.type(input, '2')
+  await save()
+  await screen.findByText('New password set for Synthetic student.')
+  expect(screen.queryByLabelText('New password')).toBeNull()
+  const [first, second, third] = posts()
+  expect(first![0]).toBe('admin/accounts/student/password')
+  expect(key(first!)).toBe(key(second!))
+  expect(key(third!)).not.toBe(key(first!))
+  expect(JSON.parse(third![1]!.body as string)).toEqual({
+    new_password: 'synthetic-only-12',
+  })
+})
+
+it('moves a deleted account to its own list and restores it', async () => {
+  const status = new Map([['student', 'ACTIVE']])
+  const user = userEvent.setup()
+  const { request } = server((_path, init) => {
+    if (init?.method) {
+      const body = JSON.parse(init.body as string) as {
+        profile_id: string
+        account_status: string
+      }
+      status.set(body.profile_id, body.account_status)
+      return { data: {} }
+    }
+    return {
+      data: people.map((item) => {
+        const account_status = status.get(item.profile_id)
+        return {
+          ...item,
+          account_status: account_status ?? item.account_status,
+          closed_at:
+            account_status === 'DISABLED' ? '2026-12-24T03:00:00.000Z' : null,
+        }
+      }),
+      meta: { next_cursor: null },
+    }
+  })
+  render(<AccountsPage request={request} locale="en-US" />)
+  await manage(user, 'Synthetic student')
+  await user.click(
+    screen.getByRole('button', { name: 'Delete: Synthetic student' }),
+  )
+  await user.click(screen.getByRole('button', { name: 'Yes, continue' }))
+  await screen.findByText('Account deleted: Synthetic student.')
+  await user.click(
+    await screen.findByRole('button', { name: 'Deleted accounts (1)' }),
+  )
+  const deleted = screen.getByRole('list', { name: 'Deleted accounts' })
+  expect(within(deleted).getAllByRole('listitem')).toHaveLength(1)
+  expect(within(deleted).getByText(/^Deleted on Dec 24, 2026/)).toBeDefined()
+  await manage(user, 'Synthetic student')
+  await user.click(
+    screen.getByRole('button', { name: 'Restore: Synthetic student' }),
+  )
+  await screen.findByText('Account restored: Synthetic student.')
+  await screen.findByText('No deleted accounts.')
+  await user.click(screen.getByRole('button', { name: 'In use (4)' }))
+  expect(screen.getByText('Synthetic student')).toBeDefined()
 })

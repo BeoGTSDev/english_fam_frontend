@@ -28,6 +28,7 @@ import {
 import { createAccountsApi } from '../api/accounts-api'
 import { Confirmation } from '../components/Confirmation'
 import { CreateAccountDialog } from '../components/CreateAccountDialog'
+import { PasswordField } from '../components/PasswordField'
 
 function SkipPlacementForm({
   name,
@@ -128,11 +129,64 @@ function GradeForm({
   )
 }
 
-type RowAction = 'grade' | 'pause' | 'close' | 'reactivate' | 'skip' | 'unskip'
+function PasswordForm({
+  name,
+  busy,
+  onSave,
+  onCancel,
+  c,
+}: {
+  name: string
+  busy: boolean
+  onSave: (password: string) => void
+  onCancel: () => void
+  c: AccountsCopy
+}) {
+  const [password, setPassword] = useState('')
+  return (
+    <form
+      aria-label={`${c.newPassword}: ${name}`}
+      className="w-full rounded-xl bg-brand-subtle p-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        onSave(password)
+      }}
+    >
+      <PasswordField
+        autoFocus
+        label={c.newPasswordLabel}
+        value={password}
+        onChange={setPassword}
+        c={c}
+      />
+      <p className="mt-1 mb-3 text-sm text-ink-soft">{c.newPasswordEffect}</p>
+      <div className="flex flex-wrap gap-3">
+        <Button kind="secondary" disabled={busy} onClick={onCancel}>
+          {c.cancel}
+        </Button>
+        <Button type="submit" disabled={busy}>
+          {c.newPasswordSave}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+type RowAction =
+  | 'grade'
+  | 'newPassword'
+  | 'pause'
+  | 'remove'
+  | 'reactivate'
+  | 'restore'
+  | 'skip'
+  | 'unskip'
 
 const rowActions = (account: Account): RowAction[] => {
   if (account.role === 'ADMIN') return []
-  if (account.account_status !== 'ACTIVE') return ['reactivate']
+  if (account.account_status === 'DISABLED') return ['restore']
+  if (account.account_status === 'SUSPENDED')
+    return ['reactivate', 'newPassword', 'remove']
   const placement: RowAction[] =
     account.placement_state === 'REQUIRED'
       ? ['skip']
@@ -141,9 +195,10 @@ const rowActions = (account: Account): RowAction[] => {
         : []
   return [
     ...(account.role === 'STUDENT' ? (['grade'] as const) : []),
+    'newPassword',
     ...placement,
     'pause',
-    'close',
+    'remove',
   ]
 }
 
@@ -156,11 +211,13 @@ const statusTone: Record<AccountStatus, Tone> = {
 function AccountRow({
   account,
   busy,
+  locale,
   onAction,
   c,
 }: {
   account: Account
   busy: boolean
+  locale: string
   onAction: (
     account: Account,
     action: RowAction,
@@ -178,7 +235,7 @@ function AccountRow({
   const cancel = () => setAsking(null)
   const questions = {
     pause: c.confirmPause,
-    close: c.confirmClose,
+    remove: c.confirmRemove,
     unskip: c.confirmUnskip,
   }
   const actions = rowActions(account)
@@ -189,6 +246,15 @@ function AccountRow({
         <div className="min-w-0 grow basis-28">
           <p className="font-semibold break-words">{account.display_name}</p>
           <p className="text-sm break-all text-ink-soft">{account.email}</p>
+          {account.account_status === 'DISABLED' && account.closed_at && (
+            <p className="text-sm text-ink-soft">
+              {c.deletedOn}{' '}
+              {new Date(account.closed_at).toLocaleString(locale, {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              })}
+            </p>
+          )}
         </div>
         <div className="order-1 flex w-full flex-wrap gap-2 sm:order-none sm:w-auto">
           <Badge tone="info">{c[account.role]}</Badge>
@@ -231,11 +297,11 @@ function AccountRow({
               {actions.map((action) => (
                 <Button
                   key={action}
-                  kind={action === 'close' ? 'danger' : 'secondary'}
+                  kind={action === 'remove' ? 'danger' : 'secondary'}
                   disabled={busy}
                   aria-label={`${c[action]}: ${account.display_name}`}
                   onClick={() =>
-                    action === 'reactivate'
+                    action === 'reactivate' || action === 'restore'
                       ? void apply(action)
                       : setAsking(action)
                   }
@@ -254,6 +320,15 @@ function AccountRow({
               onCancel={cancel}
             />
           )}
+          {asking === 'newPassword' && (
+            <PasswordForm
+              c={c}
+              busy={busy}
+              name={account.display_name}
+              onSave={(password) => void apply('newPassword', password)}
+              onCancel={cancel}
+            />
+          )}
           {asking === 'skip' && (
             <SkipPlacementForm
               c={c}
@@ -264,7 +339,7 @@ function AccountRow({
             />
           )}
           {(asking === 'pause' ||
-            asking === 'close' ||
+            asking === 'remove' ||
             asking === 'unskip') && (
             <Confirmation
               c={c}
@@ -298,8 +373,16 @@ export function AccountsPage({
   const [creating, setCreating] = useState(false)
   const [search, setSearch] = useState('')
   const [role, setRole] = useState<AccountRole | 'ALL'>('ALL')
+  const [showDeleted, setShowDeleted] = useState(false)
+  const isDeleted = (item: Account) => item.account_status === 'DISABLED'
+  const deletedCount = accounts.value?.filter(isDeleted).length ?? 0
+  const views = [
+    [false, c.inUse, (accounts.value?.length ?? 0) - deletedCount],
+    [true, c.deleted, deletedCount],
+  ] as const
   const shown = accounts.value?.filter(
     (item) =>
+      isDeleted(item) === showDeleted &&
       (role === 'ALL' || item.role === role) &&
       searchable(`${item.display_name} ${item.email ?? ''}`).includes(
         searchable(search.trim()),
@@ -324,19 +407,23 @@ export function AccountsPage({
     const send = {
       grade: (key: string) => api.setGrade(id, reason as SchoolGrade, key),
       pause: status('SUSPENDED'),
-      close: status('DISABLED'),
+      newPassword: (key: string) => api.setPassword(id, reason, key),
+      remove: status('DISABLED'),
       reactivate: status('ACTIVE'),
+      restore: status('ACTIVE'),
       skip: (key: string) => api.skipPlacement(id, reason, key),
       unskip: (key: string) => api.requirePlacement(id, key),
     }[action]
-    const saved =
-      action === 'grade'
-        ? c.gradeSaved
-        : action === 'skip'
-          ? c.skipSaved
-          : action === 'unskip'
-            ? c.unskipSaved
-            : c.statusChanged
+    const saved = {
+      grade: c.gradeSaved,
+      newPassword: c.newPasswordSaved,
+      pause: c.statusChanged,
+      remove: c.removeSaved,
+      reactivate: c.statusChanged,
+      restore: c.restoreSaved,
+      skip: c.skipSaved,
+      unskip: c.unskipSaved,
+    }[action]
     const done = await command.run(
       action,
       { id, reason },
@@ -384,6 +471,24 @@ export function AccountsPage({
       )}
       {shown ? (
         <>
+          <div
+            role="group"
+            aria-label={c.accounts}
+            className="flex flex-wrap gap-2"
+          >
+            {views.map(([deleted, label, count]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={showDeleted === deleted}
+                className="min-h-11 rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink-soft hover:bg-brand-subtle focus-visible:outline-2 focus-visible:outline-focus aria-pressed:border-action aria-pressed:bg-brand-subtle aria-pressed:text-ink"
+                onClick={() => setShowDeleted(deleted)}
+              >
+                {label} ({count})
+              </button>
+            ))}
+          </div>
+          {showDeleted && <p className="text-ink-soft">{c.deletedIntro}</p>}
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_14rem]">
             <Field label={c.search}>
               <input
@@ -409,17 +514,23 @@ export function AccountsPage({
             </Field>
           </div>
           {shown.length ? (
-            <ul aria-label={c.accounts} className="space-y-3">
+            <ul
+              aria-label={showDeleted ? c.deleted : c.accounts}
+              className="space-y-3"
+            >
               {shown.map((account) => (
                 <AccountRow
                   key={account.profile_id}
                   account={account}
                   busy={command.busy}
+                  locale={locale}
                   onAction={act}
                   c={c}
                 />
               ))}
             </ul>
+          ) : showDeleted && !deletedCount ? (
+            <EmptyState icon="users" title={c.noDeleted} />
           ) : (
             <EmptyState icon="search" title={c.noMatch}>
               {c.noMatchHint}
