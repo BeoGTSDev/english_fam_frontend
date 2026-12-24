@@ -48,13 +48,9 @@ export function DateField({
   const thisYear = new Date().getFullYear()
   const numbers = (from: number, count: number, step = 1) =>
     Array.from({ length: count }, (_, index) => two(from + index * step))
-  const options = (part: 'day' | 'month' | 'year', values: string[]) => [
+  const options = (values: string[]) => [
     { value: '', text: parts.none },
-    ...values.map((item) => ({
-      value: item,
-      // A year is clear without its name, and this fits a small phone.
-      text: part === 'year' ? item : `${parts[part]} ${Number(item)}`,
-    })),
+    ...values.map((item) => ({ value: item, text: String(Number(item)) })),
   ]
   return (
     <fieldset className="min-w-0">
@@ -80,7 +76,7 @@ export function DateField({
             label={parts[part]}
             hideLabel
             placeholder={parts[part]}
-            options={options(part, values)}
+            options={options(values)}
             value={date[part]}
             onChange={(next) => change({ [part]: next })}
           />
