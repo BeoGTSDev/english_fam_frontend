@@ -1,9 +1,12 @@
 import { useCallback, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
-import { useCommand } from '../../../shared/hooks/useCommand'
+import {
+  ApprovalProblem,
+  ApproveAll,
+  useApprovals,
+} from '../../../shared/approvals'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
-import { Confirm } from '../../../shared/ui/Confirm'
 import { Dialog } from '../../../shared/ui/Dialog'
 import { List, Row } from '../../../shared/ui/List'
 import { Meter } from '../../../shared/ui/Meter'
@@ -18,7 +21,7 @@ import {
 } from '../../../shared/ui/ui'
 import type { Both } from '../../learning'
 import { createWordsApi } from '../api/words-api'
-import { wordsCopy, wordsError } from '../words.copy'
+import { wordsCopy } from '../words.copy'
 import type { AdminWord } from '../words.types'
 import { WordLine } from './WordLine'
 
@@ -28,10 +31,8 @@ type LessonWords = {
   level: number | null
   words: AdminWord[]
 }
-const draftsOf = (lessons: LessonWords[]) =>
-  lessons.flatMap((lesson) =>
-    lesson.words.filter((word) => word.status === 'DRAFT'),
-  )
+// Twelve lessons.
+const groupSize = 72
 
 /** The administrator reads the words of each lesson and approves them. */
 export function WordsPanel({
@@ -51,10 +52,18 @@ export function WordsPanel({
       [request],
     ),
   )
-  const command = useCommand((error) => wordsError(error, c))
+  const approvals = useApprovals('word', (state) => {
+    if (state.failed) load.reload()
+  })
+  const draftsOf = (lessons: LessonWords[]) =>
+    lessons.flatMap((lesson) =>
+      lesson.words.filter(
+        (word) => word.status === 'DRAFT' && !approvals.sent.has(word.id),
+      ),
+    )
+  const [notice, setNotice] = useState('')
   const [level, setLevel] = useState(0)
   const [waitingOnly, setWaitingOnly] = useState(true)
-  const [asking, setAsking] = useState(false)
   const [open, setOpen] = useState<LessonWords | null>(null)
   if (!load.value)
     return load.failed ? (
@@ -85,56 +94,38 @@ export function WordsPanel({
   const levels = [
     ...new Set(lessons.flatMap((lesson) => lesson.level ?? [])),
   ].sort((first, second) => first - second)
-  const approve = async (words: AdminWord[], success: string) => {
-    const ids = words.map((word) => word.id)
-    const done = await command.run(
-      'approve',
-      ids,
-      () => createWordsApi(request).approve(ids),
-      success,
+  const approve = (words: AdminWord[], quiet: boolean) =>
+    approvals.approve(
+      words.map((word) => word.id),
+      createWordsApi(request).approve,
+      { size: groupSize, quiet },
     )
-    setAsking(false)
-    load.reload()
-    return done
-  }
   return (
     <section aria-label={c.title} className="space-y-4">
-      {!open && command.notice && (
-        <Alert tone="success">{command.notice}</Alert>
-      )}
-      {!open && command.error && <Alert tone="danger">{command.error}</Alert>}
       {open && (
         <Dialog
           key={open.id}
           title={open.title[language]}
           closeLabel={c.close}
-          onClose={() => {
-            if (command.busy) return
-            command.clear()
-            setOpen(null)
-          }}
+          onClose={() => setOpen(null)}
         >
           <div className="space-y-4">
-            {command.notice && <Alert tone="success">{command.notice}</Alert>}
+            {notice && <Alert tone="success">{notice}</Alert>}
+            <ApprovalProblem kind="word" locale={locale} />
             <List>
               {open.words.map((word) => (
                 <WordLine key={word.id} word={word} example c={c} />
               ))}
             </List>
-            {command.error && <Alert tone="danger">{command.error}</Alert>}
             {draftsOf([open]).length > 0 && (
               <Button
                 icon="check"
-                disabled={command.busy}
                 onClick={() => {
                   const place = waiting.findIndex(({ id }) => id === open.id)
                   const next = waiting[place + 1] ?? null
-                  void approve(
-                    draftsOf([open]),
-                    `${a.approvedOf} ${open.title[language]}.`,
-                  ).then((done) => {
-                    if (done) setOpen(next)
-                  })
+                  approve(draftsOf([open]), true)
+                  setNotice(`${a.approvedOf} ${open.title[language]}.`)
+                  setOpen(next)
                 }}
               >
                 {a.approve}
@@ -146,7 +137,12 @@ export function WordsPanel({
       <Card className="p-4">
         <Meter
           label={a.done}
-          value={all.filter((word) => word.status === 'APPROVED').length}
+          value={
+            all.filter(
+              (word) =>
+                word.status === 'APPROVED' || approvals.done.has(word.id),
+            ).length
+          }
           max={all.length}
         />
       </Card>
@@ -161,7 +157,6 @@ export function WordsPanel({
           value={String(level)}
           onChange={(value) => {
             setLevel(Number(value))
-            setAsking(false)
           }}
         />
         <Select
@@ -174,29 +169,18 @@ export function WordsPanel({
           value={waitingOnly ? 'waiting' : 'all'}
           onChange={(value) => {
             setWaitingOnly(value === 'waiting')
-            setAsking(false)
           }}
         />
       </div>
-      {waiting.length > 1 &&
-        (asking ? (
-          <Confirm
-            question={a.confirm(drafts.length)}
-            yes={a.yes}
-            no={c.cancel}
-            busy={command.busy}
-            onCancel={() => setAsking(false)}
-            onConfirm={() => void approve(drafts, a.allDone(drafts.length))}
-          />
-        ) : (
-          <Button
-            kind="secondary"
-            disabled={command.busy}
-            onClick={() => setAsking(true)}
-          >
-            {a.all(drafts.length, waiting.length)}
-          </Button>
-        ))}
+      {waiting.length > 1 && (
+        <ApproveAll
+          label={a.all(drafts.length, waiting.length)}
+          question={a.confirm(drafts.length)}
+          yes={a.yes}
+          no={c.cancel}
+          onApprove={() => approve(drafts, false)}
+        />
+      )}
       {shown.length ? (
         <List>
           {shown.map((lesson) => (
@@ -210,7 +194,7 @@ export function WordsPanel({
               ].join(' · ')}
               label={`${a.read}: ${lesson.title[language]}`}
               onClick={() => {
-                command.clear()
+                setNotice('')
                 setOpen(lesson)
               }}
             />

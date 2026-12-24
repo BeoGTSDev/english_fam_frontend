@@ -88,7 +88,6 @@ const en = {
     confirm: (words: number) =>
       `You have read these ${words} words and they are right? An approved word can no longer be changed.`,
     yes: 'Yes, approve',
-    allDone: (words: number) => `${words} words approved.`,
     none: 'No words are waiting here.',
     noneHint: 'Choose another level, or show everything.',
   },
@@ -184,7 +183,6 @@ const vi: WordsCopy = {
     confirm: (words) =>
       `Bạn đã đọc ${words} từ này và thấy đúng chứ? Từ đã duyệt thì không sửa được nữa.`,
     yes: 'Đúng, duyệt',
-    allDone: (words) => `Đã duyệt ${words} từ.`,
     none: 'Không có từ nào đang chờ ở đây.',
     noneHint: 'Chọn mức khác hoặc hiển thị tất cả.',
   },

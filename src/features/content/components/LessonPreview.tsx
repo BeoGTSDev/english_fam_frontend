@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
-import type { AppLanguage } from '../../../shared/i18n/language'
+import { ApprovalProblem } from '../../../shared/approvals'
+import { languageOf, type AppLanguage } from '../../../shared/i18n/language'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { Dialog } from '../../../shared/ui/Dialog'
 import { Listen } from '../../../shared/ui/Speak'
@@ -63,28 +64,27 @@ function Exercises({
 export function LessonPreview({
   summary,
   load,
-  language,
+  locale,
   notice,
-  error,
-  busy,
+  waiting,
   onPublish,
   onClose,
   c,
 }: {
   summary: LessonSummary
-  load: (versionId: string, signal: AbortSignal) => Promise<Lesson>
-  language: AppLanguage
+  load: (versionId: string) => Promise<Lesson>
+  locale: string
   notice: string
-  error: string
-  busy: boolean
+  waiting: boolean
   onPublish: () => void
   onClose: () => void
   c: ContentCopy
 }) {
   const id = summary.versionId
+  const language = languageOf(locale)
   const lesson = useLoad(
     id,
-    useCallback((signal: AbortSignal) => load(id, signal), [load, id]),
+    useCallback(() => load(id), [load, id]),
   )
   return (
     <Dialog
@@ -94,6 +94,7 @@ export function LessonPreview({
     >
       <div className="space-y-6">
         {notice && <Alert tone="success">{notice}</Alert>}
+        <ApprovalProblem kind="lesson" locale={locale} />
         <div className="flex flex-wrap gap-2">
           <Badge tone="info">
             {c.level} {summary.level}
@@ -122,13 +123,12 @@ export function LessonPreview({
                 c={c}
               />
             ))}
-            {error && <Alert tone="danger">{error}</Alert>}
-            {summary.status === 'DRAFT' && (
+            {waiting && (
               <div className="flex flex-wrap gap-3">
-                <Button icon="check" disabled={busy} onClick={onPublish}>
+                <Button icon="check" onClick={onPublish}>
                   {c.lessons.publish}
                 </Button>
-                <Button kind="secondary" disabled={busy} onClick={onClose}>
+                <Button kind="secondary" onClick={onClose}>
                   {c.cancel}
                 </Button>
               </div>

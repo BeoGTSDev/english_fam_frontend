@@ -1,15 +1,14 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
+import { ApproveAll, useApprovals } from '../../../shared/approvals'
 import { useCommand } from '../../../shared/hooks/useCommand'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
-import { Confirm } from '../../../shared/ui/Confirm'
 import { Select } from '../../../shared/ui/Select'
 import { Listen } from '../../../shared/ui/Speak'
 import {
   Alert,
   Badge,
-  Button,
   Card,
   EmptyState,
   LoadFailed,
@@ -21,10 +20,10 @@ import { AnswerKey } from '../components/AnswerKey'
 import { LevelFilter } from '../components/LevelFilter'
 import { PlacementCard } from '../components/PlacementCard'
 import { contentCopy, contentError } from '../content.copy'
-import { areas, type Area } from '../content.types'
+import { areas, type Area, type Question } from '../content.types'
 
-// The server accepts at most 100 questions at once.
-const groupSize = 100
+// Small groups keep the count moving; the server accepts at most 100.
+const groupSize = 16
 
 export function PlacementQuestionsPage({
   request,
@@ -40,7 +39,6 @@ export function PlacementQuestionsPage({
   const [area, setArea] = useState<Area>('VOC')
   const [level, setLevel] = useState(0)
   const [waitingOnly, setWaitingOnly] = useState(true)
-  const [asking, setAsking] = useState(false)
   const questions = useLoad(
     area,
     useCallback(
@@ -50,42 +48,33 @@ export function PlacementQuestionsPage({
   )
   const placement = useLoad('placement', api.placement)
   const command = useCommand((error) => contentError(error, c))
+  const approvals = useApprovals('question', (state) => {
+    placement.reload()
+    if (state.failed) questions.reload()
+  })
+  const isWaiting = (item: Question) =>
+    item.status === 'DRAFT' && !approvals.sent.has(item.versionId)
+  const isApproved = (item: Question) =>
+    item.status === 'APPROVED' || approvals.done.has(item.versionId)
   const shown = questions.value
     ?.filter(
       (item) =>
         (level === 0 || item.level === level) &&
-        (!waitingOnly || item.status === 'DRAFT'),
+        (!waitingOnly || isWaiting(item)),
     )
     .sort((a, b) => (a.level ?? 0) - (b.level ?? 0))
-  const drafts = shown?.filter((item) => item.status === 'DRAFT') ?? []
+  const drafts = shown?.filter(isWaiting) ?? []
   const refresh = () => {
     questions.reload()
     placement.reload()
   }
-  const approve = async () => {
-    const ids = drafts.map((item) => item.versionId)
-    const done = await command.run(
-      'approve',
-      ids,
-      async () => {
-        // Each group is complete by itself, so a stop in the middle loses nothing.
-        for (let from = 0; from < ids.length; from += groupSize)
-          await api.approveQuestions(
-            ids.slice(from, from + groupSize),
-            crypto.randomUUID(),
-          )
-      },
-      q.approved(ids.length),
+  const approve = () => {
+    approvals.approve(
+      drafts.map((item) => item.versionId),
+      api.approveQuestions,
+      { size: groupSize },
     )
-    if (done) setAsking(false)
-    refresh()
   }
-  const filter =
-    <T,>(set: (value: T) => void) =>
-    (value: T) => {
-      set(value)
-      setAsking(false)
-    }
 
   return (
     <section aria-label={q.title} className="space-y-4">
@@ -120,19 +109,28 @@ export function PlacementQuestionsPage({
             text: c.area[item] ?? item,
           }))}
           value={area}
-          onChange={filter(setArea)}
+          onChange={setArea}
         />
         <LevelFilter
           c={c}
           level={level}
-          onLevel={filter(setLevel)}
+          onLevel={setLevel}
           waitingOnly={waitingOnly}
-          onWaitingOnly={filter(setWaitingOnly)}
+          onWaitingOnly={setWaitingOnly}
         />
       </div>
       {shown ? (
         shown.length ? (
           <>
+            {drafts.length > 0 && (
+              <ApproveAll
+                label={q.approve(drafts.length)}
+                question={q.confirm(drafts.length)}
+                yes={q.yes}
+                no={c.cancel}
+                onApprove={approve}
+              />
+            )}
             <ol className="space-y-3">
               {shown.map((item) => (
                 <li key={item.versionId}>
@@ -141,12 +139,8 @@ export function PlacementQuestionsPage({
                       <Badge tone="info">
                         {c.level} {item.level}
                       </Badge>
-                      <Badge
-                        tone={
-                          item.status === 'APPROVED' ? 'success' : 'warning'
-                        }
-                      >
-                        {c.status[item.status]}
+                      <Badge tone={isApproved(item) ? 'success' : 'warning'}>
+                        {c.status[isApproved(item) ? 'APPROVED' : item.status]}
                       </Badge>
                       <span className="text-sm text-ink-soft">
                         {item.skills.map((skill) => skill[language]).join(', ')}
@@ -169,29 +163,6 @@ export function PlacementQuestionsPage({
                 </li>
               ))}
             </ol>
-            {drafts.length > 0 && (
-              <div className="sticky bottom-0 -mx-4 border-t border-line-soft bg-canvas/95 px-4 py-4 backdrop-blur sm:mx-0 sm:px-0">
-                {asking ? (
-                  <Confirm
-                    question={q.confirm(drafts.length)}
-                    yes={q.yes}
-                    no={c.cancel}
-                    busy={command.busy}
-                    onCancel={() => setAsking(false)}
-                    onConfirm={() => void approve()}
-                  />
-                ) : (
-                  <Button
-                    icon="check"
-                    className="w-full sm:w-auto"
-                    disabled={command.busy}
-                    onClick={() => setAsking(true)}
-                  >
-                    {q.approve(drafts.length)}
-                  </Button>
-                )}
-              </div>
-            )}
           </>
         ) : (
           <EmptyState icon="check" title={q.none}>
