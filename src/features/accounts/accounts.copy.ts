@@ -32,7 +32,8 @@ const en = {
   guide: 'Download the PDF guide',
   guideHint: 'In Vietnamese, with this email and password inside.',
   guideTitle: 'PDF guide',
-  guideAbout: 'How to sign in and learn, in Vietnamese.',
+  guideAbout:
+    'How to sign in and learn, step by step with pictures, in Vietnamese.',
   guidePassword: 'Put the password in the file',
   guideWithPassword: 'Anyone who has the file can sign in.',
   guideWithoutPassword: 'The file has an empty line to write it by hand.',
@@ -227,7 +228,7 @@ const vi: AccountsCopy = {
   guide: 'Tải hướng dẫn PDF',
   guideHint: 'Bằng tiếng Việt, có sẵn email và mật khẩu này.',
   guideTitle: 'Hướng dẫn PDF',
-  guideAbout: 'Cách đăng nhập và bắt đầu học.',
+  guideAbout: 'Cách đăng nhập và bắt đầu học. Có hình minh họa cho từng bước.',
   guidePassword: 'Ghi cả mật khẩu vào file',
   guideWithPassword: 'Ai có file này cũng đăng nhập được.',
   guideWithoutPassword: 'File sẽ chừa một dòng trống để viết tay.',
