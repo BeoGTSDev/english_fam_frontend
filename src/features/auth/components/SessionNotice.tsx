@@ -35,7 +35,7 @@ export function SessionNotice({
     <p
       role="status"
       lang={language}
-      className="flex items-center justify-center gap-2 bg-amber-50 px-4 py-3 text-center text-ink"
+      className="flex items-center justify-center gap-2 bg-warning-soft px-4 py-3 text-center text-ink"
     >
       <Icon name="alert" className="size-5 shrink-0 text-warning" />
       {copy[language][code]}

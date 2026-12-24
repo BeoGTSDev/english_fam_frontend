@@ -24,7 +24,7 @@ export function SignInPage({
         <button
           type="button"
           lang={other}
-          className="absolute top-4 right-4 min-h-11 rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="absolute top-4 right-4 min-h-11 rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           onClick={() => choose(other)}
         >
           {other === 'vi' ? 'Tiếng Việt' : 'English'}

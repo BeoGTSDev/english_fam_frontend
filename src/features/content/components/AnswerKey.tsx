@@ -20,7 +20,7 @@ export function AnswerKey({
             key={option.key}
             className={`flex items-start gap-2 rounded-xl border px-3 py-2 ${
               right
-                ? 'border-success bg-green-50 font-semibold text-success'
+                ? 'border-success bg-success-soft font-semibold text-success'
                 : 'border-line-soft'
             }`}
           >

@@ -96,7 +96,7 @@ export function LessonsPage({
         {progress && (
           <p
             role="status"
-            className="rounded-xl border border-line bg-white p-4 font-medium shadow-card"
+            className="rounded-xl border border-line bg-surface p-4 font-medium shadow-card"
           >
             {progress}
           </p>
@@ -155,7 +155,7 @@ export function LessonsPage({
               {shown.map((item) => (
                 <li
                   key={item.versionId}
-                  className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-line-soft bg-white p-4 shadow-card"
+                  className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-line-soft bg-surface p-4 shadow-card"
                 >
                   <div className="min-w-0 grow basis-56">
                     <p className="font-semibold">{item.title[language]}</p>

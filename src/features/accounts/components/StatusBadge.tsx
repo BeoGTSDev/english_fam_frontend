@@ -38,7 +38,7 @@ export const AvatarWithStatus = ({
     <Avatar name={account.display_name} />
     <span
       aria-hidden="true"
-      className={`absolute right-0 bottom-0 size-3 rounded-full border-2 border-white ${dots[account.account_status]}`}
+      className={`absolute right-0 bottom-0 size-3 rounded-full border-2 border-surface ${dots[account.account_status]}`}
     />
     <span className="sr-only">{c[account.account_status]}</span>
   </span>

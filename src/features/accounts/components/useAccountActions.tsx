@@ -201,7 +201,7 @@ export function useAccountActions({
             {noCode ? (
               <a
                 href="#/profile"
-                className={`inline-flex min-h-11 items-center justify-center rounded-xl bg-action px-4 font-semibold text-white hover:bg-action-hover ${focusRing}`}
+                className={`inline-flex min-h-11 items-center justify-center rounded-xl bg-action px-4 font-semibold text-on-action hover:bg-action-hover ${focusRing}`}
               >
                 {c.setCode}
               </a>

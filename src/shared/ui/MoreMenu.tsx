@@ -54,7 +54,7 @@ export function MoreMenu({
         aria-label={label}
         aria-expanded={open}
         aria-controls={open ? list : undefined}
-        className={`grid size-11 place-items-center rounded-xl text-ink-soft hover:bg-slate-100 hover:text-ink ${focusRing}`}
+        className={`grid size-11 place-items-center rounded-xl text-ink-soft hover:bg-hover hover:text-ink ${focusRing}`}
         onClick={() => setOpen(!open)}
       >
         <Icon name="more" />
@@ -63,12 +63,12 @@ export function MoreMenu({
         <ul
           id={list}
           aria-label={label}
-          className={`absolute right-0 z-10 w-60 rounded-xl border border-line-soft bg-white p-1.5 shadow-panel ${above ? 'bottom-full mb-2' : 'top-full mt-1'}`}
+          className={`absolute right-0 z-10 w-60 rounded-xl border border-line-soft bg-surface p-1.5 shadow-panel ${above ? 'bottom-full mb-2' : 'top-full mt-1'}`}
         >
           {actions.map((action) => {
             const shared = {
               'aria-label': action.label,
-              className: `flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 disabled:opacity-50 ${action.danger ? 'text-danger' : ''} ${focusRing}`,
+              className: `flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-hover disabled:opacity-50 ${action.danger ? 'text-danger' : ''} ${focusRing}`,
               onClick: () => {
                 setOpen(false)
                 action.onSelect?.()

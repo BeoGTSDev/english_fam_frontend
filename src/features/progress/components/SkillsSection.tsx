@@ -16,8 +16,8 @@ const tone: Record<MasteryState, Tone> = {
 const bar: Record<MasteryState, string> = {
   MASTERED: 'bg-success',
   LEARNING: 'bg-action',
-  NEEDS_REVIEW: 'bg-amber-500',
-  NOT_LEARNED: 'bg-slate-200',
+  NEEDS_REVIEW: 'bg-warning',
+  NOT_LEARNED: 'bg-track',
 }
 
 /** One card for each area: the numbers are always written next to the bar. */

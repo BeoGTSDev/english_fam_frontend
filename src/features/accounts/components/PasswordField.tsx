@@ -38,7 +38,7 @@ export function PasswordField({
       <label htmlFor={id} className="text-sm font-semibold">
         {label}
       </label>
-      <div className="mt-1.5 flex items-center rounded-xl border border-line bg-white has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus">
+      <div className="mt-1.5 flex items-center rounded-xl border border-line bg-surface has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus">
         <input
           id={id}
           className="min-h-11 min-w-0 grow rounded-xl bg-transparent px-3 py-2 outline-none"

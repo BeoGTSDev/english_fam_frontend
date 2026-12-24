@@ -147,7 +147,7 @@ export function OperationsPage({
         <section className="space-y-4">
           <div
             role="status"
-            className={`flex items-start gap-4 rounded-2xl p-5 ${value.ok ? 'bg-green-50' : 'bg-amber-50'}`}
+            className={`flex items-start gap-4 rounded-2xl p-5 ${value.ok ? 'bg-success-soft' : 'bg-warning-soft'}`}
           >
             <Icon
               name={value.ok ? 'check' : 'alert'}
@@ -175,7 +175,7 @@ export function OperationsPage({
             ].map(([label, text]) => (
               <div
                 key={label}
-                className="rounded-2xl border border-line-soft bg-white p-4 shadow-card"
+                className="rounded-2xl border border-line-soft bg-surface p-4 shadow-card"
               >
                 <dt className="text-sm text-ink-soft">{label}</dt>
                 <dd className="mt-1 text-lg font-bold">{text}</dd>

@@ -56,11 +56,11 @@ export function CreateAccountDialog({
       <form className="space-y-4" onSubmit={submit}>
         <fieldset>
           <legend className="sr-only">{c.role}</legend>
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-hover p-1">
             {(['STUDENT', 'GUARDIAN'] as const).map((item) => (
               <label
                 key={item}
-                className="flex min-h-10 cursor-pointer items-center justify-center rounded-lg font-medium text-ink-soft has-checked:bg-white has-checked:text-action-hover has-checked:shadow-card has-focus-visible:outline-2 has-focus-visible:outline-focus"
+                className="flex min-h-10 cursor-pointer items-center justify-center rounded-lg font-medium text-ink-soft has-checked:bg-surface has-checked:text-action-hover has-checked:shadow-card has-focus-visible:outline-2 has-focus-visible:outline-focus"
               >
                 <input
                   type="radio"
@@ -88,7 +88,7 @@ export function CreateAccountDialog({
         </Field>
         <div>
           <Field label={c.email}>
-            <span className="mt-1.5 flex min-h-11 items-center rounded-xl border border-line bg-white pr-3 text-base font-normal has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
+            <span className="mt-1.5 flex min-h-11 items-center rounded-xl border border-line bg-surface pr-3 text-base font-normal has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
               <input
                 className="min-w-0 grow rounded-xl bg-transparent px-3 py-2 outline-none"
                 required

@@ -22,7 +22,7 @@ export function ErrorNotice({
   return error ? (
     <p
       role="alert"
-      className="my-4 rounded-xl border border-amber-300 bg-amber-50 p-4"
+      className="my-4 rounded-xl border border-warning bg-warning-soft p-4"
     >
       {error === 'forbidden' || error === 'unauthenticated'
         ? c.permission
@@ -48,7 +48,7 @@ export function ResultSummary({
       <p>{result.ability_verified ? c.ready : c.unverified}</p>
       {result.timed_out && <p>{c.timeout}</p>}
       <details>
-        <summary className="cursor-pointer text-sm text-slate-600">
+        <summary className="cursor-pointer text-sm text-ink-soft">
           {c.reference}
         </summary>
         <p className="mt-2 break-all font-mono text-sm">{result.session_id}</p>
@@ -60,7 +60,7 @@ export function ResultSummary({
           {result.domains.map((d) => (
             <li
               key={d.domain}
-              className="rounded-xl border border-slate-200 bg-white p-4"
+              className="rounded-xl border border-line-soft bg-surface p-4"
             >
               <h3 className="font-semibold">
                 {d.domain === 'VOCABULARY'
@@ -75,20 +75,20 @@ export function ResultSummary({
               </h3>
               <dl className="mt-3 space-y-2">
                 <div>
-                  <dt className="text-sm text-slate-600">{c.level}</dt>
+                  <dt className="text-sm text-ink-soft">{c.level}</dt>
                   <dd>
                     {d.difficulty_level ?? '—'}{' '}
                     {d.ability_band ? `· ${d.ability_band}` : ''}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-slate-600">{c.score}</dt>
+                  <dt className="text-sm text-ink-soft">{c.score}</dt>
                   <dd>
                     {d.raw_score} / {d.answered_count}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-slate-600">{c.confidence}</dt>
+                  <dt className="text-sm text-ink-soft">{c.confidence}</dt>
                   <dd>
                     {d.confidence_status === 'HIGH'
                       ? c.high
@@ -99,7 +99,7 @@ export function ResultSummary({
                 </div>
               </dl>
               {!d.coverage_complete && (
-                <p className="mt-3 text-sm text-amber-800">{c.coverage}</p>
+                <p className="mt-3 text-sm text-warning">{c.coverage}</p>
               )}
             </li>
           ))}

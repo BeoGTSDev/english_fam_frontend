@@ -1,16 +1,16 @@
 import {
-  getNextLoginTheme,
-  loginThemeLabels,
-  type LoginTheme,
-} from '../login-theme'
+  getNextTheme,
+  themeLabels,
+  type Theme,
+} from '../../../shared/theme/themes'
 
 interface LoginThemeToggleProps {
-  theme: LoginTheme
+  theme: Theme
   switchToThemeLabel: string
   onCycleTheme: () => void
 }
 
-function ThemeIcon({ theme }: { theme: LoginTheme }) {
+function ThemeIcon({ theme }: { theme: Theme }) {
   if (theme === 'night') {
     return (
       <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -48,8 +48,8 @@ export function LoginThemeToggle({
   switchToThemeLabel,
   onCycleTheme,
 }: LoginThemeToggleProps) {
-  const nextTheme = getNextLoginTheme(theme)
-  const accessibleLabel = `${switchToThemeLabel} ${loginThemeLabels[nextTheme]}`
+  const nextTheme = getNextTheme(theme)
+  const accessibleLabel = `${switchToThemeLabel} ${themeLabels[nextTheme]}`
 
   return (
     <button

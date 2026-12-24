@@ -1,7 +1,7 @@
 import type { SignInHandler } from '../auth.types'
 import { LoginForm } from '../components/LoginForm'
 import { LoginThemeToggle } from '../components/LoginThemeToggle'
-import { useLoginTheme } from '../hooks/useLoginTheme'
+import { cycleTheme, useTheme } from '../../../shared/theme/theme-store'
 import { englishLoginCopy, type LoginCopy } from '../login.copy'
 import '../styles/login.css'
 
@@ -11,7 +11,7 @@ interface LoginPageProps {
 }
 
 export function LoginPage({ onSignIn, copy }: LoginPageProps) {
-  const { cycleTheme, theme } = useLoginTheme()
+  const theme = useTheme()
   const resolvedCopy = copy ?? englishLoginCopy
 
   return (

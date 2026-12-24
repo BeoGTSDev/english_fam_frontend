@@ -20,7 +20,7 @@ export function AssessmentReviewPage({
   useEffect(() => setReason(''), [state.detail?.session_id])
   return (
     <section
-      className="space-y-5 rounded-2xl border border-line-soft bg-white p-5 shadow-card sm:p-8"
+      className="space-y-5 rounded-2xl border border-line-soft bg-surface p-5 shadow-card sm:p-8"
       aria-busy={state.busy}
     >
       <h2 className="text-2xl font-bold tracking-tight">{c.reviewTitle}</h2>
@@ -103,7 +103,7 @@ export function AssessmentReviewPage({
               {state.detail.reviews.map((review, index) => (
                 <li
                   key={`${review.created_at}-${index}`}
-                  className="rounded-lg bg-slate-50 p-3 text-sm"
+                  className="rounded-lg bg-canvas p-3 text-sm"
                 >
                   <p className="font-medium">
                     {review.action === 'verify'
@@ -131,7 +131,7 @@ export function AssessmentReviewPage({
               {state.detail.events.map((event, index) => (
                 <li
                   key={`${event.event_type}-${event.received_at}-${index}`}
-                  className="rounded-lg bg-slate-50 p-3 text-sm"
+                  className="rounded-lg bg-canvas p-3 text-sm"
                 >
                   <span>
                     {c.events[

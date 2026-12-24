@@ -96,7 +96,7 @@ export function GuardianStudentPage({
             {alerts.map((alert) => (
               <li
                 key={alert.code}
-                className={`flex items-start gap-3 rounded-2xl p-4 ${alert.warning ? 'bg-amber-50' : 'bg-brand-subtle'}`}
+                className={`flex items-start gap-3 rounded-2xl p-4 ${alert.warning ? 'bg-warning-soft' : 'bg-brand-subtle'}`}
               >
                 <Icon
                   name="alert"

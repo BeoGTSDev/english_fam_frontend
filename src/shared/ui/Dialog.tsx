@@ -47,8 +47,8 @@ export function Dialog({
       }}
       className={
         side
-          ? 'drawer inset-0 m-0 ml-auto h-auto max-h-none w-[72vw] max-w-80 overflow-visible bg-white shadow-panel'
-          : 'm-auto max-h-[92dvh] w-[calc(100vw-2rem)] max-w-xl rounded-3xl bg-white shadow-panel'
+          ? 'drawer inset-0 m-0 ml-auto h-auto max-h-none w-[72vw] max-w-80 overflow-visible bg-surface shadow-panel'
+          : 'm-auto max-h-[92dvh] w-[calc(100vw-2rem)] max-w-xl rounded-3xl bg-surface shadow-panel'
       }
     >
       <div
@@ -72,7 +72,7 @@ export function Dialog({
           <button
             type="button"
             aria-label={closeLabel}
-            className={`grid size-11 place-items-center rounded-xl text-ink-soft hover:bg-slate-100 ${focusRing}`}
+            className={`grid size-11 place-items-center rounded-xl text-ink-soft hover:bg-hover ${focusRing}`}
             onClick={onClose}
           >
             <Icon name="close" />
