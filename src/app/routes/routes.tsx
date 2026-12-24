@@ -9,11 +9,7 @@ import {
   AssessmentReviewPage,
   StudentAssessmentPage,
 } from '../../features/assessment'
-import {
-  CurriculumPage,
-  LessonsPage,
-  PlacementQuestionsPage,
-} from '../../features/content'
+import { CurriculumPage, PlacementQuestionsPage } from '../../features/content'
 import { AdminHomePage, StudentHomePage } from '../../features/home'
 import {
   LearningPathPage,
@@ -27,6 +23,12 @@ import {
   StudentProfilePage,
   StudentProgressPage,
 } from '../../features/progress'
+import {
+  AdminLessonsPage,
+  GuardianWritingPage,
+  StudentWritingPage,
+  WritingTaskPage,
+} from '../../features/writing'
 import type { AppRole, AppRouteDefinition, RouteContext } from './route.types'
 
 const profile = { en: 'My profile', vi: 'Hồ sơ của tôi' }
@@ -72,7 +74,7 @@ export const routes: readonly AppRouteDefinition[] = [
     icon: 'book',
     group: 'content',
     label: { en: 'Lessons', vi: 'Bài học' },
-    render: (context) => <LessonsPage {...context} />,
+    render: (context) => <AdminLessonsPage {...context} />,
   },
   {
     path: '/curriculum',
@@ -128,6 +130,21 @@ export const routes: readonly AppRouteDefinition[] = [
     render: (context) => <ReviewPage {...context} />,
   },
   {
+    path: '/writing',
+    role: 'STUDENT',
+    icon: 'pencil',
+    label: { en: 'Writing', vi: 'Viết' },
+    render: (context) => <StudentWritingPage {...context} />,
+  },
+  {
+    path: '/writing-task',
+    parent: '/writing',
+    role: 'STUDENT',
+    icon: 'pencil',
+    label: { en: 'Writing', vi: 'Viết' },
+    render: (context) => <WritingTaskPage key={context.param} {...context} />,
+  },
+  {
     path: '/progress',
     role: 'STUDENT',
     icon: 'chart',
@@ -172,6 +189,13 @@ export const routes: readonly AppRouteDefinition[] = [
     icon: 'home',
     label: home,
     render: (context) => <GuardianStudentsPage {...context} />,
+  },
+  {
+    path: '/marking',
+    role: 'GUARDIAN',
+    icon: 'pencil',
+    label: { en: 'Mark writing', vi: 'Chấm bài viết' },
+    render: (context) => <GuardianWritingPage {...context} />,
   },
   {
     path: '/student',
