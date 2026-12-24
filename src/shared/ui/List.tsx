@@ -16,7 +16,7 @@ export function List({
   const Tag = ordered ? 'ol' : 'ul'
   return (
     <Tag
-      className={`divide-y divide-line-soft ${plain ? '[--row-x:0px]' : 'rounded-2xl *:first:rounded-t-2xl *:last:rounded-b-2xl border border-line-soft bg-surface sm:[--row-x:1.25rem]'}`}
+      className={`divide-y divide-line-soft ${plain ? '-mx-3 [--row-x:0.75rem] [&>li>:is(a,button)]:rounded-lg' : 'rounded-2xl *:first:rounded-t-2xl *:last:rounded-b-2xl border border-line-soft bg-surface sm:[--row-x:1.25rem]'}`}
     >
       {children}
     </Tag>

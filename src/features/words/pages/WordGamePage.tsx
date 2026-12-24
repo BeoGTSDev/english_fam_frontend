@@ -211,11 +211,12 @@ export function WordGamePage({
         <ListenAndChoose key={round} {...play} end={end} />
       ) : score ? (
         <Score
-          good={share >= 0.8}
           title={
             share >= 0.8 ? texts.great : share >= 0.5 ? texts.good : texts.more
           }
-          score={texts.score(score.correct, score.total)}
+          correct={score.correct}
+          total={score.total}
+          text={texts.score}
         >
           {end}
         </Score>

@@ -115,6 +115,15 @@ const answers = {
   },
   [`${base}/assessments`]: {
     placements: [{ started_at: '2027-01-01T01:00:00Z', status: 'NOT_COUNTED' }],
+    practice_tests: [
+      {
+        kind: 'SHORT',
+        level: 3,
+        question_count: 15,
+        correct_count: 12,
+        submitted_at: '2027-01-01T00:30:00Z',
+      },
+    ],
     quizzes: [
       {
         kind: 'QUIZ',

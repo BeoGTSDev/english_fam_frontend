@@ -31,6 +31,13 @@ export function ResultsSection({
       text: g.score(item.correct, item.total),
       badge: item.passed,
     })),
+    ...results.practiceTests.map((item) => ({
+      key: item.at,
+      at: item.at,
+      title: g[item.kind],
+      text: g.score(item.correct, item.total),
+      badge: null,
+    })),
   ].sort((a, b) => b.at.localeCompare(a.at))
   return (
     <section className="space-y-3">

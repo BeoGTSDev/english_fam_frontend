@@ -68,7 +68,7 @@ export function ChangeList({
             end={
               <time
                 dateTime={group.lastAt}
-                className={`shrink-0 self-start text-sm leading-6 text-ink-soft tabular-nums ${open && !opens(group, c) ? 'mr-8' : ''}`}
+                className={`shrink-0 text-sm text-ink-soft tabular-nums ${open && !opens(group, c) ? 'mr-8' : ''}`}
               >
                 {format.time(group.lastAt)}
               </time>

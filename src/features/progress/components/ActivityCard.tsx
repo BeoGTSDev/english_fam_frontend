@@ -62,7 +62,13 @@ export function ActivityCard({
           text={g.points(today.points, today.goal)}
         />
         {today.goalReached && (
-          <p className="mt-1.5 text-sm font-medium text-success">{g.reached}</p>
+          <p className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-success">
+            <Icon
+              name="star"
+              className="size-4 fill-current text-warning motion-safe:animate-pop"
+            />
+            {g.reached}
+          </p>
         )}
       </div>
       <div>

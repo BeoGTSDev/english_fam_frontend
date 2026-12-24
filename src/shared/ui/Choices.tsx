@@ -3,7 +3,7 @@ import { Icon } from './Icon'
 
 /**
  * The possible answers of one question. Once the right one is known, right
- * and wrong are shown by icon and color.
+ * and wrong are shown by icon and color. Inside `.live` they also move a little.
  */
 export function Choices({
   name,
@@ -33,7 +33,7 @@ export function Choices({
               right
                 ? 'border-success bg-success-soft'
                 : wrong
-                  ? 'border-danger bg-danger-soft'
+                  ? 'border-danger bg-danger-soft motion-safe:in-[.live]:animate-shake'
                   : correct
                     ? 'border-transparent text-ink-soft'
                     : 'cursor-pointer border-line hover:border-action has-checked:border-action has-checked:bg-brand-subtle'
@@ -49,7 +49,12 @@ export function Choices({
                 // The colors and marks say it all once it is answered.
                 className={correct ? 'sr-only' : 'size-5 accent-action'}
               />
-              {right && <Icon name="check" className="size-5 text-success" />}
+              {right && (
+                <Icon
+                  name="check"
+                  className="size-5 text-success motion-safe:in-[.live]:animate-pop"
+                />
+              )}
               {wrong && <Icon name="close" className="size-5 text-danger" />}
             </span>
             <span

@@ -75,6 +75,15 @@ const answers: Record<string, unknown> = {
   },
   'student/assessments': {
     placements: [],
+    practice_tests: [
+      {
+        kind: 'SHORT',
+        level: 3,
+        question_count: 15,
+        correct_count: 12,
+        submitted_at: '2027-01-01T02:00:00Z',
+      },
+    ],
     quizzes: [
       {
         kind: 'QUIZ',

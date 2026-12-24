@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
+import { timeLeft } from '../../../shared/hooks/useCountdown'
 import { languageOf } from '../../../shared/i18n/language'
 import { optionOf, type GivenAnswer } from '../../../shared/question/answer'
 import { Choices } from '../../../shared/ui/Choices'
@@ -29,13 +30,7 @@ export function StudentAssessmentPage({
     heading.current?.focus()
   }, [state.item?.exam_question_id])
   const { remaining } = state
-  const clock =
-    remaining === null
-      ? '—'
-      : // The seconds only matter near the end.
-        remaining > 300
-        ? c.minutes(Math.ceil(remaining / 60))
-        : `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`
+  const clock = remaining === null ? '—' : timeLeft(remaining, c.minutes)
   const { result } = state
   const started =
     Boolean(state.current.session_id) &&

@@ -53,10 +53,10 @@ export function PairsGame({
               onClick={() => pick(side, item.id)}
               className={`flex h-full w-full items-center justify-center gap-2 rounded-xl border-2 px-2 text-center leading-tight transition-colors ${focusRing} ${
                 done
-                  ? 'border-success bg-success-soft text-success'
+                  ? 'border-success bg-success-soft text-success motion-safe:animate-vanish'
                   : active
                     ? wrong
-                      ? 'border-danger bg-danger-soft'
+                      ? 'border-danger bg-danger-soft motion-safe:animate-shake'
                       : 'border-action bg-brand-subtle'
                     : 'border-line bg-surface hover:border-action'
               } text-[17px] ${side === 'word' ? 'font-bold' : 'font-medium'}`}

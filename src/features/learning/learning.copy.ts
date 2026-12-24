@@ -98,7 +98,7 @@ const en = {
     wordsDue: (count: number) =>
       count === 1 ? '1 word is waiting' : `${count} words are waiting`,
     home: 'Back to home',
-    tabs: { due: 'Due now', mistakes: 'Mistakes' },
+    tabs: { due: 'Due now', mistakes: 'Mistakes', tests: 'Tests' },
   },
   mistakes: {
     redo: (count: number) =>
@@ -107,6 +107,28 @@ const en = {
     empty: 'No mistakes left',
     emptyText: 'A question you get wrong is kept here until you get it right.',
     back: 'Back to my mistakes',
+  },
+  tests: {
+    grade: (level: number) => `Grade ${level}`,
+    size: (count: number) => `${count} questions`,
+    minutes: (count: number) => (count === 1 ? '1 minute' : `${count} minutes`),
+    before: 'The time starts right away and keeps running if you leave.',
+    time: (left: string) => `${left} left`,
+    over: 'Time is up',
+    answered: (count: number, total: number) => `${count} of ${total} answered`,
+    sure: (left: number) =>
+      left === 1
+        ? '1 question has no answer. Hand in now?'
+        : `${left} questions have no answer. Hand in now?`,
+    handIn: 'Hand in',
+    result: 'Your result',
+    goOn: 'Keep going',
+    unsaved: 'The last answers are not saved yet. Please check the internet.',
+    notReady: 'There are not enough questions for this grade yet.',
+    points: (mark: string) => `${mark} out of 10`,
+    lessons: 'Lessons to look at again',
+    done: 'Finished tests',
+    back: 'Back to the tests',
   },
 }
 const vi: typeof en = {
@@ -206,7 +228,7 @@ const vi: typeof en = {
     words: 'Ôn từ vựng',
     wordsDue: (count: number) => `Có ${count} từ đang chờ`,
     home: 'Về trang chủ',
-    tabs: { due: 'Đến lúc ôn', mistakes: 'Câu sai' },
+    tabs: { due: 'Đến lúc ôn', mistakes: 'Câu sai', tests: 'Làm đề' },
   },
   mistakes: {
     redo: (count: number) => `Làm lại ${count} câu sai`,
@@ -214,6 +236,26 @@ const vi: typeof en = {
     empty: 'Không còn câu sai nào',
     emptyText: 'Câu làm sai sẽ được giữ ở đây cho tới khi bạn làm đúng.',
     back: 'Về các câu sai',
+  },
+  tests: {
+    grade: (level: number) => `Lớp ${level}`,
+    size: (count: number) => `${count} câu`,
+    minutes: (count: number) => `${count} phút`,
+    before: 'Bấm là tính giờ ngay, thoát ra đồng hồ vẫn chạy.',
+    time: (left: string) => `Còn ${left}`,
+    over: 'Hết giờ',
+    answered: (count: number, total: number) =>
+      `Đã làm ${count} / ${total} câu`,
+    sure: (left: number) => `Còn ${left} câu chưa làm. Nộp luôn?`,
+    handIn: 'Nộp bài',
+    result: 'Kết quả',
+    goOn: 'Làm tiếp',
+    unsaved: 'Chưa lưu được các câu vừa làm. Bạn xem lại mạng nhé.',
+    notReady: 'Chưa có đủ câu hỏi cho lớp này.',
+    points: (mark: string) => `${mark} / 10 điểm`,
+    lessons: 'Bài nên xem lại',
+    done: 'Đề đã làm',
+    back: 'Về phần làm đề',
   },
 }
 export type LearningCopy = typeof en

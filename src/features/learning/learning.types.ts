@@ -1,4 +1,4 @@
-import type { OpenPrompt } from '../../shared/question/answer'
+import type { GivenAnswer, OpenPrompt } from '../../shared/question/answer'
 import type { LessonSection } from '../content'
 import type { MasteryState } from '../progress'
 
@@ -48,6 +48,26 @@ export interface Feedback {
 export interface Mistake extends Choice {
   sessionId: string
   feedback: Feedback & { selectedKey: string }
+}
+export type Answers = Record<string, GivenAnswer>
+export type TestKind = 'SHORT' | 'TERM'
+export interface TestSummary {
+  id: string
+  kind: TestKind
+  level: number
+  questionCount: number
+  /** Null until the test is finished. */
+  correctCount: number | null
+  finishedAt: string | null
+  secondsLeft: number | null
+}
+export interface PracticeTest extends TestSummary {
+  questions: (Choice & {
+    domain: string
+    given: GivenAnswer | null
+    /** The lesson that teaches it comes along once the test is finished. */
+    result: (Feedback & { skillId: string; title: Both }) | null
+  })[]
 }
 export interface QuizSummary {
   questionCount: number

@@ -187,6 +187,13 @@ export interface Results {
     passed: boolean
     at: string
   }[]
+  /** Tests at the school grade, which nobody passes or fails. */
+  practiceTests: {
+    kind: 'SHORT' | 'TERM'
+    correct: number
+    total: number
+    at: string
+  }[]
 }
 export interface Ability {
   state: 'NOT_ASSESSED' | 'PROCESSING' | 'VERIFIED' | 'RESTRICTED'

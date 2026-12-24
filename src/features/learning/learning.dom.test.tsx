@@ -384,3 +384,161 @@ describe('a listening question', () => {
     expect(screen.queryByRole('button', { name: 'Listen' })).toBeNull()
   })
 })
+
+describe('tests as at school', () => {
+  const summary = (over: object = {}) => ({
+    id: 't1',
+    kind: 'SHORT',
+    level: 4,
+    question_count: 2,
+    correct_count: null,
+    finished_at: null,
+    seconds_left: 900,
+    ...over,
+  })
+  const paper = (over: object = {}, done = false) => ({
+    ...summary(over),
+    questions: ['one', 'two'].map((id, index) => ({
+      domain: index ? 'GRM' : 'LIS',
+      question: question(id),
+      given: index ? null : { option_key: 'B' },
+      result: done
+        ? {
+            ...marked(index ? undefined : 'B'),
+            skill_id: `s${index}`,
+            title_en: `Lesson ${id}`,
+            title_vi: `Bài ${id}`,
+          }
+        : null,
+    })),
+  })
+  const list = (tests: object[]) => ({
+    level: 4,
+    kinds: [{ kind: 'SHORT', minutes: 15, question_count: 15 }],
+    tests,
+  })
+  const finished = { finished_at: '2027-01-01T01:00:00Z', seconds_left: null }
+  const path = () => ({
+    items: [
+      {
+        skill_id: 's1',
+        domain: 'GRM',
+        level: 4,
+        title_en: 'Lesson two',
+        title_vi: 'Bài two',
+        skill_name_en: 'Two',
+        skill_name_vi: 'Hai',
+        mastery_state: 'NOT_LEARNED',
+        session_id: 'open',
+        id: 'i1',
+        reason_code: 'PROGRESSION',
+        status: 'READY',
+      },
+    ],
+    completed: [],
+  })
+  const show = (request: AuthorizedApiRequest) =>
+    render(<ReviewPage request={request} locale="en" param="tests" />)
+
+  it('starts a test, asks before handing in too early and shows what to learn', async () => {
+    const user = userEvent.setup()
+    const { request, calls } = server({
+      'GET practice-tests': () => list([]),
+      'POST practice-tests': () => paper(),
+      'POST practice-tests/t1': (body) =>
+        body.finish
+          ? paper({ ...finished, correct_count: 1 }, true)
+          : summary(),
+      'GET roadmap': path,
+    })
+    show(request)
+    await user.click(
+      await screen.findByRole('button', { name: /15-minute test/ }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Start' }))
+    await screen.findByText('1 of 2 answered')
+    screen.getByText('15 minutes left')
+    await user.click(screen.getByRole('button', { name: 'Hand in' }))
+    screen.getByText('1 question has no answer. Hand in now?')
+    await user.click(screen.getByRole('button', { name: 'Keep going' }))
+    await user.click(screen.getByLabelText('two yes'))
+    await user.click(screen.getByRole('button', { name: 'Hand in' }))
+    await screen.findByText('5 out of 10')
+    // Only what was answered here, so another device keeps its answers.
+    expect(
+      calls.filter((call) => call.body.finish).at(-1)?.body.answers,
+    ).toEqual([{ question_version_id: 'v-two', option_key: 'A' }])
+    // A lesson that is not on the path is only named.
+    expect(screen.queryByRole('button', { name: 'Lesson one' })).toBeNull()
+    await user.click(await screen.findByRole('button', { name: 'Lesson two' }))
+    expect(window.location.hash).toBe('#/lesson/open')
+  })
+
+  it('goes on with an open test and hands it in when the time is over', async () => {
+    const user = userEvent.setup()
+    const { request, calls } = server({
+      'GET practice-tests': () => list([summary({ seconds_left: 1 })]),
+      'GET practice-tests/t1': () => paper({ seconds_left: 1 }),
+      'POST practice-tests/t1': () =>
+        paper({ ...finished, correct_count: 0 }, true),
+      'GET roadmap': path,
+    })
+    show(request)
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await screen.findByText('0 out of 10', undefined, { timeout: 3000 })
+    expect(
+      calls.filter((call) => call.path === 'POST practice-tests/t1'),
+    ).toHaveLength(1)
+  })
+
+  it('shows the result when the test ended on another device', async () => {
+    const user = userEvent.setup()
+    let ended = false
+    const { request } = server({
+      'GET practice-tests': () => list([summary()]),
+      'GET practice-tests/t1': () =>
+        ended ? paper({ ...finished, correct_count: 1 }, true) : paper(),
+      'POST practice-tests/t1': () => {
+        ended = true
+        return summary({ ...finished, correct_count: 1 })
+      },
+      'GET roadmap': path,
+    })
+    show(request)
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByLabelText('two yes'))
+    await screen.findByText('5 out of 10', undefined, { timeout: 3000 })
+  })
+
+  it('leads to the placement test while there is no path yet', async () => {
+    show(
+      server({
+        'GET practice-tests': () => {
+          throw new AppError('not-found', 'private', {
+            code: 'ROADMAP_NOT_AVAILABLE',
+          })
+        },
+      }).request,
+    )
+    await screen.findByText('Your path is not ready yet')
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
+  })
+
+  it('lists finished tests and says when a grade has too few questions', async () => {
+    const user = userEvent.setup()
+    const { request } = server({
+      'GET practice-tests': () =>
+        list([summary({ ...finished, correct_count: 1 })]),
+      'POST practice-tests': () => {
+        throw new AppError('conflict', 'private', {
+          code: 'PRACTICE_TEST_NOT_READY',
+        })
+      },
+    })
+    show(request)
+    await screen.findByText('Finished tests')
+    await user.click(screen.getAllByRole('button', { name: /15-minute/ })[0]!)
+    await user.click(screen.getByRole('button', { name: 'Start' }))
+    await screen.findByText(/not enough questions/)
+  })
+})

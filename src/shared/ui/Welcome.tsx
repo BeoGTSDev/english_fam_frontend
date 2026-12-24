@@ -51,12 +51,12 @@ export function Welcome({
         className="absolute inset-x-0 bottom-0 -z-10 h-10 w-full"
       >
         <path
-          className="fill-wave-one"
+          className="origin-center fill-wave-one motion-safe:animate-drift"
           fillOpacity="0.35"
           d="M0 50c176-40 282 30 461-7 191-40 317 41 495 3 186-40 309 31 484-4v78H0Z"
         />
         <path
-          className="fill-wave-two"
+          className="origin-center fill-wave-two [animation-direction:alternate-reverse]! motion-safe:animate-drift"
           fillOpacity="0.5"
           d="M0 86c169-32 294 24 462-8 174-33 306 30 482 0 177-30 320 25 496-6v48H0Z"
         />
