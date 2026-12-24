@@ -6,6 +6,36 @@ import { Listen } from '../../../shared/ui/Speak'
 import type { LearningCopy } from '../learning.copy'
 import type { Choice, Feedback } from '../learning.types'
 
+/** What is right, unless it was answered so, and why. */
+export function RightAnswer({
+  question,
+  feedback,
+  language,
+  c,
+}: {
+  question: Choice
+  feedback: Feedback
+  language: AppLanguage
+  c: LearningCopy
+}) {
+  const answer = question.options.find(
+    (option) => option.key === feedback.correctKey,
+  )
+  return (
+    <>
+      {!feedback.correct && answer && (
+        <p className="mt-1">
+          {c.run.answer}{' '}
+          <strong lang={question.optionsIn ?? 'en'}>{answer.text}</strong>.
+        </p>
+      )}
+      {feedback.explanation && (
+        <p className="mt-1 text-ink-soft">{feedback.explanation[language]}</p>
+      )}
+    </>
+  )
+}
+
 /** One question: choose, speak or type. Right and wrong are shown by icon, words and colour. */
 export function ChoiceQuestion({
   question,
@@ -26,9 +56,6 @@ export function ChoiceQuestion({
   language: AppLanguage
   c: LearningCopy
 }) {
-  const answer = question.options.find(
-    (option) => option.key === feedback?.correctKey,
-  )
   return (
     <div>
       <p
@@ -82,17 +109,12 @@ export function ChoiceQuestion({
           >
             {feedback.correct ? c.run.right : c.run.wrong}
           </p>
-          {!feedback.correct && answer && (
-            <p className="mt-1">
-              {c.run.answer}{' '}
-              <strong lang={question.optionsIn ?? 'en'}>{answer.text}</strong>.
-            </p>
-          )}
-          {feedback.explanation && (
-            <p className="mt-1 text-ink-soft">
-              {feedback.explanation[language]}
-            </p>
-          )}
+          <RightAnswer
+            question={question}
+            feedback={feedback}
+            language={language}
+            c={c}
+          />
         </div>
       )}
     </div>

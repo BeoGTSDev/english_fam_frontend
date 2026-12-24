@@ -98,6 +98,15 @@ const en = {
     wordsDue: (count: number) =>
       count === 1 ? '1 word is waiting' : `${count} words are waiting`,
     home: 'Back to home',
+    tabs: { due: 'Due now', mistakes: 'Mistakes' },
+  },
+  mistakes: {
+    redo: (count: number) =>
+      count === 1 ? 'Put 1 mistake right' : `Put ${count} mistakes right`,
+    rest: (count: number) => `${count} more after these`,
+    empty: 'No mistakes left',
+    emptyText: 'A question you get wrong is kept here until you get it right.',
+    back: 'Back to my mistakes',
   },
 }
 const vi: typeof en = {
@@ -197,6 +206,14 @@ const vi: typeof en = {
     words: 'Ôn từ vựng',
     wordsDue: (count: number) => `Có ${count} từ đang chờ`,
     home: 'Về trang chủ',
+    tabs: { due: 'Đến lúc ôn', mistakes: 'Câu sai' },
+  },
+  mistakes: {
+    redo: (count: number) => `Làm lại ${count} câu sai`,
+    rest: (count: number) => `Sau đó còn ${count} câu nữa`,
+    empty: 'Không còn câu sai nào',
+    emptyText: 'Câu làm sai sẽ được giữ ở đây cho tới khi bạn làm đúng.',
+    back: 'Về các câu sai',
   },
 }
 export type LearningCopy = typeof en

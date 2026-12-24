@@ -286,6 +286,40 @@ it('reviews due questions and says when there are none', async () => {
   expect(screen.getByRole('link').getAttribute('href')).toBe('#/words')
 })
 
+it('keeps a mistake until it is put right', async () => {
+  const user = userEvent.setup()
+  let items = [
+    {
+      session_id: 's1',
+      activity_version_id: 'a1',
+      question: question('A long text.\n\nWhich one?'),
+      selected_option_key: 'B',
+      ...marked('B'),
+    },
+  ]
+  const { request, calls } = server({
+    'GET mistakes': () => ({ total: items.length, items }),
+    'POST learning-sessions/s1/practice/a1': (body) => {
+      items = []
+      return marked(body.option_key)
+    },
+  })
+  render(<ReviewPage request={request} locale="en" param="mistakes" />)
+  const row = await screen.findByRole('button', { name: /^Which one\?/ })
+  expect(screen.queryByText('Because A.')).toBeNull()
+  await user.click(row)
+  expect(screen.getByText('Because A.')).toBeDefined()
+  await user.click(screen.getByRole('button', { name: 'Start' }))
+  await user.click(screen.getByLabelText(/yes$/))
+  await user.click(screen.getByRole('button', { name: 'Answer' }))
+  await user.click(
+    await screen.findByRole('button', { name: 'See how it went' }),
+  )
+  await user.click(screen.getByRole('button', { name: 'Back to my mistakes' }))
+  await screen.findByText('No mistakes left')
+  expect(calls.filter((call) => call.path === 'GET mistakes')).toHaveLength(2)
+})
+
 describe('a listening question', () => {
   const listening = {
     ...question('Who is speaking?'),
