@@ -13,7 +13,7 @@ export function Dialog({
   title: string
   closeLabel: string
   onClose: () => void
-  /** Slides in from the right edge, where the menu button is. */
+  /** A small panel in the top right corner, where the menu button is. */
   side?: boolean
   children: ReactNode
 }) {
@@ -23,7 +23,12 @@ export function Dialog({
     const dialog = ref.current!
     const opener = document.activeElement
     dialog.showModal()
-    dialog.querySelector<HTMLElement>('[data-first-focus]')?.focus()
+    // Without a first field, the title takes focus: a ring around the close
+    // button would look like a choice somebody made.
+    const first =
+      dialog.querySelector<HTMLElement>('[data-first-focus]') ??
+      dialog.querySelector<HTMLElement>('[data-dialog-title]')
+    first?.focus()
     return () => {
       dialog.close()
       if (opener instanceof HTMLElement) opener.focus()
@@ -42,13 +47,20 @@ export function Dialog({
       }}
       className={
         side
-          ? 'drawer m-0 ml-auto h-dvh max-h-none w-72 max-w-[85vw] bg-white shadow-panel'
+          ? 'drawer m-2 ml-auto max-h-[calc(100dvh-1rem)] w-72 max-w-[85vw] rounded-3xl bg-white shadow-panel'
           : 'm-auto max-h-[92dvh] w-[calc(100vw-2rem)] max-w-xl rounded-3xl bg-white shadow-panel'
       }
     >
-      <div className={side ? 'flex min-h-full flex-col p-4' : 'p-5 sm:p-7'}>
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 id={heading} className="text-xl font-bold">
+      <div className={side ? 'p-3' : 'p-5 sm:p-7'}>
+        <div
+          className={`flex items-center justify-between gap-4 ${side ? 'mb-1 pl-3' : 'mb-4'}`}
+        >
+          <h2
+            id={heading}
+            data-dialog-title
+            tabIndex={-1}
+            className={`font-bold outline-none ${side ? '' : 'text-xl'}`}
+          >
             {title}
           </h2>
           <button

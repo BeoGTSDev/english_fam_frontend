@@ -64,6 +64,11 @@ dialog {
   color: inherit;
 }
 
+/* The page behind the phone menu stays where it is. */
+html:has(dialog.drawer[open]) {
+  overflow: hidden;
+}
+
 dialog::backdrop {
   background: rgb(7 18 43 / 45%);
 }
@@ -74,12 +79,14 @@ dialog::backdrop {
   }
 
   dialog.drawer[open] {
-    animation: drawer-in 200ms ease-out;
+    transform-origin: top right;
+    animation: drawer-in 160ms ease-out;
   }
 
   @keyframes drawer-in {
     from {
-      transform: translateX(100%);
+      opacity: 0;
+      transform: translateX(1.5rem) scale(0.98);
     }
   }
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { languageOf, type AppLanguage } from '../../shared/i18n/language'
+import { languageOf } from '../../shared/i18n/language'
 import { Dialog } from '../../shared/ui/Dialog'
 import { Icon } from '../../shared/ui/Icon'
 import { Brand, focusRing } from '../../shared/ui/ui'
@@ -15,6 +15,7 @@ import { AccountMenu } from './AccountMenu'
 const copy = {
   en: {
     menu: 'Main menu',
+    menuTitle: 'Menu',
     open: 'Open menu',
     close: 'Close menu',
     skip: 'Skip to content',
@@ -28,6 +29,7 @@ const copy = {
   },
   vi: {
     menu: 'Menu chính',
+    menuTitle: 'Menu',
     open: 'Mở menu',
     close: 'Đóng menu',
     skip: 'Đến nội dung',
@@ -41,17 +43,14 @@ const copy = {
   },
 }
 
-const grouped = (items: readonly AppRouteDefinition[], language: AppLanguage) =>
-  items.reduce<{ name: string; items: AppRouteDefinition[] }[]>(
-    (groups, item) => {
-      const name = item.group?.[language] ?? ''
-      const last = groups.at(-1)
-      if (last?.name === name) last.items.push(item)
-      else groups.push({ name, items: [item] })
-      return groups
-    },
-    [],
-  )
+/** Neighbours of the same group stay together; a thin line starts the next. */
+const grouped = (items: readonly AppRouteDefinition[]) =>
+  items.reduce<AppRouteDefinition[][]>((groups, item) => {
+    const last = groups.at(-1)
+    if (last && last[0]!.group === item.group) last.push(item)
+    else groups.push([item])
+    return groups
+  }, [])
 
 export function RoleLayout({
   role,
@@ -86,41 +85,34 @@ export function RoleLayout({
 
   const menu = (
     <div className="flex grow flex-col">
-      <nav aria-label={c.menu} className="space-y-5">
-        {grouped(routesFor(role), language).map((group) => (
-          <div key={group.name}>
-            {group.name && (
-              <p className="mb-1 px-3 text-xs font-semibold tracking-wide text-ink-soft uppercase">
-                {group.name}
-              </p>
-            )}
-            <ul className="space-y-1">
-              {group.items.map((item) => (
-                <li key={item.path}>
-                  <a
-                    href={`#${item.path}`}
-                    aria-current={
-                      item.path === (route.parent ?? route.path)
-                        ? 'page'
-                        : undefined
-                    }
-                    onClick={() => setMenuOpen(false)}
-                    className={`relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 ${focusRing} ${
-                      item.path === (route.parent ?? route.path)
-                        ? 'bg-brand-subtle font-semibold text-action-hover before:absolute before:inset-y-2.5 before:left-0 before:w-1 before:rounded-full before:bg-action'
-                        : 'text-ink-soft hover:bg-slate-100 hover:text-ink'
-                    }`}
-                  >
-                    <Icon name={item.icon} />
-                    {item.label[language]}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+      <nav aria-label={c.menu} className="divide-y divide-line-soft">
+        {grouped(routesFor(role)).map((group) => (
+          <ul key={group[0]!.path} className="py-2 first:pt-0">
+            {group.map((item) => (
+              <li key={item.path}>
+                <a
+                  href={`#${item.path}`}
+                  aria-current={
+                    item.path === (route.parent ?? route.path)
+                      ? 'page'
+                      : undefined
+                  }
+                  onClick={() => setMenuOpen(false)}
+                  className={`relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 ${focusRing} ${
+                    item.path === (route.parent ?? route.path)
+                      ? 'bg-brand-subtle font-semibold text-action-hover before:absolute before:inset-y-2.5 before:left-0 before:w-1 before:rounded-full before:bg-action'
+                      : 'text-ink-soft hover:bg-slate-100 hover:text-ink'
+                  }`}
+                >
+                  <Icon name={item.icon} />
+                  {item.label[language]}
+                </a>
+              </li>
+            ))}
+          </ul>
         ))}
       </nav>
-      <div className="mt-auto border-t border-line-soft pt-3">
+      <div className="mt-auto border-t border-line-soft pt-3 pl-2">
         <AccountMenu
           name={displayName}
           role={c[role]}
@@ -162,7 +154,7 @@ export function RoleLayout({
       {menuOpen && (
         <Dialog
           side
-          title="EnglishFam"
+          title={c.menuTitle}
           closeLabel={c.close}
           onClose={() => setMenuOpen(false)}
         >

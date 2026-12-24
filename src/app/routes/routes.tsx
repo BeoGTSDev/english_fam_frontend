@@ -27,8 +27,6 @@ import {
 } from '../../features/progress'
 import type { AppRole, AppRouteDefinition, RouteContext } from './route.types'
 
-const access = { en: 'Access management', vi: 'Quản lý truy cập' }
-const content = { en: 'Learning content', vi: 'Nội dung học' }
 const profile = { en: 'My profile', vi: 'Hồ sơ của tôi' }
 const home = { en: 'Home', vi: 'Trang chủ' }
 
@@ -38,6 +36,7 @@ export const routes: readonly AppRouteDefinition[] = [
     path: '/dashboard',
     role: 'ADMIN',
     icon: 'home',
+    group: 'people',
     label: { en: 'Dashboard', vi: 'Tổng quan' },
     render: (context) => <AdminHomePage {...context} />,
   },
@@ -45,7 +44,7 @@ export const routes: readonly AppRouteDefinition[] = [
     path: '/accounts',
     role: 'ADMIN',
     icon: 'users',
-    group: access,
+    group: 'people',
     label: { en: 'Accounts', vi: 'Tài khoản' },
     render: (context) => <AccountsPage {...context} />,
   },
@@ -53,23 +52,15 @@ export const routes: readonly AppRouteDefinition[] = [
     path: '/assignments',
     role: 'ADMIN',
     icon: 'link',
-    group: access,
+    group: 'people',
     label: { en: 'Guardians and students', vi: 'Phụ huynh và học sinh' },
     render: (context) => <AssignmentsPage {...context} />,
-  },
-  {
-    path: '/assessment-review',
-    role: 'ADMIN',
-    icon: 'clipboard',
-    group: { en: 'Assessment operations', vi: 'Quản lý bài đánh giá' },
-    label: { en: 'Assessment review', vi: 'Duyệt bài đánh giá' },
-    render: (context) => <AssessmentReviewPage {...context} />,
   },
   {
     path: '/questions',
     role: 'ADMIN',
     icon: 'list',
-    group: content,
+    group: 'content',
     label: { en: 'Placement questions', vi: 'Câu hỏi đầu vào' },
     render: (context) => <PlacementQuestionsPage {...context} />,
   },
@@ -77,7 +68,7 @@ export const routes: readonly AppRouteDefinition[] = [
     path: '/lessons',
     role: 'ADMIN',
     icon: 'book',
-    group: content,
+    group: 'content',
     label: { en: 'Lessons', vi: 'Bài học' },
     render: (context) => <LessonsPage {...context} />,
   },
@@ -85,15 +76,23 @@ export const routes: readonly AppRouteDefinition[] = [
     path: '/curriculum',
     role: 'ADMIN',
     icon: 'flag',
-    group: content,
+    group: 'content',
     label: { en: 'Curriculum', vi: 'Chương trình học' },
     render: (context) => <CurriculumPage {...context} />,
+  },
+  {
+    path: '/assessment-review',
+    role: 'ADMIN',
+    icon: 'clipboard',
+    group: 'content',
+    label: { en: 'Assessment review', vi: 'Duyệt bài đánh giá' },
+    render: (context) => <AssessmentReviewPage {...context} />,
   },
   {
     path: '/operations',
     role: 'ADMIN',
     icon: 'pulse',
-    group: { en: 'System', vi: 'Hệ thống' },
+    group: 'system',
     label: { en: 'Monitoring', vi: 'Theo dõi hệ thống' },
     render: (context) => <OperationsPage {...context} />,
   },
