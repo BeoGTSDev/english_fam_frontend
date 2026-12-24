@@ -114,10 +114,11 @@ export function RoleLayout({
           </ul>
         ))}
       </nav>
-      <div className="mt-auto border-t border-line-soft pt-3 pl-2">
+      <div className="mt-auto border-t border-line-soft pt-3">
         <AccountMenu
           name={displayName}
           role={c[role]}
+          current={route.path === '/profile'}
           onNavigate={() => setMenuOpen(false)}
           onSignOut={onSignOut}
           c={c}

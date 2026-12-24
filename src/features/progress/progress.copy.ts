@@ -40,6 +40,7 @@ const en = {
     NOT_LEARNED: 'Not started',
   },
   goal: {
+    title: 'Daily goal',
     today: 'Today',
     points: (value: number, goal: number) => `${value} of ${goal} points`,
     reached: 'Goal reached! You earned a star.',
@@ -48,7 +49,13 @@ const en = {
     label: 'Points for each day',
     close: 'Close',
     options: ['Easy', 'Medium', 'A lot'],
-    how: 'An answer or a word gives 1 point, a game 2, a finished lesson 5 and a text you hand in 10.',
+    each: (goal: string) => `${goal} points`,
+    how: [
+      ['One answer or one word', '1 point'],
+      ['One game', '2 points'],
+      ['One finished lesson', '5 points'],
+      ['One text you hand in', '10 points'],
+    ],
     failed: 'The goal was not changed. Please try again.',
   },
   badges: {
@@ -113,9 +120,6 @@ const en = {
   grade: (value: number) => `Grade ${value}`,
   gradeLabel: 'School grade',
   current: 'current grade',
-  profile: {
-    title: 'My profile',
-  },
   guardian: {
     hello: 'Hello',
     soFar: 'So far',
@@ -222,6 +226,7 @@ const vi: typeof en = {
     NOT_LEARNED: 'Chưa học',
   },
   goal: {
+    title: 'Mục tiêu mỗi ngày',
     today: 'Hôm nay',
     points: (value: number, goal: number) => `${value} / ${goal} điểm`,
     reached: 'Đạt mục tiêu rồi! Bạn được 1 sao.',
@@ -230,7 +235,13 @@ const vi: typeof en = {
     label: 'Số điểm mỗi ngày',
     close: 'Đóng',
     options: ['Nhẹ', 'Vừa', 'Nhiều'],
-    how: 'Trả lời 1 câu hoặc ôn 1 từ được 1 điểm, chơi xong 1 trò được 2, học xong 1 bài được 5, nộp 1 bài viết được 10.',
+    each: (goal: string) => `${goal} điểm`,
+    how: [
+      ['1 câu trả lời hoặc 1 từ', '1 điểm'],
+      ['1 trò chơi', '2 điểm'],
+      ['1 bài học', '5 điểm'],
+      ['1 bài viết đã nộp', '10 điểm'],
+    ],
     failed: 'Chưa đổi được mục tiêu. Bạn thử lại nhé.',
   },
   badges: {
@@ -293,9 +304,6 @@ const vi: typeof en = {
   grade: (value: number) => `Lớp ${value}`,
   gradeLabel: 'Lớp ở trường',
   current: 'lớp hiện tại',
-  profile: {
-    title: 'Hồ sơ của tôi',
-  },
   guardian: {
     hello: 'Xin chào',
     soFar: 'Từ trước đến nay',

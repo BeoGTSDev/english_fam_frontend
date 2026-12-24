@@ -12,18 +12,23 @@ export interface AccountMenuCopy {
 export function AccountMenu({
   name,
   role,
+  current,
   onNavigate,
   onSignOut,
   c,
 }: {
   name: string
   role: string
+  /** Their own profile is open. */
+  current: boolean
   onNavigate: () => void
   onSignOut: () => void
   c: AccountMenuCopy
 }) {
   return (
-    <div className="flex items-center gap-3">
+    <div
+      className={`flex items-center gap-3 rounded-xl p-2 ${current ? 'bg-brand-subtle' : ''}`}
+    >
       <Avatar name={name} />
       <div className="min-w-0 grow leading-tight">
         <p className="sr-only">{`${c.signedIn} ${name}.`}</p>

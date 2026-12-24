@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { DateField } from '../../../shared/ui/DateField'
 import { Segmented } from '../../../shared/ui/Segmented'
 import { Select } from '../../../shared/ui/Select'
@@ -11,75 +10,77 @@ import {
   type SchoolGrade,
 } from '../accounts.types'
 
-export interface PersonValues {
-  /** Null while only a part of the date is chosen. */
-  date_of_birth: string | null
-  gender: Gender | ''
-  address: string
-}
-
-/** Filled in by the person at the first sign-in, or by an administrator. */
-export function PersonFields({
-  optional = false,
-  values,
-  onChange,
-  children,
-  c,
-}: {
-  optional?: boolean
-  values: PersonValues
-  onChange: (next: Partial<PersonValues>) => void
-  /** Another question, before the address. */
-  children?: ReactNode
+interface FieldProps<T> {
+  value: T
+  onChange: (value: T) => void
+  /** For a form that already has the label above it. */
+  hideLabel?: boolean
   c: AccountsCopy
-}) {
-  return (
-    <>
-      <DateField
-        label={optional ? `${c.birth} (${c.optional})` : c.birth}
-        parts={c.dateParts}
-        value={values.date_of_birth ?? ''}
-        onChange={(date_of_birth) => onChange({ date_of_birth })}
-      />
-      <Segmented
-        label={optional ? `${c.gender} (${c.optional})` : c.gender}
-        options={genders.map((value) => ({ value, text: c.genderName[value] }))}
-        value={values.gender}
-        onChange={(gender) => onChange({ gender })}
-      />
-      {children}
-      <Field label={`${c.address} (${c.optional})`}>
-        <input
-          className={fieldClass}
-          maxLength={500}
-          autoComplete="off"
-          value={values.address}
-          onChange={(event) => onChange({ address: event.target.value })}
-        />
-      </Field>
-    </>
-  )
 }
 
-export function GradeField({
+/** Null while only a part of the date is chosen. */
+export const BirthField = ({
   value,
   onChange,
   c,
-}: {
-  value: SchoolGrade | ''
-  onChange: (value: SchoolGrade) => void
-  c: AccountsCopy
-}) {
-  return (
-    <Select
-      label={c.gradeLabel}
-      placeholder={c.noGrade}
-      options={schoolGrades.map((grade) => ({
-        value: grade,
-        text: c.gradeName(grade),
-      }))}
+  ...rest
+}: FieldProps<string | null>) => (
+  <DateField
+    {...rest}
+    label={c.birth}
+    parts={c.dateParts}
+    value={value ?? ''}
+    onChange={onChange}
+  />
+)
+
+export const GenderField = ({
+  value,
+  onChange,
+  c,
+  ...rest
+}: FieldProps<Gender | ''>) => (
+  <Segmented
+    {...rest}
+    label={c.gender}
+    options={genders.map((item) => ({ value: item, text: c.genderName[item] }))}
+    value={value}
+    onChange={onChange}
+  />
+)
+
+export const GradeField = ({
+  value,
+  onChange,
+  c,
+  ...rest
+}: FieldProps<SchoolGrade | ''>) => (
+  <Select
+    {...rest}
+    label={c.gradeLabel}
+    placeholder={c.noGrade}
+    options={schoolGrades.map((grade) => ({
+      value: grade,
+      text: c.gradeName(grade),
+    }))}
+    value={value}
+    onChange={onChange}
+  />
+)
+
+export const AddressField = ({
+  value,
+  onChange,
+  c,
+  ...rest
+}: FieldProps<string>) => (
+  <Field {...rest} label={`${c.address} (${c.optional})`}>
+    <input
+      className={fieldClass}
+      maxLength={500}
+      autoComplete="off"
       value={value}
-      onChange={onChange}
+      onChange={(event) => onChange(event.target.value)}
     />
-  )
-}
+  </Field>
+)

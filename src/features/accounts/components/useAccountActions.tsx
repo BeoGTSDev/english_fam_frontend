@@ -144,7 +144,15 @@ export function useAccountActions({
             onSelect: () => start(account, action),
           })),
     dialog: asking && (
-      <Dialog title={c[asking.action]} closeLabel={c.cancel} onClose={close}>
+      <Dialog
+        title={
+          danger
+            ? `${c[asking.action]} ${asking.account.display_name}?`
+            : c[asking.action]
+        }
+        closeLabel={c.cancel}
+        onClose={close}
+      >
         <form
           className="space-y-4"
           onSubmit={(event) => {
@@ -152,9 +160,11 @@ export function useAccountActions({
             void run(asking.account, asking.action, answer.trim())
           }}
         >
-          <p className="font-semibold break-words">
-            {asking.account.display_name}
-          </p>
+          {!danger && (
+            <p className="font-semibold break-words">
+              {asking.account.display_name}
+            </p>
+          )}
           {asking.action === 'newPassword' && (
             <PasswordField
               label={c.newPasswordLabel}
@@ -208,7 +218,7 @@ export function useAccountActions({
             ) : (
               <Button
                 type="submit"
-                kind={danger ? 'danger' : 'primary'}
+                kind={danger ? 'dangerFinal' : 'primary'}
                 disabled={
                   command.busy ||
                   (asking.action === 'skip' && !answer.trim()) ||
@@ -219,7 +229,9 @@ export function useAccountActions({
                   ? c.working
                   : asking.action === 'newPassword'
                     ? c.save
-                    : c[asking.action]}
+                    : asking.action === 'remove'
+                      ? c.removeAccount
+                      : c[asking.action]}
               </Button>
             )}
           </div>

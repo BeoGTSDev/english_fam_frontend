@@ -1,13 +1,11 @@
 import { useState } from 'react'
 import { Icon } from '../../../shared/ui/Icon'
 import { Meter } from '../../../shared/ui/Meter'
-import { Segmented } from '../../../shared/ui/Segmented'
 import { Alert, Card, focusRing } from '../../../shared/ui/ui'
 import type { ProgressCopy } from '../progress.copy'
 import type { Activity } from '../progress.types'
 import { DayStrip } from './DayStrip'
-
-const goals = ['5', '10', '20'] as const
+import { GoalField } from './GoalField'
 
 /** Today's goal, the streak and the last two weeks. */
 export function ActivityCard({
@@ -83,16 +81,11 @@ export function ActivityCard({
           </button>
           {open && (
             <div className="mt-2 space-y-2">
-              <Segmented
-                label={g.label}
-                options={goals.map((value, index) => ({
-                  value,
-                  text: `${g.options[index]} · ${value}`,
-                }))}
-                value={String(today.goal) as (typeof goals)[number]}
-                onChange={(value) => void change(Number(value))}
+              <GoalField
+                value={today.goal}
+                onChange={(points) => void change(points)}
+                c={c}
               />
-              <p className="text-sm text-ink-soft">{g.how}</p>
               {failed && <Alert tone="danger">{g.failed}</Alert>}
             </div>
           )}

@@ -1,8 +1,6 @@
 export { AccountsPage } from './pages/AccountsPage'
 export { AccountPage } from './pages/AccountPage'
 export { FirstDetails } from './pages/FirstDetails'
-export { OwnDetailsCard } from './components/OwnDetailsCard'
-export { ChangePassword } from './components/ChangePassword'
 export { MyAccountPage } from './pages/MyAccountPage'
 export { createAccountsApi } from './api/accounts-api'
 export type { Account } from './accounts.types'
