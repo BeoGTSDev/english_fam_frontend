@@ -1,10 +1,9 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
-import { Icon } from '../../../shared/ui/Icon'
 import { FieldRow, RowAction } from '../../../shared/ui/EditRow'
 import { Row } from '../../../shared/ui/List'
-import { Button, focusRing, LoadFailed, Loading } from '../../../shared/ui/ui'
+import { BackLink, Button, LoadFailed, Loading } from '../../../shared/ui/ui'
 import { accountsCopy, errorMessage } from '../accounts.copy'
 import type { AccountDetails, SchoolGrade } from '../accounts.types'
 import { createAccountsApi } from '../api/accounts-api'
@@ -44,15 +43,7 @@ export function AccountPage({
   })
   // A new password changes what may still be shown.
   const [version, setVersion] = useState(0)
-  const back = (
-    <a
-      href="#/accounts"
-      className={`-ml-1.5 inline-flex min-h-11 items-center gap-1 rounded-xl pr-3 font-semibold text-ink-soft hover:text-ink ${focusRing}`}
-    >
-      <Icon name="back" />
-      {c.back}
-    </a>
-  )
+  const back = <BackLink href="#/accounts" text={c.back} />
   const account = found.value
   if (!account)
     return (
@@ -232,11 +223,6 @@ export function AccountPage({
       <PersonPage
         name={account.display_name}
         note={roleAndGrade(account, c)}
-        status={
-          account.account_status !== 'ACTIVE' && (
-            <StatusBadge account={account} c={c} />
-          )
-        }
         sections={managed ? sections : [signIn]}
         c={c}
       >

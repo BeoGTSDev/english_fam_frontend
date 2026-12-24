@@ -14,7 +14,7 @@ import {
   LessonPage,
   ReviewPage,
 } from '../../features/learning'
-import { OperationsPage } from '../../features/operations'
+import { ChangesPage, OperationsPage } from '../../features/operations'
 import {
   GoalRow,
   GuardianStudentPage,
@@ -73,7 +73,7 @@ export const routes: readonly AppRouteDefinition[] = [
     icon: 'book',
     group: 'content',
     label: { en: 'Lessons', vi: 'Bài học' },
-    render: (context) => <AdminLessonsPage {...context} />,
+    render: (context) => <AdminLessonsPage key={context.param} {...context} />,
   },
   {
     path: '/curriculum',
@@ -88,7 +88,7 @@ export const routes: readonly AppRouteDefinition[] = [
     role: 'ADMIN',
     icon: 'clipboard',
     group: 'content',
-    label: { en: 'Assessment review', vi: 'Duyệt bài đánh giá' },
+    label: { en: 'Placement results', vi: 'Kết quả đầu vào' },
     render: (context) => <AssessmentReviewPage {...context} />,
   },
   {
@@ -98,6 +98,14 @@ export const routes: readonly AppRouteDefinition[] = [
     group: 'system',
     label: { en: 'Monitoring', vi: 'Theo dõi hệ thống' },
     render: (context) => <OperationsPage {...context} />,
+  },
+  {
+    path: '/changes',
+    parent: '/operations',
+    role: 'ADMIN',
+    icon: 'pulse',
+    label: { en: 'All changes', vi: 'Tất cả thay đổi' },
+    render: (context) => <ChangesPage {...context} />,
   },
   {
     path: '/home',
@@ -175,9 +183,10 @@ export const routes: readonly AppRouteDefinition[] = [
   },
   {
     path: '/placement',
+    parent: '/home',
     role: 'STUDENT',
     icon: 'clipboard',
-    label: { en: 'Placement test', vi: 'Bài đánh giá đầu vào' },
+    label: { en: 'Placement test', vi: 'Bài đầu vào' },
     render: (context) => <StudentAssessmentPage {...context} />,
   },
   ...(['STUDENT', 'ADMIN', 'GUARDIAN'] as const).map((role) => ({
@@ -226,8 +235,7 @@ export const resolveRoute = (role: AppRole, path: string) => {
   const allowed = routes.filter((route) => route.role === role)
   const route =
     allowed.find(
-      (item) =>
-        path === item.path || (item.parent && path.startsWith(`${item.path}/`)),
+      (item) => path === item.path || path.startsWith(`${item.path}/`),
     ) ?? allowed[0]!
   return { route, param: path.slice(route.path.length + 1) }
 }

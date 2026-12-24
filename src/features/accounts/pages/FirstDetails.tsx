@@ -40,7 +40,7 @@ export function FirstDetails({
     >
       <div className="flex items-center justify-between">
         <Brand />
-        <Button kind="ghost" className="-mr-3" onClick={onSignOut}>
+        <Button kind="soft" onClick={onSignOut}>
           {c.signOut}
         </Button>
       </div>

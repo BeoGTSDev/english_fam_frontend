@@ -1,112 +1,180 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import type { AuthorizedApiRequest } from '../../shared/api/api-client'
 import { useLoad } from '../../shared/hooks/useLoad'
-import { Icon } from '../../shared/ui/Icon'
-import { Stats } from '../../shared/ui/Stats'
+import { List, Row } from '../../shared/ui/List'
+import { Segmented } from '../../shared/ui/Segmented'
 import {
-  Badge,
   Button,
   Card,
-  focusRing,
+  buttonClass,
   LoadFailed,
   Loading,
   PageHeader,
 } from '../../shared/ui/ui'
-import { createOperationsApi, type AuditEvent } from './operations-api'
-import { operationsCopy, type OperationsCopy } from './operations.copy'
+import { ChangeList } from './ChangeList'
+import { HealthBanner } from './HealthBanner'
+import { HealthTiles } from './HealthTiles'
+import { HistoryChart } from './HistoryChart'
+import {
+  createOperationsApi,
+  ranges,
+  type Health,
+  type Range,
+} from './operations-api'
+import {
+  operationsCopy,
+  operationsFormat,
+  type OperationsCopy,
+  type OperationsFormat,
+} from './operations.copy'
+import { WaitingWork } from './WaitingWork'
+import { useHealth } from './useHealth'
 
-function History({
-  request,
-  locale,
-  c,
+const shownChanges = 5
+const day = 86_400_000
+const rangeDays = { '24h': 1, '7d': 7, '30d': 30 }
+
+function Section({
+  title,
+  action,
+  className,
+  children,
 }: {
-  request: AuthorizedApiRequest
-  locale: string
-  c: OperationsCopy
+  title: string
+  action?: ReactNode
+  className?: string
+  children: ReactNode
 }) {
-  const time = new Intl.DateTimeFormat(locale, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  })
-  const first = useLoad(
-    'audit',
+  return (
+    <Card className={className}>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h3 className="text-lg font-semibold">{title}</h3>
+        {action}
+      </div>
+      {children}
+    </Card>
+  )
+}
+
+/** Loaded once the server answers, and again with every new check. */
+function Details({
+  health,
+  networkMs,
+  request,
+  c,
+  format,
+}: {
+  health: Health
+  networkMs: number | null
+  request: AuthorizedApiRequest
+  c: OperationsCopy
+  format: OperationsFormat
+}) {
+  const { checkedAt } = health
+  const [range, setRange] = useState<Range>('24h')
+  const history = useLoad(
+    range,
     useCallback(
-      (signal: AbortSignal) => createOperationsApi(request, signal).audit(null),
-      [request],
+      (signal: AbortSignal) =>
+        createOperationsApi(request, signal).history(range),
+      // oxlint-disable-next-line react-hooks/exhaustive-deps
+      [request, range, checkedAt],
     ),
   )
-  const [older, setOlder] = useState<{
-    items: AuditEvent[]
-    next: string | null
-  } | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
-  if (first.failed)
-    return (
-      <LoadFailed message={c.failed} retry={c.retry} onRetry={first.reload} />
-    )
-  if (!first.value) return <Loading label={c.loading} />
-  const items = [...first.value.items, ...(older?.items ?? [])]
-  const next = older ? older.next : first.value.next
-  const more = async () => {
-    setBusy(true)
-    setFailed(false)
-    try {
-      const page = await createOperationsApi(request).audit(next)
-      setOlder({
-        items: [...(older?.items ?? []), ...page.items],
-        next: page.next,
-      })
-    } catch {
-      setFailed(true)
-    } finally {
-      setBusy(false)
-    }
-  }
-  // The name the server leaves when an account was deleted permanently.
-  const person = (name: string) => (name === 'Erased account' ? c.erased : name)
+  const changes = useLoad(
+    'changes',
+    useCallback(
+      (signal: AbortSignal) =>
+        createOperationsApi(request, signal).changes({}, null, shownChanges),
+      // oxlint-disable-next-line react-hooks/exhaustive-deps
+      [request, checkedAt],
+    ),
+  )
+  const failure = (retry: () => void) => (
+    <LoadFailed message={c.failed} retry={c.retry} onRetry={retry} />
+  )
+  const since = history.value?.since
   return (
-    <Card className="p-4">
-      {items.length === 0 ? (
-        <p className="text-ink-soft">{c.noHistory}</p>
-      ) : (
-        <ul className="divide-y divide-line-soft">
-          {items.map((item) => (
-            <li key={item.id} className="py-2 first:pt-0">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-medium">
-                  {c.actions[item.action] ?? c.other}
-                  {item.target && `: ${person(item.target)}`}
-                </p>
-                {!item.succeeded && <Badge tone="danger">{c.failedMark}</Badge>}
-              </div>
-              <p className="text-sm text-ink-soft">
-                {c.by(person(item.actor))} · {time.format(new Date(item.at))}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
-      {failed ? (
-        <LoadFailed
-          message={c.failed}
-          retry={c.retry}
-          onRetry={() => void more()}
+    // On phones the two columns dissolve, and what needs doing comes first.
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[3fr_2fr]">
+      <div className="lg:col-span-2">
+        <HealthTiles
+          health={health}
+          networkMs={networkMs}
+          c={c}
+          format={format}
         />
-      ) : (
-        next && (
-          <Button
-            kind="secondary"
-            icon="down"
-            className="mt-3"
-            disabled={busy}
-            onClick={() => void more()}
-          >
-            {c.more}
-          </Button>
-        )
-      )}
-    </Card>
+      </div>
+      <div className="grid min-w-0 gap-4 max-lg:contents">
+        <Section
+          title={c.chart}
+          action={
+            <Segmented
+              hideLabel
+              label={c.range}
+              options={ranges.map((value) => ({
+                value,
+                text: c.ranges[value],
+              }))}
+              value={range}
+              onChange={setRange}
+            />
+          }
+        >
+          {history.failed ? (
+            failure(history.reload)
+          ) : history.value ? (
+            <>
+              <HistoryChart history={history.value} c={c} format={format} />
+              <p className="mt-2 text-sm text-ink-soft">
+                {since &&
+                  Date.parse(since) > Date.now() - rangeDays[range] * day &&
+                  `${c.measuringSince(format.moment(since))} `}
+                {c.gaps}
+              </p>
+            </>
+          ) : (
+            <Loading label={c.loading} />
+          )}
+        </Section>
+        {health.past.length > 0 && (
+          <Section title={c.past}>
+            <List plain>
+              {health.past.map((item) => (
+                <Row
+                  key={`${item.kind}${item.startedAt}`}
+                  title={c.problems[item.kind].title}
+                  note={`${format.dayName(item.startedAt!)}, ${format.time(item.startedAt!)} – ${format.time(item.endedAt!)}`}
+                />
+              ))}
+            </List>
+          </Section>
+        )}
+      </div>
+      <div className="grid min-w-0 gap-4 max-lg:contents">
+        <Section title={c.todo} className="max-lg:-order-1">
+          <WaitingWork plain waiting={health.waiting} c={c} format={format} />
+        </Section>
+        <Section
+          title={c.history}
+          action={
+            <a href="#/changes" className={buttonClass('soft')}>
+              {c.seeAll}
+            </a>
+          }
+        >
+          {changes.failed ? (
+            failure(changes.reload)
+          ) : !changes.value ? (
+            <Loading label={c.loading} />
+          ) : changes.value.items.length ? (
+            <ChangeList groups={changes.value.items} c={c} format={format} />
+          ) : (
+            <p className="text-ink-soft">{c.noHistory}</p>
+          )}
+        </Section>
+      </div>
+    </div>
   )
 }
 
@@ -118,78 +186,38 @@ export function OperationsPage({
   locale: string
 }) {
   const c = operationsCopy(locale)
-  const time = new Intl.DateTimeFormat(locale, { timeStyle: 'medium' })
-  const health = useLoad(
-    'health',
-    useCallback(
-      (signal: AbortSignal) => createOperationsApi(request, signal).health(),
-      [request],
-    ),
-  )
-  const value = health.value
+  const format = operationsFormat(locale, c)
+  const { check, failed, reload } = useHealth(request)
+  const well = check?.state === 'ANSWERED' && !check.health.active.length
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title={c.title}
         action={
-          <Button kind="secondary" icon="repeat" onClick={health.reload}>
-            {c.refresh}
-          </Button>
+          // A warning has its own button for this.
+          well && (
+            <Button kind="secondary" icon="repeat" onClick={reload}>
+              {c.refresh}
+            </Button>
+          )
         }
       />
-      {health.failed ? (
-        <LoadFailed
-          message={c.failed}
-          retry={c.retry}
-          onRetry={health.reload}
-        />
-      ) : !value ? (
-        <Loading label={c.loading} />
+      {failed ? (
+        <LoadFailed message={c.failed} retry={c.retry} onRetry={reload} />
+      ) : check ? (
+        <HealthBanner check={check} onCheck={reload} c={c} format={format} />
       ) : (
-        <section className="space-y-3">
-          <div
-            role="status"
-            className={`flex items-start gap-3 rounded-2xl px-4 py-3 ${value.ok ? 'bg-success-soft' : 'bg-warning-soft'}`}
-          >
-            <Icon
-              name={value.ok ? 'check' : 'alert'}
-              className={`mt-0.5 size-6 ${value.ok ? 'text-success' : 'text-warning'}`}
-            />
-            <div>
-              <p className="font-bold">{value.ok ? c.ok : c.slow}</p>
-              {!value.ok && <p className="mt-1">{c.slowText}</p>}
-              <p className="text-sm text-ink-soft">
-                {c.checked(time.format(new Date(value.checkedAt)))}
-              </p>
-            </div>
-          </div>
-          <Stats
-            items={[
-              [c.database, c.databaseValue(value.databaseMs)],
-              [
-                c.background,
-                value.background.pending
-                  ? c.pending(value.background.pending)
-                  : c.backgroundOk,
-              ],
-              [c.tests, value.testsInProgress],
-              [c.reviews, value.reviewsWaiting],
-            ]}
-          />
-          {value.reviewsWaiting > 0 && (
-            <a
-              href="#/assessment-review"
-              className={`inline-flex min-h-11 items-center rounded-lg font-semibold text-action hover:underline ${focusRing}`}
-            >
-              {c.openReviews}
-            </a>
-          )}
-        </section>
+        <Loading label={c.loading} />
       )}
-      <section className="space-y-3">
-        <h3 className="text-lg font-semibold">{c.history}</h3>
-        <History request={request} locale={locale} c={c} />
-      </section>
+      {check?.state === 'ANSWERED' && (
+        <Details
+          health={check.health}
+          networkMs={check.networkMs}
+          request={request}
+          c={c}
+          format={format}
+        />
+      )}
     </div>
   )
 }

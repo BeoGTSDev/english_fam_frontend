@@ -1,4 +1,4 @@
-import { languageOf } from '../../shared/i18n/language'
+import { familyTimeZone, languageOf } from '../../shared/i18n/language'
 
 const en = {
   title: 'My progress',
@@ -375,7 +375,7 @@ export const dayFormat = (locale: string) => {
     day: 'numeric',
     month: 'numeric',
     year: 'numeric',
-    timeZone: 'Asia/Ho_Chi_Minh',
+    timeZone: familyTimeZone,
   })
   return (value: string) => format.format(new Date(value))
 }

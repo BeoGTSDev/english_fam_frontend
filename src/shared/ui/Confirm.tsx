@@ -25,7 +25,7 @@ export function Confirm({
       className="w-full rounded-xl border border-line bg-surface p-4"
     >
       <p className="mb-3 font-medium">{question}</p>
-      <div className="flex flex-wrap gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:flex">
         <Button kind="secondary" autoFocus disabled={busy} onClick={onCancel}>
           {no}
         </Button>

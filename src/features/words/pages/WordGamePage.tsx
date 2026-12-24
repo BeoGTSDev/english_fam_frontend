@@ -5,6 +5,7 @@ import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import {
   Alert,
+  BackLink,
   Button,
   Card,
   EmptyState,
@@ -14,7 +15,6 @@ import {
 } from '../../../shared/ui/ui'
 import { learningCopy, QuestionRun, Score } from '../../learning'
 import { createWordsApi } from '../api/words-api'
-import { BackLink } from '../components/BackLink'
 import { LettersGame } from '../components/LettersGame'
 import { PairsGame } from '../components/PairsGame'
 import { shuffled } from '../shuffle'
@@ -183,7 +183,7 @@ export function WordGamePage({
   const share = score ? score.correct / score.total : 0
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <BackLink text={c.back} />
+      <BackLink href="#/words" text={c.back} />
       <PageHeader title={c.games[game][0]} intro={c.games[game][1]} />
       {command.error && score && (
         <div className="space-y-3">

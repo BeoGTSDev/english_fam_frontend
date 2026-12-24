@@ -7,9 +7,9 @@ import type { MoreAction } from '../../../shared/ui/MoreMenu'
 import {
   Alert,
   Button,
+  buttonClass,
   Field,
   fieldClass,
-  focusRing,
 } from '../../../shared/ui/ui'
 import { errorMessage, type AccountsCopy } from '../accounts.copy'
 import type { Account, AccountStatus } from '../accounts.types'
@@ -209,10 +209,7 @@ export function useAccountActions({
               {c.cancel}
             </Button>
             {noCode ? (
-              <a
-                href="#/profile"
-                className={`inline-flex min-h-11 items-center justify-center rounded-xl bg-action px-4 font-semibold text-on-action hover:bg-action-hover ${focusRing}`}
-              >
+              <a href="#/profile" className={buttonClass()}>
                 {c.setCode}
               </a>
             ) : (

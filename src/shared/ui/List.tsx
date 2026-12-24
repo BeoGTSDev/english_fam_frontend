@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode, type Ref } from 'react'
 import { Icon } from './Icon'
 import { insetRing } from './ui'
 
@@ -16,7 +16,7 @@ export function List({
   const Tag = ordered ? 'ol' : 'ul'
   return (
     <Tag
-      className={`divide-y divide-line-soft ${plain ? '[--row-x:0px]' : 'overflow-hidden rounded-2xl border border-line-soft bg-surface shadow-card'}`}
+      className={`divide-y divide-line-soft ${plain ? '[--row-x:0px]' : 'rounded-2xl *:first:rounded-t-2xl *:last:rounded-b-2xl border border-line-soft bg-surface shadow-card'}`}
     >
       {children}
     </Tag>
@@ -36,8 +36,12 @@ interface RowProps {
   label?: string
   /** The title is only the name of the note, so the note is what stands out. */
   detail?: boolean
+  /** Says whether the line is open, when a click opens it right there. */
+  expanded?: boolean
   /** Opened under the line. */
   children?: ReactNode
+  /** The button of a line that opens. */
+  ref?: Ref<HTMLButtonElement>
 }
 
 const small = 'text-sm text-ink-soft'
@@ -53,12 +57,15 @@ export function Row({
   disabled,
   label,
   detail = false,
+  expanded,
   children,
+  ref,
 }: RowProps) {
+  const noteId = useId()
   const opens = href !== undefined || onClick !== undefined
   const style =
     'flex min-h-14 w-full items-center gap-3 px-[var(--row-x,1rem)] py-2.5 text-left'
-  const active = `${style} transition-colors hover:bg-hover disabled:opacity-60 ${insetRing}`
+  const active = `${style} rounded-[inherit] transition-colors hover:bg-hover active:bg-track disabled:opacity-60 ${insetRing}`
   const content = (
     <>
       {lead}
@@ -71,17 +78,21 @@ export function Row({
           {title}
         </span>
         {note && (
-          <span className={`block ${detail ? 'font-medium' : small}`}>
+          <span
+            id={noteId}
+            className={`block ${detail ? 'font-medium' : small}`}
+          >
             {note}
           </span>
         )}
       </span>
-      {detail && end ? (
-        <span className="-mr-2 flex shrink-0 gap-1">{end}</span>
-      ) : (
-        end
+      {detail && end ? <span className="flex shrink-0 gap-2">{end}</span> : end}
+      {opens && (
+        <Icon
+          name={expanded === undefined ? 'next' : 'down'}
+          className={`size-5 shrink-0 text-ink-soft transition-transform ${expanded ? 'rotate-180' : ''}`}
+        />
       )}
-      {opens && <Icon name="next" className="size-5 shrink-0 text-ink-soft" />}
     </>
   )
   return (
@@ -92,8 +103,11 @@ export function Row({
         </a>
       ) : onClick ? (
         <button
+          ref={ref}
           type="button"
           aria-label={label}
+          aria-describedby={label && note ? noteId : undefined}
+          aria-expanded={expanded}
           className={active}
           disabled={disabled}
           onClick={onClick}

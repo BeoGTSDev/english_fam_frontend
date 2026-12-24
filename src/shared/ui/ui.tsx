@@ -8,21 +8,27 @@ export const focusRing =
 /** For what reaches the edge of the screen. */
 export const insetRing =
   'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus'
+const large = 'min-h-11 rounded-xl px-4 py-2'
+/** Looks small beside a text, but is as easy to press as the others. */
+const small =
+  'relative min-h-9 rounded-full px-3.5 text-sm whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-1'
 const buttons = {
-  primary: 'px-4 bg-action text-on-action hover:bg-action-hover',
-  secondary: 'px-4 border border-line bg-surface text-ink hover:bg-canvas',
-  ghost: 'px-4 text-ink-soft hover:bg-hover hover:text-ink',
-  link: 'px-2 text-action hover:bg-hover hover:text-action-hover',
-  linkDanger: 'px-2 text-danger hover:bg-danger-soft',
-  danger:
-    'px-4 border border-danger bg-surface text-danger hover:bg-danger-soft',
+  primary: `${large} bg-action text-on-action hover:bg-action-hover`,
+  secondary: `${large} border border-line bg-surface text-ink hover:bg-hover`,
+  danger: `${large} border border-danger bg-surface text-danger hover:bg-danger-soft`,
   /** The last step of something that cannot be missed. */
-  dangerFinal: 'px-4 bg-danger text-on-action hover:opacity-90',
+  dangerFinal: `${large} bg-danger text-on-action hover:opacity-90`,
+  soft: `${small} bg-brand-subtle text-action-hover hover:bg-action/20`,
+  softDanger: `${small} bg-danger-soft text-danger hover:bg-danger/20`,
 }
 export type ButtonKind = keyof typeof buttons
 
+/** For a link that should look like a button. */
+export const buttonClass = (kind: ButtonKind = 'primary') =>
+  `inline-flex shrink-0 items-center justify-center gap-2 font-semibold transition active:scale-[0.97] motion-reduce:transform-none disabled:pointer-events-none disabled:opacity-50 ${buttons[kind]} ${focusRing}`
+
 export function Button({
-  kind = 'primary',
+  kind,
   icon,
   className = '',
   children,
@@ -35,10 +41,12 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${buttons[kind]} ${kind.startsWith('link') ? insetRing : focusRing} ${className}`}
+      className={`${buttonClass(kind)} ${className}`}
       {...rest}
     >
-      {icon && <Icon name={icon} />}
+      {icon && (
+        <Icon name={icon} className={kind === 'soft' ? 'size-4' : 'size-5'} />
+      )}
       {children}
     </button>
   )
@@ -187,7 +195,7 @@ export function PageHeader({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <div className="max-w-2xl">
         <h2 className="text-xl font-bold tracking-tight sm:text-3xl">
           {title}
@@ -274,6 +282,19 @@ export function LoadFailed({
         {retry}
       </Button>
     </div>
+  )
+}
+
+/** Above the title of a page that was opened from another one. */
+export function BackLink({ href, text }: { href: string; text: string }) {
+  return (
+    <a
+      href={href}
+      className={`-mt-2 -ml-1.5 flex min-h-11 w-fit items-center gap-1 rounded-xl pr-3 font-medium text-ink-soft hover:text-ink ${focusRing}`}
+    >
+      <Icon name="back" />
+      {text}
+    </a>
   )
 }
 

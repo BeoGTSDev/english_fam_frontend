@@ -47,7 +47,18 @@ export function StudentAssessmentPage({
       )}
       {state.result ? (
         <>
-          <ResultSummary result={state.result} c={c} />
+          <ResultSummary
+            result={state.result}
+            title={c.result}
+            note={
+              state.result.ability_verified
+                ? c.ready
+                : state.result.status === 'FLAGGED_FOR_REVIEW'
+                  ? c.unverified
+                  : undefined
+            }
+            c={c}
+          />
           <div className="mt-5 flex flex-wrap gap-3">
             <Button
               kind="secondary"
@@ -58,7 +69,7 @@ export function StudentAssessmentPage({
             </Button>
             {state.result.status === 'RETEST_REQUIRED' && (
               <Button disabled={state.busy} onClick={() => void state.start()}>
-                {c.retest}
+                {c.startAgain}
               </Button>
             )}
           </div>
@@ -217,7 +228,7 @@ export function StudentAssessmentPage({
             state.current.status !== 'RETEST_REQUIRED'
               ? c.resume
               : state.current.status === 'RETEST_REQUIRED'
-                ? c.retest
+                ? c.startAgain
                 : c.start}
           </Button>
           {document.fullscreenEnabled && (

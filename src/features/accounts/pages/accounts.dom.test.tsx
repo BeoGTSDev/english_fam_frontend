@@ -82,7 +82,7 @@ const choose = async (
 const body = (call: [string, RequestInit?]) =>
   JSON.parse(call[1]!.body as string) as unknown
 const openForm = async (user: ReturnType<typeof userEvent.setup>) => {
-  await screen.findByRole('list', { name: 'Accounts' })
+  await screen.findByRole('region', { name: 'Accounts' })
   await user.click(screen.getByRole('button', { name: 'Create an account' }))
 }
 const details = (id: string, extra = {}) => ({
@@ -117,7 +117,7 @@ it('reads every page and offers no actions on an administrator', async () => {
       : { data: people.slice(0, 2), meta: { next_cursor: 'guardian' } },
   )
   render(<AccountsPage request={request} locale="en" />)
-  const cards = await screen.findByRole('list', { name: 'Accounts' })
+  const cards = await screen.findByRole('region', { name: 'Accounts' })
   expect(within(cards).getAllByRole('link')).toHaveLength(4)
   expect(
     screen
@@ -298,7 +298,7 @@ it('moves a deleted account to its own list and restores it', async () => {
   await user.click(
     await screen.findByRole('button', { name: 'Deleted accounts (1)' }),
   )
-  const cards = screen.getByRole('list', { name: 'Deleted accounts' })
+  const cards = screen.getByRole('region', { name: 'Deleted accounts' })
   expect(within(cards).getAllByRole('link')).toHaveLength(1)
   expect(within(cards).getByText('Deleted on Dec 24, 2026')).toBeDefined()
   await menu(user, 'Synthetic student', 'Restore')
@@ -372,8 +372,9 @@ it('changes one detail at a time and keeps the others', async () => {
   )
   // One at a time, so nothing typed is lost.
   expect(
-    screen.getByRole('button', { name: 'Edit: Full name' }).className,
-  ).toContain('invisible')
+    screen.getByRole<HTMLButtonElement>('button', { name: 'Edit: Full name' })
+      .disabled,
+  ).toBe(true)
   const field = screen.getByLabelText('Current address (optional)')
   expect(document.activeElement).toBe(field)
   await user.type(field, 'Synthetic street 1')
@@ -429,6 +430,7 @@ it('links a guardian with the relationship, changes it and unlinks', async () =>
   await user.type(screen.getByLabelText('Quan hệ gì?'), 'Mẹ nuôi')
   await saved()
   await screen.findByText('Mẹ nuôi của student')
+  await user.click(screen.getByRole('button', { name: /^Sửa: Quan hệ/ }))
   await user.click(
     screen.getByRole('button', { name: 'Bỏ gán: Synthetic guardian' }),
   )
@@ -747,7 +749,7 @@ it('asks a student for the missing details once, before the app', async () => {
   await start()
   expect(problem()).toContain('day, month and year')
   await choose(user, /^Month/, 'Month 9')
-  await choose(user, /^Year/, 'Year 2017')
+  await choose(user, /^Year/, '2017')
   await start()
   expect(problem()).toContain('gender')
   await user.click(screen.getByLabelText('Male'))

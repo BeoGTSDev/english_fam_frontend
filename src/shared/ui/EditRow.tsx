@@ -55,34 +55,26 @@ export function EditRows({
   )
 }
 
-/** For an own question among the rows, which also hides the other actions. */
+/** For an own question among the rows, while which the others rest. */
 export const useOpenRow = () => useContext(RowsContext)!
 
-/** Not shown while a row is changed. */
-export const WhileClosed = ({ children }: { children: ReactNode }) =>
-  useOpenRow().open ? null : children
-
-/** A short button at the end of a row. While a row is changed, none is shown. */
+/** A small button at the end of a row; it rests while a row is changed. */
 export function RowAction({
-  className = '',
+  disabled,
   ...button
 }: ComponentProps<typeof Button>) {
   const { open } = useOpenRow()
-  return (
-    <Button
-      kind="link"
-      className={`shrink-0 ${className} ${open ? 'invisible' : ''}`}
-      {...button}
-    />
-  )
+  return <Button kind="soft" disabled={disabled || Boolean(open)} {...button} />
 }
 
-/** A detail with its value, and a button that opens its form right there. */
+/**
+ * A detail with its value. Pressing the row opens its form right there, or,
+ * when changing it is more than a new value, the button named by `action`.
+ */
 export function EditRow({
   label,
   value,
   action,
-  extra,
   changing = label,
   children,
 }: {
@@ -92,8 +84,6 @@ export function EditRow({
   /** Null shows that it is not filled in. Without it, the row is one button. */
   value?: ReactNode
   action?: string
-  /** Another button, before the one that opens the form. */
-  extra?: ReactNode
   children: (close: (saved?: string) => void) => ReactNode
 }) {
   const { words, open, done, show } = useOpenRow()
@@ -110,7 +100,7 @@ export function EditRow({
     wasOpen.current = isOpen
   }, [isOpen])
   const start = () => show(label)
-  const text = action ?? (value === null ? words.add : words.edit)
+  const name = `${action ?? (value === null ? words.add : words.edit)}: ${label}`
   const saved = done?.label === label && (
     <span
       role="status"
@@ -122,7 +112,7 @@ export function EditRow({
   )
   if (isOpen)
     return (
-      <li ref={form} className="space-y-3 pt-2.5 pb-4">
+      <li ref={form} className="space-y-3 px-[var(--row-x,1rem)] pt-2.5 pb-4">
         <p className="text-sm text-ink-soft">{changing}</p>
         {children((message) =>
           show('', message ? { label, text: message } : null),
@@ -130,9 +120,9 @@ export function EditRow({
       </li>
     )
   if (value === undefined)
-    return open ? null : (
-      <li className="py-1.5">
-        <RowAction ref={button} className="-ml-2" onClick={start}>
+    return (
+      <li className="flex min-h-14 items-center gap-3 px-[var(--row-x,1rem)] py-2.5">
+        <RowAction ref={button} icon="plus" onClick={start}>
           {label}
         </RowAction>
         {saved}
@@ -148,18 +138,20 @@ export function EditRow({
           {saved}
         </span>
       }
-      end={
-        <>
-          {extra}
-          <RowAction
-            ref={button}
-            aria-label={`${text}: ${label}`}
-            onClick={start}
-          >
-            {text}
-          </RowAction>
-        </>
-      }
+      {...(action
+        ? {
+            end: (
+              <RowAction ref={button} aria-label={name} onClick={start}>
+                {action}
+              </RowAction>
+            ),
+          }
+        : {
+            ref: button,
+            label: name,
+            disabled: Boolean(open),
+            onClick: start,
+          })}
     />
   )
 }
@@ -170,12 +162,15 @@ export function RowForm({
   error,
   ready = true,
   onSubmit,
+  other,
   children,
 }: {
   busy: boolean
   error: string
   ready?: boolean
   onSubmit: () => void
+  /** Something else that can be done here, apart from save and cancel. */
+  other?: ReactNode
   children: ReactNode
 }) {
   const { words, show } = useOpenRow()
@@ -189,13 +184,14 @@ export function RowForm({
     >
       {children}
       {error && <Alert tone="danger">{error}</Alert>}
-      <div className="flex gap-3">
+      <div className="flex items-center gap-3">
         <Button type="submit" disabled={busy || !ready}>
           {busy ? words.working : words.save}
         </Button>
         <Button kind="secondary" disabled={busy} onClick={() => show('')}>
           {words.cancel}
         </Button>
+        {other && <span className="ml-auto">{other}</span>}
       </div>
     </form>
   )

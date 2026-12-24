@@ -197,6 +197,7 @@ const en = {
   noGuardians: 'There are no other guardians. Create one first.',
   noStudents: 'There are no other active students.',
   unlink: 'Unlink',
+  openAccount: 'Open this account',
   confirmUnlink: (guardian: string, student: string) =>
     `Unlink ${guardian}? They will no longer follow ${student}.`,
   linkSaved: 'Student linked:',
@@ -426,6 +427,7 @@ const vi: AccountsCopy = {
   noGuardians: 'Không còn phụ huynh nào khác. Hãy tạo trước.',
   noStudents: 'Không còn học sinh đang hoạt động nào để gán.',
   unlink: 'Bỏ gán',
+  openAccount: 'Mở tài khoản này',
   confirmUnlink: (guardian, student) =>
     `Bỏ gán ${guardian}? Người này sẽ không theo dõi được ${student} nữa.`,
   linkSaved: 'Đã gán học sinh:',

@@ -8,12 +8,22 @@ import { writingCopy } from '../writing.copy'
 import { WritingTasksPanel } from './WritingTasksPanel'
 
 /** Everything the administrator approves for learning, on one page. */
-export function AdminLessonsPage(context: {
+const tabs = ['lessons', 'tasks', 'words'] as const
+type Tab = (typeof tabs)[number]
+
+export function AdminLessonsPage({
+  param,
+  ...context
+}: {
   request: AuthorizedApiRequest
   locale: string
+  /** The part to start with. */
+  param?: string
 }) {
   const a = writingCopy(context.locale).admin
-  const [tab, setTab] = useState<'lessons' | 'tasks' | 'words'>('lessons')
+  const [tab, setTab] = useState<Tab>(
+    tabs.find((item) => item === param) ?? 'lessons',
+  )
   return (
     <div className="space-y-4">
       <PageHeader title={a.title} />

@@ -80,8 +80,8 @@ function PasswordForm({
         />
       </Field>
       <Button
-        kind="link"
-        className="-mt-2 -ml-2"
+        kind="soft"
+        icon={visible ? 'eyeOff' : 'eye'}
         onClick={() => setVisible(!visible)}
       >
         {visible ? c.hidePassword : c.showPassword}
