@@ -35,7 +35,8 @@ export function Button({
   )
 }
 
-export const fieldClass = `mt-1.5 block min-h-11 w-full rounded-xl border border-line bg-white px-3 py-2 font-normal text-ink ${focusRing}`
+// At least 16px: Safari on iPhone zooms the page in for smaller text.
+export const fieldClass = `mt-1.5 block min-h-11 w-full rounded-xl border border-line bg-white px-3 py-2 text-base font-normal text-ink ${focusRing}`
 
 export function Field({
   label,

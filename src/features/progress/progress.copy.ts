@@ -74,7 +74,7 @@ const en = {
     title: 'My profile',
     intro: 'Who you are and how far you have come.',
     change:
-      'To change your name, grade or password, ask the administrator of your family.',
+      'To change your name or grade, ask the administrator of your family.',
   },
   guardian: {
     hello: 'Hello',
@@ -215,7 +215,7 @@ const vi: typeof en = {
   profile: {
     title: 'Hồ sơ của tôi',
     intro: 'Bạn là ai và bạn đã đi được bao xa.',
-    change: 'Muốn đổi tên, lớp hoặc mật khẩu, hãy nhờ quản trị viên trong nhà.',
+    change: 'Muốn đổi tên hoặc lớp, hãy nhờ quản trị viên trong nhà.',
   },
   guardian: {
     hello: 'Xin chào',

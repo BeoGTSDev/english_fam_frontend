@@ -46,7 +46,6 @@ it('moves between Admin pages, marks the current one and moves focus', async () 
   ).toEqual([
     '#/dashboard',
     '#/accounts',
-    '#/assignments',
     '#/questions',
     '#/lessons',
     '#/curriculum',
@@ -54,7 +53,7 @@ it('moves between Admin pages, marks the current one and moves focus', async () 
     '#/operations',
   ])
   expect(screen.getByRole('main').getAttribute('aria-label')).toBe('Dashboard')
-  const target = menu.getByRole('link', { name: 'Guardians and students' })
+  const target = menu.getByRole('link', { name: 'Lessons' })
   await user.click(target)
   await waitFor(() => expect(target.getAttribute('aria-current')).toBe('page'))
   await waitFor(() =>

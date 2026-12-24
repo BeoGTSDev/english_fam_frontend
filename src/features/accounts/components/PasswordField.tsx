@@ -1,65 +1,74 @@
 import { useId, useState } from 'react'
-import { Button, Field, fieldClass } from '../../../shared/ui/ui'
+import { Icon, type IconName } from '../../../shared/ui/Icon'
+import { focusRing } from '../../../shared/ui/ui'
 import type { AccountsCopy } from '../accounts.copy'
 import { suggestPassword } from '../suggest-password'
 
-/** A password that an administrator chooses for someone else and writes down. */
+/** A password that an administrator chooses for someone else. */
 export function PasswordField({
   label,
   value,
-  autoFocus = false,
   onChange,
   c,
 }: {
   label: string
   value: string
-  autoFocus?: boolean
   onChange: (value: string) => void
   c: AccountsCopy
 }) {
-  const [visible, setVisible] = useState(false)
-  const hint = useId()
+  const [visible, setVisible] = useState(true)
+  const id = useId()
+  const tools: [IconName, string, () => void][] = [
+    [
+      visible ? 'eyeOff' : 'eye',
+      visible ? c.hidePassword : c.showPassword,
+      () => setVisible(!visible),
+    ],
+    [
+      'repeat',
+      c.suggest,
+      () => {
+        onChange(suggestPassword())
+        setVisible(true)
+      },
+    ],
+  ]
   return (
     <div>
-      <Field label={label}>
+      <label htmlFor={id} className="text-sm font-semibold">
+        {label}
+      </label>
+      <div className="mt-1.5 flex items-center rounded-xl border border-line bg-white has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus">
         <input
-          className={fieldClass}
+          id={id}
+          className="min-h-11 min-w-0 grow rounded-xl bg-transparent px-3 py-2 outline-none"
           required
-          autoFocus={autoFocus}
           type={visible ? 'text' : 'password'}
           minLength={12}
           maxLength={256}
           autoComplete="new-password"
-          aria-describedby={hint}
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-describedby={`${id}-hint`}
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
-      </Field>
-      <p id={hint} className="mt-1.5 text-sm text-ink-soft">
+        {tools.map(([icon, text, act]) => (
+          <button
+            key={text}
+            type="button"
+            title={text}
+            aria-label={text}
+            className={`grid size-11 shrink-0 place-items-center rounded-xl text-ink-soft hover:text-ink ${focusRing}`}
+            onClick={act}
+          >
+            <Icon name={icon} />
+          </button>
+        ))}
+      </div>
+      <p id={`${id}-hint`} className="mt-1.5 text-sm text-ink-soft">
         {c.passwordHint}
       </p>
-      <div className="mt-1 flex flex-wrap items-center gap-x-4">
-        <label className="inline-flex min-h-11 items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            className="size-4 accent-action"
-            checked={visible}
-            onChange={(event) => setVisible(event.target.checked)}
-          />
-          {c.showPassword}
-        </label>
-        <Button
-          kind="ghost"
-          icon="spark"
-          className="text-sm"
-          onClick={() => {
-            onChange(suggestPassword())
-            setVisible(true)
-          }}
-        >
-          {c.suggest}
-        </Button>
-      </div>
     </div>
   )
 }

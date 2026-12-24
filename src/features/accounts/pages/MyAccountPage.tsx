@@ -1,20 +1,24 @@
+import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { Avatar, Card, PageHeader } from '../../../shared/ui/ui'
 import { accountsCopy } from '../accounts.copy'
 import type { AccountRole } from '../accounts.types'
+import { ChangePassword } from '../components/ChangePassword'
 
 /** The signed-in administrator's or guardian's own details. */
 export function MyAccountPage({
+  request,
   displayName,
   role,
   locale,
 }: {
+  request: AuthorizedApiRequest
   displayName: string
   role: Exclude<AccountRole, 'STUDENT'>
   locale: string
 }) {
   const c = accountsCopy(locale)
   return (
-    <section aria-label={c.myProfile} className="space-y-6">
+    <section aria-label={c.myProfile} className="space-y-4">
       <PageHeader title={c.myProfile} />
       <Card className="flex items-center gap-4">
         <Avatar name={displayName} />
@@ -23,6 +27,7 @@ export function MyAccountPage({
           <p className="text-ink-soft">{c[role]}</p>
         </div>
       </Card>
+      <ChangePassword request={request} locale={locale} role={role} />
     </section>
   )
 }

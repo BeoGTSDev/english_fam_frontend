@@ -15,7 +15,7 @@ export function useCommand(messageFor: (error: unknown) => string) {
   const run = async (
     name: string,
     input: unknown,
-    send: (key: string) => Promise<void>,
+    send: (key: string) => Promise<unknown>,
     success: string,
   ): Promise<boolean> => {
     if (running.current) return false

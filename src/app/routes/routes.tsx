@@ -1,6 +1,7 @@
 import {
+  AccountPage,
   AccountsPage,
-  AssignmentsPage,
+  ChangePassword,
   MyAccountPage,
 } from '../../features/accounts'
 import {
@@ -49,12 +50,12 @@ export const routes: readonly AppRouteDefinition[] = [
     render: (context) => <AccountsPage {...context} />,
   },
   {
-    path: '/assignments',
+    path: '/account',
+    parent: '/accounts',
     role: 'ADMIN',
-    icon: 'link',
-    group: 'people',
-    label: { en: 'Guardians and students', vi: 'Phụ huynh và học sinh' },
-    render: (context) => <AssignmentsPage {...context} />,
+    icon: 'user',
+    label: { en: 'Account', vi: 'Tài khoản' },
+    render: (context) => <AccountPage {...context} />,
   },
   {
     path: '/questions',
@@ -145,7 +146,12 @@ export const routes: readonly AppRouteDefinition[] = [
     role: 'STUDENT',
     icon: 'user',
     label: profile,
-    render: (context) => <StudentProfilePage {...context} />,
+    render: (context) => (
+      <div className="space-y-8">
+        <StudentProfilePage {...context} />
+        <ChangePassword {...context} role="STUDENT" />
+      </div>
+    ),
   },
   ...(['ADMIN', 'GUARDIAN'] as const).map((role) => ({
     path: '/profile',
