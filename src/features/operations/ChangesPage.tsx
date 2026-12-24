@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../shared/api/api-client'
 import { useLoad } from '../../shared/hooks/useLoad'
 import { usePages } from '../../shared/hooks/usePages'
-import { languageOf } from '../../shared/i18n/language'
+import { dayOf, languageOf } from '../../shared/i18n/language'
 import { DateField } from '../../shared/ui/DateField'
 import { Segmented } from '../../shared/ui/Segmented'
 import { Select } from '../../shared/ui/Select'
@@ -23,7 +23,6 @@ import {
   type ChangeKind,
 } from './operations-api'
 import {
-  dayOf,
   operationsCopy,
   operationsFormat,
   personName,

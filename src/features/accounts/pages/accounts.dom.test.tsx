@@ -783,15 +783,23 @@ it('lets a guardian change the own details in the profile', async () => {
     return answer
   })
   const user = userEvent.setup()
-  render(
+  const page = (
     <MyAccountPage
       request={request}
       displayName="Mẹ Hoa"
       role="GUARDIAN"
       locale="en-US"
-    />,
+    />
   )
-  await screen.findByText('June 12, 1988')
+  // The birthday starts at midnight in Vietnam.
+  vi.setSystemTime('2026-06-11T16:59:00Z')
+  render(page)
+  await screen.findByText('June 12, 1988 · 37 years old')
+  cleanup()
+  vi.setSystemTime('2026-06-11T17:00:00Z')
+  render(page)
+  await screen.findByText('June 12, 1988 · 38 years old')
+  vi.useRealTimers()
   expect(screen.queryByText('School grade')).toBeNull()
   await user.click(screen.getByRole('button', { name: 'Add: Current address' }))
   await user.type(

@@ -1,3 +1,4 @@
+import { dayOf } from '../../../shared/i18n/language'
 import { FieldRow } from '../../../shared/ui/EditRow'
 import { Select } from '../../../shared/ui/Select'
 import { Field, fieldClass } from '../../../shared/ui/ui'
@@ -11,6 +12,13 @@ const languages = [
   { value: 'vi-VN', text: 'Tiếng Việt' },
   { value: 'en-US', text: 'English' },
 ]
+
+/** Full years; it goes up on the birthday. */
+const ageOf = (birth: string) => {
+  const today = dayOf(Date.now())
+  const early = today.slice(5) < birth.slice(5)
+  return Number(today.slice(0, 4)) - Number(birth.slice(0, 4)) - Number(early)
+}
 
 /** Who somebody is, one row for each detail. */
 export function PersonRows({
@@ -63,10 +71,13 @@ export function PersonRows({
         label={c.birth}
         value={
           person.date_of_birth &&
-          new Date(`${person.date_of_birth}T00:00:00Z`).toLocaleDateString(
-            locale,
-            { dateStyle: 'long', timeZone: 'UTC' },
-          )
+          [
+            new Date(`${person.date_of_birth}T00:00:00Z`).toLocaleDateString(
+              locale,
+              { dateStyle: 'long', timeZone: 'UTC' },
+            ),
+            c.age(ageOf(person.date_of_birth)),
+          ].join(' · ')
         }
         start={person.date_of_birth ?? ''}
         check={(value) =>
