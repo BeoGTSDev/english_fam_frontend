@@ -51,7 +51,6 @@ export function MyAccountPage({
           )
           own.reload()
         }}
-        locale={locale}
         c={c}
       />
     ) : (

@@ -191,14 +191,7 @@ export function AccountPage({
         : undefined,
     content: (
       <>
-        <PersonRows
-          api={api}
-          isAdmin
-          person={account}
-          save={save}
-          locale={locale}
-          c={c}
-        />
+        <PersonRows api={api} isAdmin person={account} save={save} c={c} />
       </>
     ),
   }

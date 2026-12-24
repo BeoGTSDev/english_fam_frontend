@@ -26,7 +26,6 @@ export function PersonRows({
   person,
   save,
   isAdmin = false,
-  locale,
   c,
 }: {
   api: AccountsApi
@@ -37,7 +36,6 @@ export function PersonRows({
   save: (change: Partial<AccountDetails>, key: string) => Promise<unknown>
   /** An administrator also changes the name and the language, and may empty a field. */
   isAdmin?: boolean
-  locale: string
   c: AccountsCopy
 }) {
   const messageFor = (error: unknown) => errorMessage(error, c)
@@ -72,10 +70,7 @@ export function PersonRows({
         value={
           person.date_of_birth &&
           [
-            new Date(`${person.date_of_birth}T00:00:00Z`).toLocaleDateString(
-              locale,
-              { dateStyle: 'long', timeZone: 'UTC' },
-            ),
+            c.fullDate(new Date(`${person.date_of_birth}T00:00:00Z`)),
             c.age(ageOf(person.date_of_birth)),
           ].join(' · ')
         }

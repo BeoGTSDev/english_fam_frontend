@@ -158,6 +158,11 @@ dialog {
   color: inherit;
 }
 
+/* Edge's own eye: the app has one where it helps, and it fills a code box. */
+input::-ms-reveal {
+  display: none;
+}
+
 /* The page behind the phone menu stays where it is. */
 html:has(dialog.drawer[open]) {
   overflow: hidden;

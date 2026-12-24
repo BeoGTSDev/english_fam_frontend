@@ -42,6 +42,8 @@ const en = {
   guideFailed: 'The guide could not be made. Please try again.',
   done: 'Done',
   birth: 'Date of birth',
+  fullDate: (date: Date) =>
+    date.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' }),
   age: (years: number) => (years === 1 ? '1 year old' : `${years} years old`),
   dateParts: { day: 'Day', month: 'Month', year: 'Year', none: '—' },
   address: 'Current address',
@@ -269,6 +271,8 @@ const vi: AccountsCopy = {
   guideFailed: 'Chưa làm được bản hướng dẫn. Hãy thử lại.',
   done: 'Xong',
   birth: 'Ngày sinh',
+  fullDate: (date) =>
+    `Ngày ${date.getUTCDate()} tháng ${date.getUTCMonth() + 1} năm ${date.getUTCFullYear()}`,
   age: (years) => `${years} tuổi`,
   dateParts: { day: 'Ngày', month: 'Tháng', year: 'Năm', none: '—' },
   address: 'Chỗ ở hiện tại',
