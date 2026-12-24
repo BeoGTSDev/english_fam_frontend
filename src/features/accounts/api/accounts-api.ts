@@ -11,9 +11,12 @@ import {
   schoolGrades,
   type SchoolGrade,
   type Account,
+  type AccountDetails,
+  type AccountWithDetails,
   type Assignment,
   type NewAccount,
   type PlacementState,
+  type ShownPassword,
 } from '../accounts.types'
 
 const account = (value: unknown): Account => {
@@ -49,6 +52,7 @@ const assignment = (value: unknown): Assignment => {
   return {
     assignment_id: text(row.assignment_id),
     guardian_id: text(row.guardian_id),
+    guardian_name: text(row.guardian_name),
     student_id: text(row.student_id),
     student_name: text(row.student_name),
     assignment_status: oneOf(row.assignment_status, ['ACTIVE', 'REVOKED']),
@@ -59,36 +63,88 @@ export function createAccountsApi(request: AuthorizedApiRequest) {
   const get = (path: string, signal?: AbortSignal) =>
     request<unknown>(path, { signal, cache: 'no-store' })
   const post = async (path: string, body: unknown, key: string) => {
-    await request<unknown>(path, {
+    return request<unknown>(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
       body: JSON.stringify(body),
     })
   }
+  const setGrade = (
+    studentId: string,
+    school_grade: SchoolGrade,
+    key: string,
+  ) =>
+    post(
+      `admin/students/${encodeURIComponent(studentId)}/school-grade`,
+      { school_grade },
+      key,
+    )
   return {
     list: (signal?: AbortSignal): Promise<Account[]> =>
       readAll((path) => get(path, signal), 'admin/accounts', account),
-    async activeAssignments(
-      guardianId: string,
+    async find(
+      profileId: string,
       signal?: AbortSignal,
-    ): Promise<Assignment[]> {
-      const body = record(
-        await get(`admin/accounts/${encodeURIComponent(guardianId)}`, signal),
+    ): Promise<AccountWithDetails> {
+      const row = record(
+        record(
+          await get(`admin/accounts/${encodeURIComponent(profileId)}`, signal),
+        ).data,
       )
-      return list(record(body.data).assignments)
-        .map(assignment)
-        .filter(
-          (item) =>
-            item.assignment_status === 'ACTIVE' &&
-            item.guardian_id === guardianId,
-        )
+      return {
+        ...account(row),
+        locale: text(row.locale),
+        date_of_birth: nullable(row.date_of_birth, text),
+        address: nullable(row.address, text),
+        assignments: list(row.assignments)
+          .map(assignment)
+          .filter((item) => item.assignment_status === 'ACTIVE'),
+      }
     },
-    create: (input: NewAccount, key: string) =>
+    saveDetails: (profileId: string, input: AccountDetails, key: string) =>
       post(
-        'auth/admin-create-user',
-        { ...input, credential_delivery: 'ADMIN_MANAGED' },
+        `admin/accounts/${encodeURIComponent(profileId)}/details`,
+        input,
         key,
       ),
+    /** The answer stays in memory only for as long as it is on screen. */
+    async viewPassword(profileId: string): Promise<ShownPassword> {
+      const row = record(
+        record(
+          await request<unknown>(
+            `admin/accounts/${encodeURIComponent(profileId)}/password/view`,
+            { method: 'POST', cache: 'no-store' },
+          ),
+        ).data,
+      )
+      const status = oneOf(row.status, [
+        'READABLE',
+        'NOT_STORED',
+        'NOT_CONFIGURED',
+      ])
+      return status === 'READABLE'
+        ? { status, password: text(row.password) }
+        : { status }
+    },
+    changeOwnPassword: (
+      input: { current_password: string; new_password: string },
+      key: string,
+    ) => post('auth/change-password', input, key),
+    /** One key covers both steps: repeating it never creates a second person. */
+    async create(
+      { school_grade, ...input }: NewAccount,
+      key: string,
+    ): Promise<void> {
+      const body = record(
+        await post(
+          'auth/admin-create-user',
+          { ...input, credential_delivery: 'ADMIN_MANAGED' },
+          key,
+        ),
+      )
+      if (school_grade)
+        await setGrade(text(record(body.data).profile_id), school_grade, key)
+    },
     setStatus: (
       input: { profile_id: string; account_status: Account['account_status'] },
       key: string,
@@ -99,12 +155,7 @@ export function createAccountsApi(request: AuthorizedApiRequest) {
         { new_password },
         key,
       ),
-    setGrade: (studentId: string, school_grade: SchoolGrade, key: string) =>
-      post(
-        `admin/students/${encodeURIComponent(studentId)}/school-grade`,
-        { school_grade },
-        key,
-      ),
+    setGrade,
     skipPlacement: (studentId: string, reason: string, key: string) =>
       post(
         `admin/students/${encodeURIComponent(studentId)}/placement-override`,

@@ -18,8 +18,6 @@ const copy = {
     next: 'What would you like to do?',
     accounts: 'Accounts',
     accountsText: 'Create, edit or pause an account',
-    links: 'Guardians and students',
-    linksText: 'Choose who can follow each student',
     lessons: 'Lessons',
     lessonsText: 'Read new lessons and publish them',
     questions: 'Placement questions',
@@ -42,8 +40,6 @@ const copy = {
     next: 'Bạn muốn làm gì?',
     accounts: 'Tài khoản',
     accountsText: 'Tạo, sửa hoặc tạm dừng tài khoản',
-    links: 'Phụ huynh và học sinh',
-    linksText: 'Chọn ai được theo dõi từng học sinh',
     lessons: 'Bài học',
     lessonsText: 'Đọc bài mới và đăng cho học sinh',
     questions: 'Câu hỏi đầu vào',
@@ -118,12 +114,6 @@ export function AdminHomePage({
             icon="users"
             title={c.accounts}
             text={c.accountsText}
-          />
-          <ActionCard
-            href="#/assignments"
-            icon="link"
-            title={c.links}
-            text={c.linksText}
           />
           <ActionCard
             href="#/questions"
