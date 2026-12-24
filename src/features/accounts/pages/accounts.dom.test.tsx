@@ -6,6 +6,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react'
+import { useState } from 'react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
@@ -14,6 +15,9 @@ import { AccountsPage } from './AccountsPage'
 import { AccountPage } from './AccountPage'
 import { downloadAccountGuide } from '../guide/account-guide'
 import { FirstDetails } from './FirstDetails'
+import { AddressField } from '../components/AddressField'
+import { accountsCopy } from '../accounts.copy'
+import type { FoundAddress } from '../accounts.types'
 import { MyAccountPage } from './MyAccountPage'
 
 vi.mock('../guide/account-guide', () => ({ downloadAccountGuide: vi.fn() }))
@@ -394,35 +398,98 @@ it('changes one detail at a time and keeps the others', async () => {
   ])
 })
 
-it('links and unlinks a guardian on the page of the student', async () => {
-  let linked = false
+it('links a guardian with the relationship, changes it and unlinks', async () => {
+  let links: object[] = []
   const { request, posts } = server((path, init) => {
     if (init?.method) {
-      linked = !path.endsWith('/revoke')
+      links = path.endsWith('/revoke')
+        ? []
+        : [{ ...link, ...(body([path, init]) as object) }]
       return { data: {} }
     }
     return path.startsWith('admin/accounts?')
       ? listed
-      : details('student', { assignments: linked ? [link] : [] })
+      : details('student', { assignments: links })
   })
   const user = userEvent.setup()
   render(<AccountPage request={request} locale="vi-VN" param="student" />)
   await screen.findByText('Chưa gán phụ huynh nào.')
   await user.click(screen.getByRole('button', { name: 'Thêm phụ huynh' }))
+  const saved = () => user.click(screen.getByRole('button', { name: 'Lưu' }))
+  await saved()
+  screen.getByText('Hãy chọn người cần gán.')
   await choose(user, /^Chọn phụ huynh/, 'Synthetic guardian')
+  await saved()
+  screen.getByText('Hãy chọn quan hệ.')
+  await choose(user, /^Quan hệ/, 'Bà nội')
+  await saved()
+  await screen.findByText('Bà nội của student')
+  await user.click(screen.getByRole('button', { name: /^Sửa: Quan hệ/ }))
+  await choose(user, /^Quan hệ/, 'Khác')
+  await user.type(screen.getByLabelText('Quan hệ gì?'), 'Mẹ nuôi')
+  await saved()
+  await screen.findByText('Mẹ nuôi của student')
   await user.click(
-    await screen.findByRole('button', { name: 'Bỏ gán: Synthetic guardian' }),
+    screen.getByRole('button', { name: 'Bỏ gán: Synthetic guardian' }),
   )
   await user.click(screen.getByRole('button', { name: 'Bỏ gán' }))
   await screen.findByText('Chưa gán phụ huynh nào.')
-  expect(posts().map((call) => call[0])).toEqual([
-    'admin/guardian-assignments',
-    'admin/guardian-assignments/link/revoke',
+  expect(posts().map((call) => [call[0], body(call)])).toEqual([
+    [
+      'admin/guardian-assignments',
+      {
+        guardian_id: 'guardian',
+        student_id: 'student',
+        relationship: 'PATERNAL_GRANDMOTHER',
+        relationship_note: null,
+      },
+    ],
+    [
+      'admin/guardian-assignments/link/relationship',
+      { relationship: 'OTHER', relationship_note: 'Mẹ nuôi' },
+    ],
+    ['admin/guardian-assignments/link/revoke', {}],
   ])
-  expect(body(posts()[0]!)).toEqual({
-    guardian_id: 'guardian',
-    student_id: 'student',
-  })
+})
+
+it('fills in an address found on the map, or typed by hand', async () => {
+  const place = {
+    name: '1 Đường Mẫu',
+    area: 'Phường Mới, Tỉnh A',
+    former_area: 'Phường 1, Tỉnh A',
+  }
+  const searchAddress = vi.fn(
+    async (): Promise<FoundAddress[] | null> => [place],
+  )
+  const Example = () => {
+    const [value, setValue] = useState('')
+    return (
+      <AddressField
+        api={{ searchAddress }}
+        value={value}
+        onChange={setValue}
+        c={accountsCopy('vi-VN')}
+      />
+    )
+  }
+  const user = userEvent.setup()
+  render(<Example />)
+  const field = screen.getByRole<HTMLInputElement>('combobox')
+  await user.type(field, '1 mẫ')
+  await new Promise((done) => setTimeout(done, 600))
+  expect(searchAddress).not.toHaveBeenCalled()
+  await user.type(field, 'u A')
+  await user.click(await screen.findByRole('option', { name: /1 Đường Mẫu/ }))
+  // One pause, one search; the chosen text is not searched again.
+  expect(field.value).toBe('1 Đường Mẫu, Phường Mới, Tỉnh A')
+  await new Promise((done) => setTimeout(done, 600))
+  expect(searchAddress).toHaveBeenCalledTimes(1)
+  expect(screen.queryByRole('listbox')).toBeNull()
+
+  searchAddress.mockResolvedValue(null)
+  await user.type(field, ', nhà sau')
+  await screen.findByText(/gõ tay/)
+  expect(field.value).toBe('1 Đường Mẫu, Phường Mới, Tỉnh A, nhà sau')
 })
 
 it('skips the placement test with a reason', async () => {

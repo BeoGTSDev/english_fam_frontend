@@ -42,6 +42,7 @@ export function MyAccountPage({
     hint: c.whoSees,
     content: details ? (
       <PersonRows
+        api={api}
         person={{ ...details, display_name: displayName }}
         save={async (change, key) => {
           const { date_of_birth, gender, address } = { ...details, ...change }

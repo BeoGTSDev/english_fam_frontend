@@ -67,7 +67,7 @@ export function Field({
   hideLabel = false,
   children,
 }: {
-  label: string
+  label: ReactNode
   hint?: ReactNode
   /** The label is then only read by screen readers. */
   hideLabel?: boolean
@@ -156,6 +156,9 @@ export function Badge({
   )
 }
 
+/** It comes last in Vietnamese; a family shares the first word. */
+export const givenName = (name: string) => name.trim().split(/\s+/).at(-1) ?? ''
+
 export function Avatar({
   name,
   large = false,
@@ -163,8 +166,7 @@ export function Avatar({
   name: string
   large?: boolean
 }) {
-  // The given name comes last; a family shares the first word.
-  const initial = [...(name.trim().split(/\s+/).at(-1) ?? '')][0]?.toUpperCase()
+  const initial = [...givenName(name)][0]?.toUpperCase()
   return (
     <span
       aria-hidden="true"

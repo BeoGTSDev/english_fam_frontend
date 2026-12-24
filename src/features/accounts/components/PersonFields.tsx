@@ -5,12 +5,14 @@ import { Field, fieldClass } from '../../../shared/ui/ui'
 import type { AccountsCopy } from '../accounts.copy'
 import {
   genders,
+  relationships,
   schoolGrades,
   type Gender,
+  type Relationship,
   type SchoolGrade,
 } from '../accounts.types'
 
-interface FieldProps<T> {
+export interface FieldProps<T> {
   value: T
   onChange: (value: T) => void
   /** For a form that already has the label above it. */
@@ -68,19 +70,46 @@ export const GradeField = ({
   />
 )
 
-export const AddressField = ({
+/** The note is empty except for another relationship. */
+export type ChosenRelation = {
+  relationship: Relationship['relationship'] | ''
+  relationship_note: string
+}
+
+export const RelationField = ({
   value,
   onChange,
   c,
   ...rest
-}: FieldProps<string>) => (
-  <Field {...rest} label={`${c.address} (${c.optional})`}>
-    <input
-      className={fieldClass}
-      maxLength={500}
-      autoComplete="off"
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
+}: FieldProps<ChosenRelation>) => (
+  <div className="space-y-4">
+    <Select
+      {...rest}
+      label={c.relation}
+      placeholder={c.relationAbout}
+      options={relationships.map((item) => ({
+        value: item,
+        text: c.relationName[item],
+      }))}
+      value={value.relationship}
+      onChange={(relationship) =>
+        onChange({ relationship, relationship_note: '' })
+      }
     />
-  </Field>
+    {value.relationship === 'OTHER' && (
+      <Field label={c.relationNote}>
+        <input
+          className={fieldClass}
+          required
+          pattern=".*\S.*"
+          maxLength={40}
+          autoComplete="off"
+          value={value.relationship_note}
+          onChange={(event) =>
+            onChange({ ...value, relationship_note: event.target.value })
+          }
+        />
+      </Field>
+    )}
+  </div>
 )
