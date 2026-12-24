@@ -24,6 +24,10 @@ For Phase 8+ runtime work, the frontend architecture rules are mandatory. The de
 - Vite
 - Tailwind CSS
 
+## Hosting
+
+Vercel builds the website from `main` only (`vercel.json`); branches get no preview. The free plan allows 100 builds a day for all connected projects together, so merge related changes in one go.
+
 ## Runtime architecture
 
 The EFA-236 application foundation follows the EFA-233 feature-first baseline:
