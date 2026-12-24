@@ -1,5 +1,6 @@
 import { languageOf } from '../../shared/i18n/language'
-import type { Relationship, SchoolGrade } from './accounts.types'
+import { gradeName, type SchoolGrade } from '../../shared/i18n/school-grade'
+import type { Relationship } from './accounts.types'
 import { AppError } from '../../shared/errors/app-error'
 
 const en = {
@@ -131,12 +132,7 @@ const en = {
   },
   gradeLabel: 'School grade',
   noGrade: 'No grade yet',
-  gradeName: (grade: SchoolGrade) =>
-    grade === 'PRESCHOOL'
-      ? 'Preschool'
-      : grade === 'ADULT'
-        ? 'Adult'
-        : `Grade ${grade.slice(6)}`,
+  gradeName: (grade: SchoolGrade) => gradeName(grade, 'en'),
   skip: 'Skip placement test',
   skipShort: 'Skip',
   unskipShort: 'Require',
@@ -360,12 +356,7 @@ const vi: AccountsCopy = {
   },
   gradeLabel: 'Lớp đang học',
   noGrade: 'Chưa chọn lớp',
-  gradeName: (grade) =>
-    grade === 'PRESCHOOL'
-      ? 'Mầm non'
-      : grade === 'ADULT'
-        ? 'Người lớn'
-        : `Lớp ${grade.slice(6)}`,
+  gradeName: (grade) => gradeName(grade, 'vi'),
   skip: 'Miễn bài đầu vào',
   skipShort: 'Miễn',
   unskipShort: 'Yêu cầu làm',

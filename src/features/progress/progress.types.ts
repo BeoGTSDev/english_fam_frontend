@@ -1,3 +1,4 @@
+import type { SchoolGrade } from '../../shared/i18n/school-grade'
 export type Both = { en: string; vi: string }
 export const masteryStates = [
   'MASTERED',
@@ -94,7 +95,7 @@ export type NextStep = (typeof nextSteps)[number]
 export interface Overview {
   studentId: string
   name: string
-  grade: number | null
+  grade: SchoolGrade | null
   placementState: string
   nextStep: NextStep
   plan: PlanAction[]
@@ -132,7 +133,7 @@ export interface Outcome {
   lessonAvailable: boolean
 }
 export interface Coverage {
-  grade: number | null
+  grade: SchoolGrade | null
   grades: {
     number: number
     total: number
@@ -144,7 +145,7 @@ export interface Coverage {
 export interface AssignedStudent {
   id: string
   name: string
-  grade: number | null
+  grade: SchoolGrade | null
   nextStep: NextStep
   streak: number
   lastActiveOn: string | null

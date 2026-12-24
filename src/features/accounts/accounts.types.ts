@@ -1,3 +1,5 @@
+import type { SchoolGrade } from '../../shared/i18n/school-grade'
+
 export type AccountRole = 'ADMIN' | 'STUDENT' | 'GUARDIAN'
 export type AccountStatus = 'ACTIVE' | 'SUSPENDED' | 'DISABLED'
 export type PlacementState =
@@ -6,24 +8,6 @@ export type PlacementState =
   | 'COMPLETED'
   | 'RETEST_REQUIRED'
   | 'OVERRIDDEN'
-
-export const schoolGrades = [
-  'PRESCHOOL',
-  'GRADE_1',
-  'GRADE_2',
-  'GRADE_3',
-  'GRADE_4',
-  'GRADE_5',
-  'GRADE_6',
-  'GRADE_7',
-  'GRADE_8',
-  'GRADE_9',
-  'GRADE_10',
-  'GRADE_11',
-  'GRADE_12',
-  'ADULT',
-] as const
-export type SchoolGrade = (typeof schoolGrades)[number]
 
 export interface Account {
   profile_id: string

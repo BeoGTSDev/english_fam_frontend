@@ -1,6 +1,8 @@
 import { useCallback } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
+import { languageOf } from '../../../shared/i18n/language'
+import { gradeName } from '../../../shared/i18n/school-grade'
 import { List, Row } from '../../../shared/ui/List'
 import {
   Avatar,
@@ -74,7 +76,9 @@ export function GuardianStudentsPage({
                 note={
                   <>
                     {[
-                      student.grade ? c.grade(student.grade) : g.noGrade,
+                      student.grade
+                        ? gradeName(student.grade, languageOf(locale))
+                        : g.noGrade,
                       ...(student.nextStep === 'LEARN'
                         ? []
                         : [g.steps[student.nextStep]]),

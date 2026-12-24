@@ -1,3 +1,7 @@
+import {
+  schoolGrades,
+  type SchoolGrade,
+} from '../../../shared/i18n/school-grade'
 import { DateField } from '../../../shared/ui/DateField'
 import { Segmented } from '../../../shared/ui/Segmented'
 import { Select } from '../../../shared/ui/Select'
@@ -6,10 +10,8 @@ import type { AccountsCopy } from '../accounts.copy'
 import {
   genders,
   relationships,
-  schoolGrades,
   type Gender,
   type Relationship,
-  type SchoolGrade,
 } from '../accounts.types'
 
 export interface FieldProps<T> {

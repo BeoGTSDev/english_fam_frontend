@@ -1,3 +1,7 @@
+import {
+  schoolGrades,
+  type SchoolGrade,
+} from '../../../shared/i18n/school-grade'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import {
   count,
@@ -36,11 +40,8 @@ const both = (row: Record<string, unknown>, name: string): Both => ({
 })
 const flag = (value: unknown): boolean =>
   typeof value === 'boolean' ? value : invalid()
-const grade = (value: unknown): number | null =>
-  nullable(value, (item) => {
-    const match = /^GRADE_(\d{1,2})$/.exec(text(item))
-    return match ? Number(match[1]) : invalid()
-  })
+const grade = (value: unknown) =>
+  nullable(value, (item) => oneOf<SchoolGrade>(item, schoolGrades))
 const day = (value: unknown): StudyDay => {
   const row = record(value)
   return {
