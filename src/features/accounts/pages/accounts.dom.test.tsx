@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react'
 import { useState } from 'react'
 import userEvent from '@testing-library/user-event'
+import { cloneElement } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { AppError } from '../../../shared/errors/app-error'
@@ -797,6 +798,12 @@ it('lets a guardian change the own details in the profile', async () => {
   await screen.findByText('June 12, 1988 · 37 years old')
   cleanup()
   vi.setSystemTime('2026-06-11T17:00:00Z')
+  render(page)
+  await screen.findByText('June 12, 1988 · 38 years old')
+  cleanup()
+  render(cloneElement(page, { locale: 'vi-VN' }))
+  await screen.findByText('Ngày 12 tháng 6 năm 1988 · 38 tuổi')
+  cleanup()
   render(page)
   await screen.findByText('June 12, 1988 · 38 years old')
   vi.useRealTimers()
