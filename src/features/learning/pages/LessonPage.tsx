@@ -190,7 +190,7 @@ export function LessonPage({
             const style = `flex min-h-12 items-center justify-center gap-2 rounded-xl border px-2 text-sm font-semibold sm:text-base ${
               index === step
                 ? 'border-action bg-brand-subtle text-action-hover'
-                : 'border-line-soft bg-white text-ink-soft'
+                : 'border-line-soft bg-surface text-ink-soft'
             }`
             return (
               <li key={name}>

@@ -116,11 +116,11 @@ export function LearningPathPage({
                 {(all ? rest : rest.slice(0, 5)).map((item, index) => (
                   <li
                     key={item.id}
-                    className="flex flex-wrap items-center gap-4 rounded-2xl border border-line-soft bg-white p-4 shadow-card"
+                    className="flex flex-wrap items-center gap-4 rounded-2xl border border-line-soft bg-surface p-4 shadow-card"
                   >
                     <span
                       aria-hidden="true"
-                      className={`grid size-10 shrink-0 place-items-center rounded-full font-semibold ${item.locked ? 'bg-slate-100 text-ink-soft' : 'bg-brand-subtle text-action'}`}
+                      className={`grid size-10 shrink-0 place-items-center rounded-full font-semibold ${item.locked ? 'bg-hover text-ink-soft' : 'bg-brand-subtle text-action'}`}
                     >
                       {item.locked ? <Icon name="lock" /> : index + 2}
                     </span>
@@ -166,9 +166,9 @@ export function LearningPathPage({
                 {path.value.completed.map((item) => (
                   <li
                     key={item.skillId}
-                    className="flex flex-wrap items-center gap-4 rounded-2xl border border-line-soft bg-white p-4 shadow-card"
+                    className="flex flex-wrap items-center gap-4 rounded-2xl border border-line-soft bg-surface p-4 shadow-card"
                   >
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-green-50 text-success">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-success-soft text-success">
                       <Icon name="check" />
                     </span>
                     <div className="min-w-0 basis-40 grow">

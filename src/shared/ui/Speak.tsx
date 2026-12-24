@@ -41,7 +41,7 @@ export function Speak({ text, label }: { text: string; label: string }) {
       type="button"
       aria-label={`${label}: ${text}`}
       title={label}
-      className={`grid size-11 shrink-0 place-items-center rounded-full bg-white text-action shadow-card hover:bg-slate-50 ${focusRing}`}
+      className={`grid size-11 shrink-0 place-items-center rounded-full bg-surface text-action shadow-card hover:bg-canvas ${focusRing}`}
       onClick={() => speak({ text, rate: 0.85 })}
     >
       <Icon name="volume" />
@@ -94,7 +94,7 @@ export function Listen({
       )}
       {state === 'failed' && <Alert tone="danger">{c.failed}</Alert>}
       {reveal && (
-        <div className="rounded-xl bg-slate-50 px-4 py-3">
+        <div className="rounded-xl bg-canvas px-4 py-3">
           <p className="text-sm text-ink-soft">{c.words}</p>
           {speechLines(script.text).map((line, index) => (
             <p key={index} lang="en">

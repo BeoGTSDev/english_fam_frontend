@@ -101,7 +101,7 @@ export function RoleLayout({
                   className={`relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 ${focusRing} ${
                     item.path === (route.parent ?? route.path)
                       ? 'bg-brand-subtle font-semibold text-action-hover before:absolute before:inset-y-2.5 before:left-0 before:w-1 before:rounded-full before:bg-action'
-                      : 'text-ink-soft hover:bg-slate-100 hover:text-ink'
+                      : 'text-ink-soft hover:bg-hover hover:text-ink'
                   }`}
                 >
                   <Icon name={item.icon} />
@@ -128,24 +128,24 @@ export function RoleLayout({
     <div lang={language} className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
       <button
         type="button"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-30 focus:rounded-xl focus:bg-white focus:p-3 focus:shadow-panel"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-30 focus:rounded-xl focus:bg-surface focus:p-3 focus:shadow-panel"
         onClick={() => main.current?.focus()}
       >
         {c.skip}
       </button>
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 overflow-y-auto border-r border-line-soft bg-white p-4 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 overflow-y-auto border-r border-line-soft bg-surface p-4 lg:flex">
         <h1 className="px-3 pt-3">
           <Brand />
         </h1>
         {menu}
       </aside>
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line-soft bg-white px-4 py-2 lg:hidden">
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line-soft bg-surface px-4 py-2 lg:hidden">
         <Brand />
         <button
           type="button"
           aria-label={c.open}
           aria-haspopup="dialog"
-          className={`grid size-11 place-items-center rounded-xl hover:bg-slate-100 ${focusRing}`}
+          className={`grid size-11 place-items-center rounded-xl hover:bg-hover ${focusRing}`}
           onClick={() => setMenuOpen(true)}
         >
           <Icon name="menu" className="size-6" />

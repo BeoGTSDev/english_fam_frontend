@@ -59,9 +59,9 @@ export function ChoiceQuestion({
                 key={option.key}
                 className={`flex min-h-14 items-center gap-3 rounded-xl border-2 px-4 py-3 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus ${
                   right
-                    ? 'border-success bg-green-50'
+                    ? 'border-success bg-success-soft'
                     : wrong
-                      ? 'border-danger bg-red-50'
+                      ? 'border-danger bg-danger-soft'
                       : feedback
                         ? 'border-line-soft'
                         : 'cursor-pointer border-line hover:border-action has-checked:border-action has-checked:bg-brand-subtle'
@@ -87,7 +87,7 @@ export function ChoiceQuestion({
       </fieldset>
       {feedback && (
         <div
-          className={`mt-4 rounded-xl p-4 ${feedback.correct ? 'bg-green-50' : 'bg-amber-50'}`}
+          className={`mt-4 rounded-xl p-4 ${feedback.correct ? 'bg-success-soft' : 'bg-warning-soft'}`}
         >
           <p
             className={`font-semibold ${feedback.correct ? 'text-success' : 'text-warning'}`}

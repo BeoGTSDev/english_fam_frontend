@@ -80,7 +80,7 @@ export function QuestionRun({
       </p>
       <div
         aria-hidden="true"
-        className="mt-2 mb-6 h-2 overflow-hidden rounded-full bg-slate-200"
+        className="mt-2 mb-6 h-2 overflow-hidden rounded-full bg-track"
       >
         <div
           className="h-full rounded-full bg-action transition-[width]"

@@ -56,7 +56,7 @@ export function GuardianStudentsPage({
               <li key={student.id}>
                 <a
                   href={`#/student/${student.id}`}
-                  className={`flex h-full items-start gap-4 rounded-2xl border border-line-soft bg-white p-5 shadow-card transition-colors hover:border-action ${focusRing}`}
+                  className={`flex h-full items-start gap-4 rounded-2xl border border-line-soft bg-surface p-5 shadow-card transition-colors hover:border-action ${focusRing}`}
                 >
                   <Avatar name={student.name} />
                   <span className="min-w-0 grow">

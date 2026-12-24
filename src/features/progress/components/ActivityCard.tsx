@@ -6,11 +6,11 @@ import type { Activity, StudyDay } from '../progress.types'
 const shade = (day: StudyDay) => {
   const amount = day.answers + day.lessons * 3
   return amount === 0
-    ? 'bg-slate-200'
+    ? 'bg-track'
     : amount < 6
-      ? 'bg-sky-300'
+      ? 'bg-action/35'
       : amount < 15
-        ? 'bg-focus'
+        ? 'bg-action/65'
         : 'bg-action'
 }
 
@@ -32,7 +32,7 @@ export function ActivityCard({
     <Card>
       <div className="flex items-center gap-3">
         <span
-          className={`grid size-12 place-items-center rounded-xl ${activity.streak ? 'bg-amber-50 text-warning' : 'bg-slate-100 text-ink-soft'}`}
+          className={`grid size-12 place-items-center rounded-xl ${activity.streak ? 'bg-warning-soft text-warning' : 'bg-hover text-ink-soft'}`}
         >
           <Icon name="flame" className="size-6" />
         </span>
@@ -66,9 +66,11 @@ export function ActivityCard({
         className="mt-3 flex items-center justify-end gap-1.5 text-xs text-ink-soft"
       >
         {c.less}
-        {['bg-slate-200', 'bg-sky-300', 'bg-focus', 'bg-action'].map((tone) => (
-          <span key={tone} className={`size-3 rounded-sm ${tone}`} />
-        ))}
+        {['bg-track', 'bg-action/35', 'bg-action/65', 'bg-action'].map(
+          (tone) => (
+            <span key={tone} className={`size-3 rounded-sm ${tone}`} />
+          ),
+        )}
         {c.more}
       </p>
     </Card>

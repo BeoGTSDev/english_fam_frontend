@@ -121,7 +121,7 @@ export function AccountsPage({
                 type="search"
                 aria-label={c.search}
                 placeholder={c.searchShort}
-                className={`min-h-11 w-full rounded-xl border border-line bg-white py-2 pr-3 pl-10 ${focusRing}`}
+                className={`min-h-11 w-full rounded-xl border border-line bg-surface py-2 pr-3 pl-10 ${focusRing}`}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
@@ -142,14 +142,14 @@ export function AccountsPage({
           <div
             role="group"
             aria-label={c.accounts}
-            className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 sm:max-w-md"
+            className="grid grid-cols-2 gap-1 rounded-xl bg-hover p-1 sm:max-w-md"
           >
             {views.map(([deleted, label, count]) => (
               <button
                 key={label}
                 type="button"
                 aria-pressed={showDeleted === deleted}
-                className="min-h-10 rounded-lg px-2 text-sm font-semibold text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-focus aria-pressed:bg-white aria-pressed:text-action-hover aria-pressed:shadow-card"
+                className="min-h-10 rounded-lg px-2 text-sm font-semibold text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-focus aria-pressed:bg-surface aria-pressed:text-action-hover aria-pressed:shadow-card"
                 onClick={() => setShowDeleted(deleted)}
               >
                 {label} ({count})
@@ -166,7 +166,7 @@ export function AccountsPage({
                 return (
                   <li
                     key={account.profile_id}
-                    className="relative flex items-center gap-3 rounded-2xl border border-line-soft bg-white p-3 shadow-card hover:border-action has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-focus"
+                    className="relative flex items-center gap-3 rounded-2xl border border-line-soft bg-surface p-3 shadow-card hover:border-action has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-focus"
                   >
                     <AvatarWithStatus account={account} c={c} />
                     <div className="min-w-0 grow">

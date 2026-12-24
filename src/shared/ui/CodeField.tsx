@@ -75,7 +75,7 @@ export function CodeField({
             data-first-focus={firstFocus && index === 0 ? '' : undefined}
             autoFocus={firstFocus && index === 0}
             aria-label={`${digitLabel} ${index + 1}`}
-            className="h-13 w-full min-w-0 rounded-xl border border-line bg-white text-center text-xl font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
+            className="h-13 w-full min-w-0 rounded-xl border border-line bg-surface text-center text-xl font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
             type="password"
             inputMode="numeric"
             autoComplete="off"

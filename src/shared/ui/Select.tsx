@@ -123,7 +123,7 @@ export function Select<T extends string>({
           aria-activedescendant={open ? `${id}-${active}` : undefined}
           data-first-focus={firstFocus || undefined}
           disabled={disabled}
-          className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border bg-white px-3 py-2 text-left text-base font-normal disabled:opacity-50 ${open ? 'border-action' : 'border-line'} ${focusRing}`}
+          className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border bg-surface px-3 py-2 text-left text-base font-normal disabled:opacity-50 ${open ? 'border-action' : 'border-line'} ${focusRing}`}
           onClick={() => (open ? setOpen(false) : show())}
           onKeyDown={onKeyDown}
         >
@@ -144,7 +144,7 @@ export function Select<T extends string>({
             id={`${id}-list`}
             role="listbox"
             aria-labelledby={`${id}-label`}
-            className={`absolute inset-x-0 z-20 max-h-68 overflow-y-auto overscroll-contain rounded-xl border border-line-soft bg-white p-1.5 text-base font-normal shadow-panel ${above ? 'bottom-full mb-1' : 'top-full mt-1'}`}
+            className={`absolute inset-x-0 z-20 max-h-68 overflow-y-auto overscroll-contain rounded-xl border border-line-soft bg-surface p-1.5 text-base font-normal shadow-panel ${above ? 'bottom-full mb-1' : 'top-full mt-1'}`}
           >
             {options.map((option, index) => (
               <li
@@ -153,7 +153,7 @@ export function Select<T extends string>({
                 role="option"
                 aria-selected={index === chosen}
                 className={`flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 ${
-                  index === active ? 'bg-slate-100' : ''
+                  index === active ? 'bg-hover' : ''
                 } ${index === chosen ? 'font-semibold text-action-hover' : 'text-ink'}`}
                 onPointerMove={() => setActive(index)}
                 onClick={() => pick(index)}
