@@ -93,12 +93,18 @@ export const guideSections = (role: Role): GuideSection[] =>
             },
             {
               name: 'student-placement',
-              mark: [37, 486, 161, 44],
-              text: 'Bấm Nghe để thử âm thanh, rồi bấm Bắt đầu đánh giá.',
+              mark: [37, 596, 161, 44],
+              text: 'Thử âm thanh và micro, rồi bấm Bắt đầu đánh giá.',
+            },
+            {
+              name: 'student-speak',
+              mark: [37, 282, 86, 44],
+              text: 'Câu cần nói: bấm Nói, rồi nói tiếng Anh.',
             },
           ],
           steps: [
             'Đây là việc làm trước khi học. Bài giúp tìm điểm bắt đầu phù hợp, không có đậu hay rớt.',
+            'Bài có đủ bảy kỹ năng, nhiều nhất 45 câu trong 75 phút. Có câu cần nghe, nói hoặc gõ chữ.',
             'Chọn chỗ yên tĩnh và có mạng ổn định. Đồng hồ vẫn chạy khi mất mạng.',
             'Tự làm một mình, từng câu một. Trả lời thật giúp bài học vừa sức hơn.',
           ],
@@ -153,7 +159,7 @@ export const guideSections = (role: Role): GuideSection[] =>
           title: 'Giúp con làm bài đánh giá đầu vào',
           steps: [
             'Con làm bài này trước khi học, bằng tài khoản của con. Bài giúp tìm điểm bắt đầu phù hợp, không có đậu hay rớt.',
-            'Chuẩn bị chỗ yên tĩnh, mạng ổn định và bật âm thanh, vì có câu cần nghe.',
+            'Dành khoảng 75 phút ở chỗ yên tĩnh, mạng ổn định. Bật âm thanh và cho phép dùng micro, vì có câu cần nghe và nói.',
             'Hãy để con tự trả lời. Nếu được nhắc đáp án, các bài học sau sẽ khó quá sức con.',
           ],
         },

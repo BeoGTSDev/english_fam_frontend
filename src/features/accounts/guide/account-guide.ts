@@ -12,7 +12,7 @@ const soft = '#475569'
 const blue = '#0b5cff'
 const orange = '#f59e0b'
 // The pictures show a phone screen of 390 by 640.
-const pictureWidth = 320
+const pictureWidth = 292
 const zoom = pictureWidth / 390
 const pictureHeight = 640 * zoom
 const files = import.meta.glob<string>('./pictures/*.webp', {
@@ -81,7 +81,7 @@ export async function createAccountGuide(
     font(24)
     pen.fillStyle = soft
     pen.fillText(`EnglishFam · trang ${pages.length}`, margin, height - 80)
-    y = 110
+    y = 90
   }
   const lines = (text: string, limit: number) => {
     const result: string[] = []
@@ -123,7 +123,7 @@ export async function createAccountGuide(
     margin + 150,
     y + 106,
   )
-  y += 170
+  y += 156
 
   const rows: [string, string | null][] = [
     ['Trang web', address],
@@ -132,10 +132,10 @@ export async function createAccountGuide(
   ]
   pen.fillStyle = '#eff6ff'
   pen.beginPath()
-  pen.roundRect(margin, y, width - 2 * margin, rows.length * 78 + 52, 28)
+  pen.roundRect(margin, y, width - 2 * margin, rows.length * 70 + 44, 28)
   pen.fill()
   rows.forEach(([label, value], index) => {
-    const base = y + 82 + index * 78
+    const base = y + 74 + index * 70
     font(30)
     pen.fillStyle = soft
     pen.fillText(label, margin + 44, base)
@@ -154,7 +154,7 @@ export async function createAccountGuide(
     pen.fillText(value, margin + 256, base)
     pages[0]!.texts.push({ text: value, x: margin + 256, y: base, size })
   })
-  y += rows.length * 78 + 52 + 34
+  y += rows.length * 70 + 44 + 34
   font(28)
   pen.fillStyle = soft
   pen.fillText(
@@ -164,7 +164,7 @@ export async function createAccountGuide(
     margin,
     y + 10,
   )
-  y += 66
+  y += 54
 
   /** Draws the text and returns the place below it. */
   const paragraph = (text: string, x: number, top: number, limit: number) => {
@@ -192,6 +192,7 @@ export async function createAccountGuide(
     { name, mark, text }: GuidePicture,
     n: number,
     x: number,
+    limit: number,
   ) => {
     pen.save()
     pen.beginPath()
@@ -228,30 +229,40 @@ export async function createAccountGuide(
     pen.textAlign = 'left'
     pen.fillStyle = ink
     font(26)
-    return paragraph(text, x + 46, below, pictureWidth - 26)
+    return paragraph(text, x + 46, below, limit)
   }
 
   sections.forEach((section, index) => {
     const shown = section.pictures ?? []
     const wide = width - 2 * margin
+    // Two pictures leave room for the text beside them.
+    const beside = shown.length < 3
+    const pitch = beside ? pictureWidth + 62 : wide / 3
+    const captions = pitch - 76
+    font(26)
+    const captionLines = Math.max(
+      0,
+      ...shown.map((item) => lines(item.text, captions).length),
+    )
     font(27)
     const text = section.steps.reduce(
       (sum, step) => sum + lines(step, wide - 40).length * 38 + 11,
       0,
     )
     // A section stays together on one page.
-    room(56 + (shown.length ? pictureHeight + 20 + 3 * 38 : 0) + text)
+    room(
+      62 +
+        (shown.length ? pictureHeight + 34 + captionLines * 38 : 0) +
+        (shown.length && beside ? 0 : text),
+    )
     font(35, 700)
     pen.fillStyle = blue
     pen.fillText(`${index + 1}. ${section.title}`, margin, y + 30)
     y += 62
     if (!shown.length) y = bullets(section.steps, margin, y, wide)
     else {
-      // Two pictures leave room for the text beside them.
-      const beside = shown.length < 3
-      const pitch = beside ? pictureWidth + 56 : (wide - pictureWidth - 26) / 2
       const ends = shown.map((item, n) =>
-        picture(item, n + 1, margin + n * pitch),
+        picture(item, n + 1, margin + n * pitch, captions),
       )
       if (beside) {
         const x = margin + shown.length * pitch + 10
