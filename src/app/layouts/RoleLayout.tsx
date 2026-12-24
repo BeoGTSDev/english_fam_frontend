@@ -138,12 +138,12 @@ export function RoleLayout({
       </button>
       <aside className="sticky top-0 hidden h-dvh flex-col gap-8 overflow-y-auto border-r border-line-soft bg-surface p-4 lg:flex">
         <h1 className="px-3 pt-3">
-          <Brand />
+          <Brand href={`#${routesFor(role)[0]!.path}`} />
         </h1>
         {menu}
       </aside>
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line-soft bg-surface px-4 py-2 lg:hidden">
-        <Brand />
+        <Brand href={`#${routesFor(role)[0]!.path}`} />
         <button
           type="button"
           aria-label={c.open}

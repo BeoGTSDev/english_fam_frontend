@@ -143,7 +143,7 @@ export function StudentHomePage({
   }
   return (
     <div className="space-y-5">
-      <Welcome title={`${c.hello}, ${displayName}!`} />
+      <Welcome hello={c.hello} name={displayName} locale={locale} />
       {!value ? (
         home.failed ? (
           <LoadFailed

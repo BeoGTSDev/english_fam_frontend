@@ -277,16 +277,21 @@ export function LoadFailed({
   )
 }
 
-export function Brand() {
+/** With an address, the logo and the name lead there. */
+export function Brand({ href }: { href?: string }) {
+  const Tag = href ? 'a' : 'span'
   const image = `url(${logo}) center / contain no-repeat`
   return (
-    <span className="flex items-center gap-2.5">
+    <Tag
+      href={href}
+      className={`flex w-fit items-center gap-2.5 rounded-lg ${focusRing}`}
+    >
       <span
         aria-hidden="true"
         className="size-8 bg-action"
         style={{ mask: image, WebkitMask: image }}
       />
       <span className="text-lg font-bold tracking-tight">EnglishFam</span>
-    </span>
+    </Tag>
   )
 }
