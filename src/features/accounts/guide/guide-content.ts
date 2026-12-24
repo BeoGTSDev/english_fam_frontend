@@ -21,18 +21,18 @@ const signIn = (role: Role): GuideSection => ({
   pictures: [
     {
       name: role === 'STUDENT' ? 'student-sign-in' : 'guardian-sign-in',
-      mark: [37, 499, 316, 52],
+      mark: [37, 475, 316, 52],
       text: 'Nhập email và mật khẩu, rồi bấm Đăng nhập.',
     },
     role === 'STUDENT'
       ? {
           name: 'student-details',
-          mark: [37, 557, 316, 44],
+          mark: [33, 545, 324, 44],
           text: 'Điền ngày sinh, giới tính và lớp, rồi bấm Bắt đầu.',
         }
       : {
           name: 'guardian-details',
-          mark: [37, 471, 316, 44],
+          mark: [33, 459, 324, 44],
           text: 'Điền ngày sinh và giới tính, rồi bấm Bắt đầu.',
         },
   ],
@@ -55,13 +55,13 @@ const changePassword = (role: Role): GuideSection => {
       },
       {
         name: `${own}-account`,
-        mark: [145, 477, 226, 44],
+        mark: [145, 469, 226, 44],
         text: 'Bấm dấu ba chấm cạnh tên của bạn ở cuối menu, rồi chọn Xem hồ sơ.',
       },
       {
         name: `${own}-password`,
-        mark: role === 'STUDENT' ? [190, 551, 163, 44] : [190, 542, 163, 44],
-        text: 'Bấm Mật khẩu, nhập mật khẩu hiện tại và mật khẩu mới.',
+        mark: role === 'STUDENT' ? [17, 551, 356, 64] : [17, 490, 356, 64],
+        text: 'Bấm vào dòng Mật khẩu, nhập mật khẩu hiện tại và mật khẩu mới.',
       },
     ],
     steps: [
@@ -84,21 +84,21 @@ export const guideSections = (role: Role): GuideSection[] =>
     ? [
         signIn(role),
         {
-          title: 'Làm bài đánh giá đầu vào',
+          title: 'Làm bài đầu vào',
           pictures: [
             {
               name: 'student-home',
-              mark: [16, 241, 358, 90],
-              text: 'Ở trang chủ, bấm Làm bài đánh giá đầu vào.',
+              mark: [33, 366, 324, 44],
+              text: 'Ở trang chủ, tìm Làm bài đầu vào rồi bấm Bắt đầu.',
             },
             {
               name: 'student-placement',
-              mark: [37, 596, 161, 44],
-              text: 'Thử âm thanh và micro, rồi bấm Bắt đầu đánh giá.',
+              mark: [33, 596, 324, 44],
+              text: 'Thử âm thanh và micro, rồi bấm Bắt đầu làm bài.',
             },
             {
               name: 'student-speak',
-              mark: [37, 282, 86, 44],
+              mark: [33, 227, 86, 44],
               text: 'Câu cần nói: bấm Nói, rồi nói tiếng Anh.',
             },
           ],
@@ -114,7 +114,7 @@ export const guideSections = (role: Role): GuideSection[] =>
           pictures: [
             {
               name: 'student-path',
-              mark: [40, 266, 313, 44],
+              mark: [33, 230, 324, 44],
               text: 'Mở Lộ trình học trong menu, rồi bấm Bắt đầu hoặc Học tiếp.',
             },
             {
@@ -122,12 +122,17 @@ export const guideSections = (role: Role): GuideSection[] =>
               mark: [16, 596, 358, 44],
               text: 'Đọc xong thì bấm nút ở cuối trang để luyện tập.',
             },
+            {
+              name: 'student-words',
+              mark: [33, 210, 324, 44],
+              text: 'Từ của bài đã học nằm trong mục Từ vựng.',
+            },
           ],
           steps: [
             'Bài được xếp theo lớp của bạn, dựa trên chương trình tiếng Anh phổ thông.',
             'Mỗi bài có ba phần: Học, Luyện tập, rồi Kiểm tra. Bấm hình cái loa để nghe.',
-            'Vào Ôn tập để làm lại những phần cần nhớ lâu hơn.',
-            'Vào Tiến bộ của tôi để xem bạn đã nắm được những gì.',
+            'Vào Viết để chọn đề và viết bằng tiếng Anh. Phụ huynh chấm xong thì bạn xem được kết quả ở đó.',
+            'Vào Ôn tập để làm lại những phần cần nhớ lâu hơn, vào Tiến bộ của tôi để xem bạn đã nắm được những gì.',
           ],
         },
         changePassword(role),
@@ -140,23 +145,28 @@ export const guideSections = (role: Role): GuideSection[] =>
           pictures: [
             {
               name: 'guardian-students',
-              mark: [16, 241, 358, 142],
+              mark: [17, 348, 356, 88],
               text: 'Ở trang chủ, bấm vào tên con.',
             },
             {
               name: 'guardian-student',
               text: 'Xem điều cần để ý, bài đã học và phần cần ôn lại.',
             },
+            {
+              name: 'guardian-marking',
+              mark: [17, 190, 356, 64],
+              text: 'Khi con nộp bài viết, mở Chấm bài viết và bấm vào bài.',
+            },
           ],
           steps: [
             'Chưa thấy con thì nhờ quản trị viên gán con cho bạn.',
             'Mục Điều cần để ý cho biết lúc nào con cần bạn giúp.',
-            'Bạn chỉ xem, không làm thay con được.',
+            'Chấm bài viết chỉ cần trả lời năm câu hỏi ngắn. Có bài viết mẫu để so sánh.',
           ],
         },
         changePassword(role),
         {
-          title: 'Giúp con làm bài đánh giá đầu vào',
+          title: 'Giúp con làm bài đầu vào',
           steps: [
             'Con làm bài này trước khi học, bằng tài khoản của con. Bài giúp tìm điểm bắt đầu phù hợp, không có đậu hay rớt.',
             'Dành khoảng 75 phút ở chỗ yên tĩnh, mạng ổn định. Bật âm thanh và cho phép dùng micro, vì có câu cần nghe và nói.',
