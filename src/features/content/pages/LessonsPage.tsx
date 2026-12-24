@@ -21,6 +21,9 @@ import { LevelFilter } from '../components/LevelFilter'
 import { contentCopy, contentError } from '../content.copy'
 import type { LessonSummary } from '../content.types'
 
+// The server accepts at most 20 lessons at once.
+const groupSize = 10
+
 export function LessonsPage({
   request,
   locale,
@@ -69,10 +72,14 @@ export function LessonsPage({
       'publish-all',
       items.map((item) => item.versionId),
       async () => {
-        // Each lesson is complete by itself, so a stop in the middle loses nothing.
-        for (const [index, item] of items.entries()) {
-          setProgress(l.progress(index + 1, items.length))
-          await api.releaseLesson(item.versionId, crypto.randomUUID())
+        // Each group is complete by itself, so a stop in the middle loses nothing.
+        for (let from = 0; from < items.length; from += groupSize) {
+          const group = items.slice(from, from + groupSize)
+          setProgress(l.progress(from + group.length, items.length))
+          await api.releaseLessons(
+            group.map((item) => item.versionId),
+            crypto.randomUUID(),
+          )
         }
       },
       l.allDone(items.length),

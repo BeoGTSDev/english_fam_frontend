@@ -214,6 +214,9 @@ export function createContentApi(request: AuthorizedApiRequest) {
         undefined,
         key,
       ),
+    /** All of these lessons are published, or none. */
+    releaseLessons: (versionIds: string[], key: string) =>
+      post('admin/lesson-releases', { version_ids: versionIds }, key),
     curricula: async (signal?: AbortSignal) =>
       list(
         record(record(await get('admin/curriculum/versions', signal)).data)
