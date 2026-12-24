@@ -197,7 +197,7 @@ const en = {
   openAccount: 'Open this account',
   confirmUnlink: (guardian: string, student: string) =>
     `Unlink ${guardian}? They will no longer follow ${student}.`,
-  linkSaved: 'Student linked:',
+  linkSaved: 'Linked:',
   loading: 'Loading…',
   working: 'Saving…',
   retry: 'Try again',
@@ -423,7 +423,7 @@ const vi: AccountsCopy = {
   openAccount: 'Mở tài khoản này',
   confirmUnlink: (guardian, student) =>
     `Bỏ gán ${guardian}? Người này sẽ không theo dõi được ${student} nữa.`,
-  linkSaved: 'Đã gán học sinh:',
+  linkSaved: 'Đã gán:',
   loading: 'Đang tải…',
   working: 'Đang lưu…',
   retry: 'Thử lại',

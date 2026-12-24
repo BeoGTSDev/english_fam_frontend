@@ -247,6 +247,6 @@ export const resolveRoute = (role: AppRole, path: string) => {
   const route =
     allowed.find(
       (item) => path === item.path || path.startsWith(`${item.path}/`),
-    ) ?? allowed[0]!
+    ) ?? routesFor(role)[0]!
   return { route, param: path.slice(route.path.length + 1) }
 }
