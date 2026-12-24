@@ -17,6 +17,7 @@ const copy = {
     unable: 'I can’t say this',
     unknown: 'I don’t know',
     given: 'No answer. You will see a good answer after you check.',
+    none: 'No answer.',
     label: 'Your answer in English',
     exact: 'Remember capital letters and the mark at the end.',
     noticeTitle: 'Before you speak',
@@ -43,6 +44,7 @@ const copy = {
     unable: 'Mình không nói được câu này',
     unknown: 'Mình không biết',
     given: 'Chưa trả lời. Đáp án mẫu sẽ hiện sau khi kiểm tra.',
+    none: 'Chưa trả lời.',
     label: 'Câu trả lời bằng tiếng Anh',
     exact: 'Nhớ viết hoa đúng chỗ và có dấu ở cuối câu.',
     noticeTitle: 'Trước khi nói',
@@ -108,7 +110,7 @@ function Spoken({
           </p>
         </div>
       )}
-      {!canRecognise() ? (
+      {disabled ? null : !canRecognise() ? (
         <Alert tone="danger">{c.missing}</Alert>
       ) : state === 'notice' ? (
         <div className="space-y-3 rounded-xl border border-line p-4">
@@ -137,13 +139,12 @@ function Spoken({
           type="button"
           kind={heard ? 'secondary' : 'primary'}
           icon="mic"
-          disabled={disabled}
           onClick={() => (agreed ? listen() : setState('notice'))}
         >
           {heard ? c.again : c.start}
         </Button>
       )}
-      <div role="status">
+      <div role="status" className="empty:-mt-4">
         {state === 'listening' ? (
           <p className="font-medium text-action">{c.listening}</p>
         ) : heard ? (
@@ -152,7 +153,7 @@ function Spoken({
             <strong lang="en">{heard}</strong>
           </p>
         ) : heard === '' ? (
-          <p className="text-ink-soft">{c.given}</p>
+          <p className="text-ink-soft">{disabled ? c.none : c.given}</p>
         ) : null}
       </div>
       {(state === 'blocked' || state === 'silent' || state === 'failed') && (
@@ -211,8 +212,10 @@ function Typed({
           {c.exact}
         </p>
       )}
-      <div role="status">
-        {typed === '' && <p className="text-ink-soft">{c.given}</p>}
+      <div role="status" className="empty:-mt-3">
+        {typed === '' && (
+          <p className="text-ink-soft">{disabled ? c.none : c.given}</p>
+        )}
       </div>
       {typed === null && !disabled && (
         <button
