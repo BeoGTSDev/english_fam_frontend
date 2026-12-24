@@ -41,6 +41,18 @@ describe('backend Auth contract', () => {
       }),
     )
   })
+  it('asks to stay signed in only when it was ticked', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:3000/api/v1')
+    respond({
+      access_token: 'opaque-token',
+      token_type: 'Bearer',
+      expires_at: new Date(Date.now() + 60000).toISOString(),
+    })
+    await authApi.login('user@example.test', 'p', true)
+    expect(vi.mocked(fetch).mock.calls[0][1]!.body).toBe(
+      '{"email":"user@example.test","password":"p","keep_signed_in":true}',
+    )
+  })
   it('projects safe profile fields and sends bearer credentials only to API', async () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:3000/api/v1')
     respond({ ...profile, password_hash: 'never-copy' })

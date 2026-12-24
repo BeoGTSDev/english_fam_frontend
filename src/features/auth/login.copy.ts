@@ -11,6 +11,11 @@ export interface LoginCopy {
   submit: string
   submitting: string
   waking: string
+  keep: string
+  opening: string
+  openingFailed: string
+  retry: string
+  signInAgain: string
   usernameRequired: string
   passwordRequired: string
   invalidCredentials: string
@@ -31,7 +36,12 @@ export const englishLoginCopy: LoginCopy = {
   submit: 'Sign in',
   submitting: 'Signing in…',
   waking:
-    'The server is waking up. The first sign-in of the day can take up to a minute.',
+    'The server is waking up. The first time each day can take up to a minute.',
+  keep: 'Stay signed in for 30 days (students only)',
+  opening: 'Opening…',
+  openingFailed: 'EnglishFam could not be opened.',
+  retry: 'Try again',
+  signInAgain: 'Sign in with an account',
   usernameRequired: 'Enter your username.',
   passwordRequired: 'Enter your password.',
   invalidCredentials: 'Invalid login credentials.',
@@ -51,8 +61,12 @@ export const vietnameseLoginCopy: LoginCopy = {
   hidePassword: 'Ẩn mật khẩu',
   submit: 'Đăng nhập',
   submitting: 'Đang đăng nhập…',
-  waking:
-    'Máy chủ đang khởi động. Lần đăng nhập đầu tiên trong ngày có thể mất tới một phút.',
+  waking: 'Máy chủ đang khởi động. Lần đầu trong ngày có thể mất tới một phút.',
+  keep: 'Giữ đăng nhập 30 ngày (chỉ học sinh)',
+  opening: 'Đang mở…',
+  openingFailed: 'Chưa mở được EnglishFam.',
+  retry: 'Thử lại',
+  signInAgain: 'Đăng nhập bằng tài khoản',
   usernameRequired: 'Vui lòng nhập tên đăng nhập.',
   passwordRequired: 'Vui lòng nhập mật khẩu.',
   invalidCredentials: 'Thông tin đăng nhập không chính xác.',

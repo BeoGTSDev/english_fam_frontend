@@ -28,14 +28,22 @@ const authorization = (token: string) => ({ Authorization: `Bearer ${token}` })
 const wakingServerMs = 90_000
 
 export const authApi = {
-  async login(email: string, password: string): Promise<BackendSession> {
+  async login(
+    email: string,
+    password: string,
+    keep = false,
+  ): Promise<BackendSession> {
     const result = data(
       await apiRequest<unknown>(
         'auth/login',
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+          body: JSON.stringify({
+            email: email.trim().toLowerCase(),
+            password,
+            ...(keep && { keep_signed_in: true }),
+          }),
         },
         wakingServerMs,
       ),
@@ -57,10 +65,11 @@ export const authApi = {
   },
   async profile(token: string): Promise<SessionProfile> {
     const result = data(
-      await apiRequest<unknown>('session', {
-        headers: authorization(token),
-        cache: 'no-store',
-      }),
+      await apiRequest<unknown>(
+        'session',
+        { headers: authorization(token), cache: 'no-store' },
+        wakingServerMs,
+      ),
     )
     if (
       typeof result.profile_id !== 'string' ||
@@ -81,9 +90,10 @@ export const authApi = {
     }
   },
   async logout(token: string): Promise<void> {
-    await apiRequest<unknown>('auth/logout', {
-      method: 'POST',
-      headers: authorization(token),
-    })
+    await apiRequest<unknown>(
+      'auth/logout',
+      { method: 'POST', headers: authorization(token) },
+      wakingServerMs,
+    )
   },
 }

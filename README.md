@@ -100,8 +100,9 @@ The Auth API module validates the success envelope and verifies `GET /session` b
 authenticated identity. The current authenticated surface confirms identity and supports logout;
 it does not implement the planned Student/Guardian/Admin dashboards.
 
-Opaque Bearer tokens exist only in memory. Reloading or closing the tab requires sign-in again;
-there is no browser-storage persistence, refresh token, cookie authentication or public signup.
+Opaque Bearer tokens exist only in memory. Reloading or closing the tab requires sign-in again,
+except for a Student who ticked to stay signed in: `features/auth/kept-session.ts` keeps that
+30-day session in local storage. There is no refresh token, cookie authentication or public signup.
 Server expiry clears client identity; returning to a visible tab rechecks current account status.
 Logout immediately clears local identity and attempts server revocation; a dependency failure is
 reported safely because revocation cannot then be guaranteed. Backend authorization remains

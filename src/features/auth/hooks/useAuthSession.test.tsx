@@ -21,6 +21,7 @@ const api = () => ({
 })
 afterEach(() => {
   cleanup()
+  localStorage.clear()
   vi.useRealTimers()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
@@ -210,4 +211,86 @@ describe('in-memory backend session lifecycle', () => {
       })
     },
   )
+})
+
+describe('a Student who stays signed in', () => {
+  const month = 30 * 24 * 60 * 60 * 1000
+  const token = 'a'.repeat(64)
+  const keeping = (role: 'STUDENT' | 'GUARDIAN' = 'STUDENT') => ({
+    ...api(),
+    login: vi.fn().mockImplementation(async () => ({
+      accessToken: token,
+      expiresAt: Date.now() + month,
+    })),
+    profile: vi.fn().mockResolvedValue({ ...profile, role }),
+  })
+  const signIn = async (backend: ReturnType<typeof keeping>, keep = true) => {
+    const hook = renderHook(() => useAuthSession(backend))
+    await act(async () => {
+      await hook.result.current.signIn({ username: 'u', password: 'p', keep })
+    })
+    return hook
+  }
+  const reopen = async (backend: ReturnType<typeof keeping>) => {
+    cleanup()
+    const hook = renderHook(() => useAuthSession(backend))
+    await act(async () => {})
+    return hook
+  }
+
+  it('is let in again without a password until signing out', async () => {
+    const backend = keeping()
+    await signIn(backend)
+    const { result } = await reopen(backend)
+    expect(result.current.profile).toEqual(profile)
+    expect(result.current.opening).toBeNull()
+    expect(backend.login).toHaveBeenCalledOnce()
+    await act(async () => result.current.signOut())
+    expect(backend.logout).toHaveBeenCalledWith(token)
+    expect(localStorage).toHaveLength(0)
+    expect((await reopen(backend)).result.current.profile).toBeNull()
+  })
+  it('keeps nothing for a parent, or without the wish', async () => {
+    await signIn(keeping('GUARDIAN'))
+    expect(localStorage).toHaveLength(0)
+    await signIn(keeping(), false)
+    expect(localStorage).toHaveLength(0)
+  })
+  it('is signed out when the server ended the session', async () => {
+    const backend = keeping()
+    await signIn(backend)
+    backend.profile.mockRejectedValue(new AppError('unauthenticated', 'Ended.'))
+    const { result } = await reopen(backend)
+    expect(result.current.profile).toBeNull()
+    expect(result.current.notice).toBe('ended')
+    expect(localStorage).toHaveLength(0)
+  })
+  it('does not touch what another tab kept', async () => {
+    const backend = keeping()
+    const { result } = await signIn(backend)
+    const newer = JSON.stringify({
+      accessToken: 'c'.repeat(64),
+      expiresAt: Date.now() + month,
+    })
+    localStorage.setItem('englishfam.student-session.v1', newer)
+    await act(async () => result.current.signOut())
+    expect(localStorage.getItem('englishfam.student-session.v1')).toBe(newer)
+  })
+  it('can try again after a lost connection', async () => {
+    const backend = keeping()
+    await signIn(backend)
+    backend.profile.mockRejectedValueOnce(
+      new AppError('retryable-dependency', 'Offline.'),
+    )
+    const { result } = await reopen(backend)
+    expect(result.current.opening).toBe('failed')
+    await act(async () => result.current.open())
+    expect(result.current.profile).toEqual(profile)
+  })
+  it('stays signed in although a month is longer than a browser timer', async () => {
+    vi.useFakeTimers()
+    const { result } = await signIn(keeping())
+    await act(async () => vi.advanceTimersByTime(60_000))
+    expect(result.current.profile).toEqual(profile)
+  })
 })
