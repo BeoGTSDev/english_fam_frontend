@@ -70,6 +70,9 @@ const copy = {
     vocabulary: 'Vocabulary',
     grammar: 'Grammar',
     reading: 'Reading',
+    listening: 'Listening',
+    sound:
+      'Some questions are for listening. Turn the sound on and try it here first.',
     high: 'High',
     medium: 'Medium',
     low: 'Low',
@@ -149,6 +152,8 @@ const copy = {
     vocabulary: 'Từ vựng',
     grammar: 'Ngữ pháp',
     reading: 'Đọc hiểu',
+    listening: 'Nghe',
+    sound: 'Có một số câu cần nghe. Hãy bật âm thanh và nghe thử ở đây trước.',
     high: 'Cao',
     medium: 'Trung bình',
     low: 'Thấp',

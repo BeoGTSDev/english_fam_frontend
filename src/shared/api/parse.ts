@@ -41,3 +41,11 @@ export async function readAll<T>(
   }
   return invalid()
 }
+
+/** The optional sound of a listening question. */
+export const listeningScript = (prompt: Record<string, unknown>) => {
+  if (prompt.listen === undefined) return null
+  const script = record(prompt.listen)
+  if (typeof script.rate !== 'number') return invalid()
+  return { text: text(script.text), rate: script.rate }
+}

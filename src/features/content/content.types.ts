@@ -4,8 +4,8 @@ export type ContentStatus =
   | 'APPROVED'
   | 'PUBLISHED'
   | 'DEPRECATED'
-export type Area = 'VOC' | 'GRM' | 'REA'
-export const areas: readonly Area[] = ['VOC', 'GRM', 'REA']
+export type Area = 'VOC' | 'GRM' | 'REA' | 'LIS'
+export const areas: readonly Area[] = ['VOC', 'GRM', 'REA', 'LIS']
 
 export interface Skill {
   code: string
@@ -22,6 +22,7 @@ export interface Question {
   level: number | null
   status: ContentStatus
   text: string
+  listen: { text: string; rate: number } | null
   options: Option[]
   correct: string | null
   skills: Skill[]
@@ -43,6 +44,7 @@ export interface LessonExercise {
   id: string
   type: string
   text: string
+  listen: { text: string; rate: number } | null
   options: Option[]
   correct: string | null
   explanation: { en: string; vi: string } | null

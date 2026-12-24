@@ -3,6 +3,7 @@ import {
   count,
   invalid,
   list,
+  listeningScript,
   nullable,
   oneOf,
   record,
@@ -51,6 +52,7 @@ const choice = (id: unknown, value: unknown): Choice => {
   return {
     id: text(id),
     text: text(record(row.prompt).text),
+    listen: listeningScript(record(row.prompt)),
     options: list(row.options).map((item) => {
       const option = record(item)
       return { key: text(option.option_key), text: text(option.text) }

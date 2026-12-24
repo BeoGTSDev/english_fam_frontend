@@ -1,5 +1,6 @@
 import type { AppLanguage } from '../../../shared/i18n/language'
 import { Icon } from '../../../shared/ui/Icon'
+import { Listen } from '../../../shared/ui/Speak'
 import type { LearningCopy } from '../learning.copy'
 import type { Choice, Feedback } from '../learning.types'
 
@@ -28,14 +29,27 @@ export function ChoiceQuestion({
   )
   return (
     <div>
-      <fieldset disabled={disabled || Boolean(feedback)} className="min-w-0">
-        <legend
-          lang="en"
-          className="mb-4 text-lg font-semibold whitespace-pre-line sm:text-xl"
-        >
-          {number !== undefined && `${number}. `}
-          {question.text}
-        </legend>
+      <p
+        id={`${question.id}-text`}
+        lang="en"
+        className="mb-4 text-lg font-semibold whitespace-pre-line sm:text-xl"
+      >
+        {number !== undefined && `${number}. `}
+        {question.text}
+      </p>
+      {/* Outside the answers, so it still plays after the question is answered. */}
+      {question.listen && (
+        <Listen
+          script={question.listen}
+          language={language}
+          reveal={Boolean(feedback)}
+        />
+      )}
+      <fieldset
+        aria-labelledby={`${question.id}-text`}
+        disabled={disabled || Boolean(feedback)}
+        className="min-w-0"
+      >
         <div className="grid gap-3 sm:grid-cols-2">
           {question.options.map((option) => {
             const right = feedback && option.key === feedback.correctKey

@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
+import { languageOf } from '../../../shared/i18n/language'
+import { Listen } from '../../../shared/ui/Speak'
 import { Button, focusRing } from '../../../shared/ui/ui'
 import { assessmentCopy } from '../assessment.copy'
 import { ErrorNotice, ResultSummary } from '../components/AssessmentParts'
 import { useAssessmentController } from '../hooks/useAssessmentController'
+
+const soundCheck = { text: 'Hello! Can you hear me?', rate: 0.9 }
 
 export function StudentAssessmentPage({
   request,
@@ -89,6 +93,12 @@ export function StudentAssessmentPage({
               <legend className="mb-5 whitespace-pre-wrap text-lg">
                 {state.item.prompt.text}
               </legend>
+              {state.item.prompt.listen && (
+                <Listen
+                  script={state.item.prompt.listen}
+                  language={languageOf(locale)}
+                />
+              )}
               <p className="text-sm text-ink-soft">{c.choose}</p>
               {state.item.options.map((o) => (
                 <label
@@ -146,6 +156,10 @@ export function StudentAssessmentPage({
       ) : (
         <div className="mt-5 space-y-5">
           <p>{c.intro}</p>
+          <div className="space-y-3 rounded-xl bg-brand-subtle p-4">
+            <p>{c.sound}</p>
+            <Listen script={soundCheck} language={languageOf(locale)} />
+          </div>
           <p className="text-sm text-ink-soft">{c.retention}</p>
           {state.error && (
             <Button

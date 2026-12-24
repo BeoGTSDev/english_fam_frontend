@@ -4,6 +4,7 @@ import { useCommand } from '../../../shared/hooks/useCommand'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import { Confirm } from '../../../shared/ui/Confirm'
+import { Listen } from '../../../shared/ui/Speak'
 import {
   Alert,
   Badge,
@@ -148,6 +149,9 @@ export function PlacementQuestionsPage({
                     <p lang="en" className="font-medium whitespace-pre-line">
                       {item.text}
                     </p>
+                    {item.listen && (
+                      <Listen script={item.listen} language={language} reveal />
+                    )}
                     <AnswerKey
                       options={item.options}
                       correct={item.correct}

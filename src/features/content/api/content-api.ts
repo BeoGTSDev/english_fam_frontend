@@ -2,6 +2,7 @@ import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import {
   count,
   list,
+  listeningScript,
   nullable,
   oneOf,
   readAll,
@@ -50,6 +51,7 @@ const question = (value: unknown): Question => {
     level: nullable(row.difficulty, count),
     status: status(row.status),
     text: text(record(row.prompt_payload).text),
+    listen: listeningScript(record(row.prompt_payload)),
     options: list(row.options).map(option),
     correct: nullable(row.correct_option_key, text),
     skills: list(row.skills).map(skill),
@@ -73,6 +75,7 @@ const exercise = (value: unknown): LessonExercise => {
     id: text(row.version_id),
     type: text(row.activity_type),
     text: text(prompt.text),
+    listen: listeningScript(prompt),
     options: list(row.options).map(option),
     correct: nullable(row.correct_option_key, text),
     explanation: nullable(prompt.explanation, (item) => {
