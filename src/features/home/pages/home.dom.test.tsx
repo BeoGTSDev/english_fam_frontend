@@ -2,6 +2,7 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
+import { schoolGrades } from '../../../shared/i18n/school-grade'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { AppError } from '../../../shared/errors/app-error'
 import { AdminHomePage } from './AdminHomePage'
@@ -69,6 +70,11 @@ it.each([
   showHome(answer(home(data)))
   expect(await screen.findByText(title)).toBeDefined()
   expect(screen.getByRole('link').getAttribute('href')).toBe('#/placement')
+})
+
+it.each([null, ...schoolGrades])('opens for the grade %s', async (grade) => {
+  showHome(answer(home({ school_grade: grade })))
+  expect(await screen.findByText('Take the placement test')).toBeDefined()
 })
 
 it.each([

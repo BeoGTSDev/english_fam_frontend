@@ -41,12 +41,20 @@ it('lists linked students with what matters first', async () => {
       last_active_on: null,
       alert_count: 1,
     }),
+    student('c', { school_grade: 'ADULT' }),
+    student('d', { school_grade: 'PRESCHOOL' }),
   ])
   const links = await screen.findAllByRole('link')
   expect(links.map((link) => link.getAttribute('href'))).toEqual([
     '#/student/a',
     '#/student/b',
+    '#/student/c',
+    '#/student/d',
   ])
+  expect(links[0]!.textContent).toContain('Grade 3')
+  expect(links[1]!.textContent).toContain('School grade not set')
+  expect(links[2]!.textContent).toContain('Adult')
+  expect(links[3]!.textContent).toContain('Preschool')
   expect(links[0]!.textContent).toContain('Last studied on')
   expect(links[1]!.textContent).toContain('1 thing to notice')
   expect(links[1]!.textContent).toContain('Has not studied yet')

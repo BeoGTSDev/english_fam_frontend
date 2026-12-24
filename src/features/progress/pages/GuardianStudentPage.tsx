@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
+import { gradeName } from '../../../shared/i18n/school-grade'
 import { Icon } from '../../../shared/ui/Icon'
 import {
   BackLink,
@@ -93,7 +94,7 @@ export function GuardianStudentPage({
         {back}
         <PageHeader
           title={overview.name}
-          intro={`${overview.grade ? c.grade(overview.grade) : g.noGrade} · ${g.steps[overview.nextStep]}`}
+          intro={`${overview.grade ? gradeName(overview.grade, language) : g.noGrade} · ${g.steps[overview.nextStep]}`}
         />
       </div>
       <section className="space-y-3">

@@ -1,3 +1,7 @@
+import {
+  schoolGrades,
+  type SchoolGrade,
+} from '../../../shared/i18n/school-grade'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import {
   list,
@@ -10,11 +14,9 @@ import {
 import {
   genders,
   relationships,
-  schoolGrades,
   type FoundAddress,
   type OwnDetails,
   type PersonalDetails,
-  type SchoolGrade,
   type Account,
   type AccountDetails,
   type AccountWithDetails,

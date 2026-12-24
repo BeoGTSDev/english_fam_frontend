@@ -22,9 +22,10 @@ export function CoverageSection({
   language: AppLanguage
   c: ProgressCopy
 }) {
-  const [chosen, setChosen] = useState(coverage.grade)
+  const [chosen, setChosen] = useState<string | null>(coverage.grade)
   const shown =
-    coverage.grades.find((item) => item.number === chosen) ?? coverage.grades[0]
+    coverage.grades.find((item) => `GRADE_${item.number}` === chosen) ??
+    coverage.grades[0]
   if (!shown) return null
   return (
     <Fold
@@ -40,7 +41,7 @@ export function CoverageSection({
             text: c.grade(item.number),
           }))}
           value={String(shown.number)}
-          onChange={(value) => setChosen(Number(value))}
+          onChange={(value) => setChosen(`GRADE_${value}`)}
         />
       </div>
       <List>
