@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { AppLanguage } from '../../../shared/i18n/language'
+import type { GivenAnswer } from '../../../shared/question/answer'
 import { Alert, Button, Card } from '../../../shared/ui/ui'
 import { learningError, type LearningCopy } from '../learning.copy'
 import type { Choice, Feedback } from '../learning.types'
@@ -15,14 +16,18 @@ export function QuestionRun({
   children,
 }: {
   questions: Choice[]
-  answer: (id: string, attemptId: string, option: string) => Promise<Feedback>
+  answer: (
+    id: string,
+    attemptId: string,
+    given: GivenAnswer,
+  ) => Promise<Feedback>
   language: AppLanguage
   c: LearningCopy
   /** The buttons below the final score. */
   children: (share: number) => ReactNode
 }) {
   const [index, setIndex] = useState(0)
-  const [selected, setSelected] = useState('')
+  const [selected, setSelected] = useState<GivenAnswer | null>(null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [correct, setCorrect] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -52,15 +57,15 @@ export function QuestionRun({
       </Score>
     )
   }
-  const check = async () => {
+  const check = async (given: GivenAnswer) => {
     // The same answer keeps its id, so sending it again cannot count twice.
-    const key = `${question.id}:${selected}`
+    const key = `${question.id}:${JSON.stringify(given)}`
     if (attempt.current?.answer !== key)
       attempt.current = { answer: key, id: crypto.randomUUID() }
     setBusy(true)
     setError('')
     try {
-      const result = await answer(question.id, attempt.current.id, selected)
+      const result = await answer(question.id, attempt.current.id, given)
       setFeedback(result)
       if (result.correct) setCorrect((value) => value + 1)
     } catch (failure) {
@@ -92,11 +97,12 @@ export function QuestionRun({
       <form
         onSubmit={(event) => {
           event.preventDefault()
-          if (selected && !busy && !feedback) void check()
+          if (selected && !busy && !feedback) void check(selected)
         }}
       >
         <div aria-live="polite">
           <ChoiceQuestion
+            key={question.id}
             question={question}
             selected={selected}
             onSelect={setSelected}
@@ -117,7 +123,7 @@ export function QuestionRun({
               className="w-full sm:w-auto"
               onClick={() => {
                 setFeedback(null)
-                setSelected('')
+                setSelected(null)
                 setIndex(index + 1)
               }}
             >

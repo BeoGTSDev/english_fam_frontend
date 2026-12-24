@@ -1,4 +1,5 @@
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
+import { openAnswers } from '../../../shared/question/answer'
 import {
   count,
   list,
@@ -52,6 +53,7 @@ const question = (value: unknown): Question => {
     status: status(row.status),
     text: text(record(row.prompt_payload).text),
     listen: listeningScript(record(row.prompt_payload)),
+    answers: openAnswers(record(row.prompt_payload)),
     options: list(row.options).map(option),
     correct: nullable(row.correct_option_key, text),
     skills: list(row.skills).map(skill),
@@ -76,6 +78,7 @@ const exercise = (value: unknown): LessonExercise => {
     type: text(row.activity_type),
     text: text(prompt.text),
     listen: listeningScript(prompt),
+    answers: openAnswers(prompt),
     options: list(row.options).map(option),
     correct: nullable(row.correct_option_key, text),
     explanation: nullable(prompt.explanation, (item) => {
@@ -178,7 +181,10 @@ export function createContentApi(request: AuthorizedApiRequest) {
       if (!setup.blueprintId) {
         await post(
           'admin/assessment-blueprints',
-          { blueprint_code: 'EFA-PLACEMENT', assessment_type: 'PLACEMENT' },
+          {
+            blueprint_code: 'EFA-PLACEMENT-7-SKILLS',
+            assessment_type: 'PLACEMENT',
+          },
           crypto.randomUUID(),
         )
         setup = await readPlacement()

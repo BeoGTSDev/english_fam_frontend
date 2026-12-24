@@ -9,6 +9,7 @@ import {
   record,
   text,
 } from '../../../shared/api/parse'
+import { openPrompt, type GivenAnswer } from '../../../shared/question/answer'
 import { AppError } from '../../../shared/errors/app-error'
 import { lessonSections } from '../../content'
 import type {
@@ -53,6 +54,7 @@ const choice = (id: unknown, value: unknown): Choice => {
     id: text(id),
     text: text(record(row.prompt).text),
     listen: listeningScript(record(row.prompt)),
+    open: openPrompt(record(row.prompt)),
     options: list(row.options).map((item) => {
       const option = record(item)
       return { key: text(option.option_key), text: text(option.text) }
@@ -148,12 +150,12 @@ export function createLearningApi(
       id: string,
       activityId: string,
       attemptId: string,
-      option: string,
+      answer: GivenAnswer,
     ) =>
       feedback(
         await post(
           `${session(id)}/practice/${encodeURIComponent(activityId)}`,
-          { attempt_id: attemptId, option_key: option },
+          { attempt_id: attemptId, ...answer },
         ),
       ),
     reviews: async (): Promise<Choice[]> =>
@@ -161,11 +163,15 @@ export function createLearningApi(
         const row = record(value)
         return choice(row.review_item_id, row.question)
       }),
-    answerReview: async (reviewId: string, attemptId: string, option: string) =>
+    answerReview: async (
+      reviewId: string,
+      attemptId: string,
+      answer: GivenAnswer,
+    ) =>
       feedback(
         await post(`review-queue/${encodeURIComponent(reviewId)}/complete`, {
           attempt_id: attemptId,
-          option_key: option,
+          ...answer,
         }),
       ),
     quiz: async (id: string): Promise<Quiz> => {
@@ -183,14 +189,14 @@ export function createLearningApi(
     submitQuiz: async (
       id: string,
       submissionId: string,
-      answers: Record<string, string>,
+      answers: Record<string, GivenAnswer>,
     ): Promise<QuizResult> => {
       const row = record(
         await post(`${session(id)}/quiz`, {
           submission_id: submissionId,
-          answers: Object.entries(answers).map(([activity, option]) => ({
+          answers: Object.entries(answers).map(([activity, answer]) => ({
             activity_version_id: activity,
-            option_key: option,
+            ...answer,
           })),
         }),
       )
