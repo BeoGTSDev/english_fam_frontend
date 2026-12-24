@@ -86,4 +86,26 @@ describe('backend Auth contract', () => {
       kind: 'unknown',
     })
   })
+  it('tries again while the sleeping host refuses visits', async () => {
+    vi.useFakeTimers()
+    vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:3000/api/v1')
+    const fetcher = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(Response.json({ data: profile }))
+    vi.stubGlobal('fetch', fetcher)
+    const answer = authApi.profile('opaque-token')
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(await answer).toEqual(profile)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    vi.useRealTimers()
+  })
+  it('says at once that the device is offline', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:3000/api/v1')
+    vi.stubGlobal('navigator', { onLine: false })
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError()))
+    await expect(authApi.profile('opaque-token')).rejects.toMatchObject({
+      code: 'NETWORK_UNAVAILABLE',
+    })
+  })
 })

@@ -204,7 +204,10 @@ export function StudentHomePage({
             onRetry={home.reload}
           />
         ) : (
-          <Loading label={c.loading} />
+          <section className="space-y-3">
+            <h3 className="text-lg font-semibold">{c.today}</h3>
+            <Loading label={c.loading} shape="start" />
+          </section>
         )
       ) : value.nextStep === 'LEARN' ? (
         <>

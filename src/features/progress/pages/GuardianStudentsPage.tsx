@@ -58,7 +58,7 @@ export function GuardianStudentsPage({
             onRetry={students.reload}
           />
         ) : !students.value ? (
-          <Loading label={c.loading} />
+          <Loading label={c.loading} shape="people" />
         ) : students.value.length === 0 ? (
           <EmptyState icon="users" title={g.none}>
             {g.noneText}

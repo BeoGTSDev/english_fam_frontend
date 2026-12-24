@@ -26,6 +26,25 @@ const authorization = (token: string) => ({ Authorization: `Bearer ${token}` })
 
 /** The free server needs up to a minute to start after a quiet period. */
 const wakingServerMs = 90_000
+const againMs = 4000
+
+/** While it goes to sleep or starts, the host may refuse a visit at once. */
+async function patientRequest(path: string, init: RequestInit) {
+  const end = Date.now() + wakingServerMs
+  for (;;) {
+    try {
+      return await apiRequest<unknown>(path, init, end - Date.now())
+    } catch (error) {
+      if (
+        !(error instanceof AppError && error.code === 'NETWORK_UNAVAILABLE') ||
+        globalThis.navigator?.onLine === false ||
+        Date.now() + againMs >= end
+      )
+        throw error
+      await new Promise((resolve) => setTimeout(resolve, againMs))
+    }
+  }
+}
 
 export const authApi = {
   async login(
@@ -34,19 +53,15 @@ export const authApi = {
     keep = false,
   ): Promise<BackendSession> {
     const result = data(
-      await apiRequest<unknown>(
-        'auth/login',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: email.trim().toLowerCase(),
-            password,
-            ...(keep && { keep_signed_in: true }),
-          }),
-        },
-        wakingServerMs,
-      ),
+      await patientRequest('auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          password,
+          ...(keep && { keep_signed_in: true }),
+        }),
+      }),
     )
     const expiresAt =
       typeof result.expires_at === 'string'
@@ -65,11 +80,10 @@ export const authApi = {
   },
   async profile(token: string): Promise<SessionProfile> {
     const result = data(
-      await apiRequest<unknown>(
-        'session',
-        { headers: authorization(token), cache: 'no-store' },
-        wakingServerMs,
-      ),
+      await patientRequest('session', {
+        headers: authorization(token),
+        cache: 'no-store',
+      }),
     )
     if (
       typeof result.profile_id !== 'string' ||
@@ -90,10 +104,9 @@ export const authApi = {
     }
   },
   async logout(token: string): Promise<void> {
-    await apiRequest<unknown>(
-      'auth/logout',
-      { method: 'POST', headers: authorization(token) },
-      wakingServerMs,
-    )
+    await patientRequest('auth/logout', {
+      method: 'POST',
+      headers: authorization(token),
+    })
   },
 }

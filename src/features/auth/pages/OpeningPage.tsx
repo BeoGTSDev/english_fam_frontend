@@ -1,9 +1,9 @@
-import { Brand, Button, LoadFailed, Spinner } from '../../../shared/ui/ui'
+import { Button, LoadFailed, Spinner } from '../../../shared/ui/ui'
 import { useLoginLanguage } from '../hooks/useLoginLanguage'
 import { useSlow } from '../hooks/useSlow'
 import { emailLoginCopy } from '../login.copy'
 
-/** Shown while a Student who stays signed in is let in again. */
+/** Under the logo of the opening screen, while a Student who stays signed in is let in. */
 export function OpeningPage({
   failed,
   onRetry,
@@ -19,9 +19,8 @@ export function OpeningPage({
   return (
     <main
       lang={language}
-      className="mx-auto flex min-h-svh max-w-sm flex-col items-center justify-center gap-6 px-4 text-center"
+      className="mx-auto flex max-w-sm flex-col items-center gap-6 text-center"
     >
-      <Brand />
       {failed ? (
         <LoadFailed
           message={c.openingFailed}

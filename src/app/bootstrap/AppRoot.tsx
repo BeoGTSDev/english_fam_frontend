@@ -6,6 +6,7 @@ import {
   useAuthSession,
 } from '../../features/auth'
 import { languageOf } from '../../shared/i18n/language'
+import { Launch } from '../../shared/ui/Launch'
 import { AppShell } from '../layouts/AppShell'
 import { RoleLayout } from '../layouts/RoleLayout'
 
@@ -41,15 +42,20 @@ export function AppRoot() {
             {app}
           </FirstDetails>
         )
-      ) : opening ? (
-        <OpeningPage
-          failed={opening === 'failed'}
-          onRetry={() => void open()}
-          onSignOut={() => void signOut()}
-        />
       ) : (
-        <SignInPage onSignIn={signIn} notice={notice} />
+        !opening && <SignInPage onSignIn={signIn} notice={notice} />
       )}
+      <Launch
+        waiting={
+          opening && (
+            <OpeningPage
+              failed={opening === 'failed'}
+              onRetry={() => void open()}
+              onSignOut={() => void signOut()}
+            />
+          )
+        }
+      />
     </AppShell>
   )
 }

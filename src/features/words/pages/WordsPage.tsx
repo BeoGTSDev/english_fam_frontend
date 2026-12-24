@@ -52,7 +52,7 @@ export function WordsPage({
             onRetry={load.reload}
           />
         ) : value === undefined ? (
-          <Loading label={c.loading} />
+          <Loading label={c.loading} shape="start" heading={c.gamesTitle} />
         ) : (
           <EmptyState icon="letters" title={value ? c.none : c.early}>
             {value && c.noneText}

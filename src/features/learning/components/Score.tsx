@@ -1,14 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Icon } from '../../../shared/ui/Icon'
+import { motionAllowed } from '../../../shared/ui/motion'
 import { Card } from '../../../shared/ui/ui'
 
 /** Counts up to a number, at once when the device asks for less motion. */
 function useCountUp(end: number) {
-  const [still] = useState(
-    () =>
-      window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches !==
-      true,
-  )
+  const [still] = useState(() => !motionAllowed())
   const [shown, setShown] = useState(0)
   useEffect(() => {
     if (still) return

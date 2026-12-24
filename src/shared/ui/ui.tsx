@@ -1,7 +1,15 @@
-import { useState, type ComponentProps, type ReactNode } from 'react'
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import logo from '../assets/englishfam-logo.png'
 import { languageOf } from '../i18n/language'
 import { Icon, type IconName } from './Icon'
+import { motionAllowed } from './motion'
 
 export const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
@@ -258,15 +266,81 @@ export function EmptyState({
   )
 }
 
-/** Keeps the shape of a list while it loads. */
-export function Loading({ label }: { label: string }) {
+/** What takes the place of the placeholder fades in; the rest stays. */
+function useFadeIn(ref: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const parent = ref.current?.parentElement
+    const places = [parent, parent?.parentElement].flatMap(
+      (place) => place ?? [],
+    )
+    return () => {
+      if (!motionAllowed()) return
+      const before = new Set(places.flatMap((place) => [...place.children]))
+      queueMicrotask(() => {
+        // The part around it may have gone with it.
+        const place = places.find((each) => each.isConnected)
+        for (const child of place?.children ?? [])
+          if (!before.has(child) && !child.hasAttribute('data-loading'))
+            child.animate({ opacity: [0, 1] }, 260)
+      })
+    }
+  }, [ref])
+}
+
+const Bar = ({ className }: { className: string }) => (
+  <div className={`rounded-full bg-track ${className}`} />
+)
+const Placeholder = ({ children }: { children: ReactNode }) => (
+  <div className="relative isolate overflow-hidden rounded-2xl border border-line-soft bg-surface">
+    {children}
+    <div className="absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-shine to-transparent motion-safe:animate-shimmer" />
+  </div>
+)
+
+/** Keeps the shape of the page while it loads, so that nothing jumps. */
+export function Loading({
+  label,
+  shape = 'rows',
+  heading,
+}: {
+  label: string
+  /** With a face in each row, or after the card to start with. */
+  shape?: 'rows' | 'people' | 'start'
+  /** Stands between that card and the rows. */
+  heading?: string
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  useFadeIn(ref)
   return (
-    <div role="status">
+    <div ref={ref} role="status" data-loading>
       <span className="sr-only">{label}</span>
-      <div aria-hidden="true" className="space-y-3 motion-safe:animate-pulse">
-        {[1, 2, 3].map((row) => (
-          <div key={row} className="h-20 rounded-2xl bg-track" />
-        ))}
+      <div aria-hidden="true" className="space-y-3">
+        {shape === 'start' && (
+          <Placeholder>
+            <div className="p-5">
+              <Bar className="h-4 w-1/2" />
+              <Bar className="mt-3 h-3 w-1/3" />
+              <Bar className="mt-4 h-11 rounded-xl! sm:w-32" />
+            </div>
+          </Placeholder>
+        )}
+        {heading && <p className="pt-3 text-lg font-semibold">{heading}</p>}
+        <Placeholder>
+          <div className="divide-y divide-line-soft">
+            {['w-2/5', 'w-1/2', 'w-1/3'].map((width) => (
+              <div
+                key={width}
+                className="flex items-center gap-3 px-4 py-4 sm:px-5"
+              >
+                {shape === 'people' && <Bar className="size-11 shrink-0" />}
+                <div className="flex-1 space-y-2.5">
+                  <Bar className={`h-3.5 ${width}`} />
+                  <Bar className="h-3 w-3/4 opacity-60" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </Placeholder>
       </div>
     </div>
   )
@@ -313,20 +387,35 @@ export function BackLink({
   )
 }
 
+/** Cut out of whatever color or picture lies in it. */
+export function LogoShape({
+  className,
+  children,
+}: {
+  className: string
+  children?: ReactNode
+}) {
+  const image = `url(${logo}) center / contain no-repeat`
+  return (
+    <span
+      aria-hidden="true"
+      className={className}
+      style={{ mask: image, WebkitMask: image }}
+    >
+      {children}
+    </span>
+  )
+}
+
 /** With an address, the logo and the name lead there. */
 export function Brand({ href }: { href?: string }) {
   const Tag = href ? 'a' : 'span'
-  const image = `url(${logo}) center / contain no-repeat`
   return (
     <Tag
       href={href}
       className={`flex w-fit items-center gap-2.5 rounded-lg ${focusRing}`}
     >
-      <span
-        aria-hidden="true"
-        className="size-8 bg-action"
-        style={{ mask: image, WebkitMask: image }}
-      />
+      <LogoShape className="size-8 bg-action" />
       <span className="text-lg font-bold tracking-tight">EnglishFam</span>
     </Tag>
   )
