@@ -1,7 +1,8 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
+import { Segmented } from '../../../shared/ui/Segmented'
 import { StartCard } from '../../../shared/ui/StartCard'
 import {
   Button,
@@ -12,17 +13,55 @@ import {
 } from '../../../shared/ui/ui'
 import { createProgressApi } from '../../progress'
 import { createLearningApi } from '../api/learning-api'
+import { MistakesPanel } from '../components/MistakesPanel'
 import { QuestionRun } from '../components/QuestionRun'
-import { learningCopy } from '../learning.copy'
+import { learningCopy, type LearningCopy } from '../learning.copy'
 
+const tabs = ['due', 'mistakes'] as const
+
+/** What is due, and the questions that went wrong. */
 export function ReviewPage({
   request,
   locale,
+  param,
 }: {
   request: AuthorizedApiRequest
   locale: string
+  /** The tab to start with. */
+  param?: string
 }) {
   const c = learningCopy(locale)
+  const [tab, setTab] = useState<(typeof tabs)[number]>(
+    tabs.find((item) => item === param) ?? 'due',
+  )
+  return (
+    <div className="space-y-6">
+      <PageHeader title={c.review.title} />
+      <Segmented
+        label={c.review.title}
+        hideLabel
+        options={tabs.map((value) => ({ value, text: c.review.tabs[value] }))}
+        value={tab}
+        onChange={setTab}
+      />
+      {tab === 'mistakes' ? (
+        <MistakesPanel request={request} language={languageOf(locale)} c={c} />
+      ) : (
+        <DuePanel request={request} locale={locale} c={c} />
+      )}
+    </div>
+  )
+}
+
+function DuePanel({
+  request,
+  locale,
+  c,
+}: {
+  request: AuthorizedApiRequest
+  locale: string
+  c: LearningCopy
+}) {
   const due = useLoad(
     'review',
     useCallback(
@@ -40,8 +79,7 @@ export function ReviewPage({
     ),
   )
   return (
-    <div className="space-y-6">
-      <PageHeader title={c.review.title} />
+    <>
       {due.failed ? (
         <LoadFailed message={c.failed} retry={c.retry} onRetry={due.reload} />
       ) : !due.value ? (
@@ -91,6 +129,6 @@ export function ReviewPage({
           )}
         </QuestionRun>
       )}
-    </div>
+    </>
   )
 }

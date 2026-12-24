@@ -139,7 +139,7 @@ export const routes: readonly AppRouteDefinition[] = [
     role: 'STUDENT',
     icon: 'repeat',
     label: { en: 'Review', vi: 'Ôn tập' },
-    render: (context) => <ReviewPage {...context} />,
+    render: (context) => <ReviewPage key={context.param} {...context} />,
   },
   {
     path: '/words',

@@ -44,6 +44,11 @@ export interface Feedback {
   correctKey: string
   explanation: Both | null
 }
+/** A question whose latest answer was wrong. */
+export interface Mistake extends Choice {
+  sessionId: string
+  feedback: Feedback & { selectedKey: string }
+}
 export interface QuizSummary {
   questionCount: number
   correctCount: number

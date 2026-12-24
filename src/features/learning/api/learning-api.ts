@@ -18,6 +18,7 @@ import type {
   Feedback,
   LearningPath,
   LessonSession,
+  Mistake,
   PathLesson,
   Quiz,
   QuizResult,
@@ -72,6 +73,11 @@ const feedback = (value: unknown): Feedback => {
     }),
   }
 }
+/** What was answered, together with what is right. */
+const result = (row: Record<string, unknown>) => ({
+  ...feedback(row),
+  selectedKey: text(row.selected_option_key),
+})
 const quizSummary = (value: unknown): QuizSummary => {
   const row = record(value)
   return {
@@ -163,6 +169,21 @@ export function createLearningApi(
         const row = record(value)
         return choice(row.review_item_id, row.question)
       }),
+    /** The newest mistakes, and how many there are in all. */
+    mistakes: async (): Promise<{ total: number; items: Mistake[] }> => {
+      const row = record(await get('mistakes'))
+      return {
+        total: count(row.total),
+        items: list(row.items).map((value) => {
+          const item = record(value)
+          return {
+            ...choice(item.activity_version_id, item.question),
+            sessionId: text(item.session_id),
+            feedback: result(item),
+          }
+        }),
+      }
+    },
     answerReview: async (
       reviewId: string,
       attemptId: string,
@@ -207,13 +228,7 @@ export function createLearningApi(
         feedback: Object.fromEntries(
           list(row.results).map((value) => {
             const item = record(value)
-            return [
-              text(item.activity_version_id),
-              {
-                ...feedback(item),
-                selectedKey: text(item.selected_option_key),
-              },
-            ]
+            return [text(item.activity_version_id), result(item)]
           }),
         ),
       }
