@@ -77,9 +77,9 @@ dialog::backdrop {
 }
 
 /*
- * Safari on iPhone paints the strips behind the clock and behind its floating
- * address bar from what lies at the screen's edges. The panel therefore goes on
- * below the visible page, and nothing around it has another color.
+ * Safari on iPhone gives the strip behind the clock and the area behind its
+ * floating address bar one color each. The panel goes on below the visible
+ * page, and the page beside it fades to a light tone, so nothing clashes.
  */
 dialog.drawer::after {
   position: absolute;
@@ -89,12 +89,8 @@ dialog.drawer::after {
   content: '';
 }
 
-@media (width < 40rem) {
-  dialog.drawer::backdrop,
-  html:has(dialog.drawer[open]),
-  html:has(dialog.drawer[open]) body {
-    background: white;
-  }
+dialog.drawer::backdrop {
+  background: rgb(226 232 240 / 72%);
 }
 
 @media (prefers-reduced-motion: no-preference) {

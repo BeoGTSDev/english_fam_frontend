@@ -87,7 +87,7 @@ it('opens the phone menu as a dialog and closes it after a choice', async () => 
   await user.click(screen.getByRole('button', { name: 'Open menu' }))
   const drawer = within(screen.getByRole('dialog', { name: 'Menu' }))
   // Focus starts on the title, so no button looks chosen.
-  expect(document.activeElement?.getAttribute('aria-label')).toBe('Menu')
+  expect(document.activeElement?.textContent).toBe('Menu')
   await user.click(drawer.getByRole('link', { name: 'Accounts' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   expect(screen.getByRole('main').getAttribute('aria-label')).toBe('Accounts')

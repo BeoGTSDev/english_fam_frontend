@@ -154,7 +154,6 @@ export function RoleLayout({
       {menuOpen && (
         <Dialog
           side
-          brand={<Brand />}
           title={c.menuTitle}
           closeLabel={c.close}
           onClose={() => setMenuOpen(false)}
