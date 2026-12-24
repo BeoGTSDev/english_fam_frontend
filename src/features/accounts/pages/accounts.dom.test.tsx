@@ -745,10 +745,10 @@ it('asks a student for the missing details once, before the app', async () => {
   await screen.findByText('Hello Bé An!')
   expect(screen.queryByText('The app')).toBeNull()
   const problem = () => screen.getByRole('alert').textContent
-  await choose(user, /^Day/, 'Day 5')
+  await choose(user, /^Day/, '5')
   await start()
   expect(problem()).toContain('day, month and year')
-  await choose(user, /^Month/, 'Month 9')
+  await choose(user, /^Month/, '9')
   await choose(user, /^Year/, '2017')
   await start()
   expect(problem()).toContain('gender')

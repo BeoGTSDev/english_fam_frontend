@@ -120,6 +120,7 @@
     sans-serif;
   color: var(--color-ink);
   background: var(--color-canvas);
+  scrollbar-color: var(--color-line) transparent;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;

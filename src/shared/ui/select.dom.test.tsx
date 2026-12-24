@@ -75,9 +75,9 @@ it('builds a complete date and keeps short months right', async () => {
     )
     await user.click(screen.getByRole('option', { name: text }))
   }
-  await choose('Ngày', 'Ngày 31')
+  await choose('Ngày', '31')
   expect(onChange).toHaveBeenLastCalledWith(null)
-  await choose('Tháng', 'Tháng 2')
+  await choose('Tháng', '2')
   await choose('Năm', '2016')
   expect(onChange).toHaveBeenLastCalledWith('2016-02-29')
   await choose('Năm', '2015')
