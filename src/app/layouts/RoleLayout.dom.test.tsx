@@ -47,10 +47,10 @@ it('moves between Admin pages, marks the current one and moves focus', async () 
     '#/dashboard',
     '#/accounts',
     '#/assignments',
-    '#/assessment-review',
     '#/questions',
     '#/lessons',
     '#/curriculum',
+    '#/assessment-review',
     '#/operations',
   ])
   expect(screen.getByRole('main').getAttribute('aria-label')).toBe('Dashboard')
@@ -85,7 +85,9 @@ it('opens the phone menu as a dialog and closes it after a choice', async () => 
   const user = userEvent.setup()
   show('ADMIN')
   await user.click(screen.getByRole('button', { name: 'Open menu' }))
-  const drawer = within(screen.getByRole('dialog', { name: 'EnglishFam' }))
+  const drawer = within(screen.getByRole('dialog', { name: 'Menu' }))
+  // Focus starts on the title, so no button looks chosen.
+  expect(document.activeElement?.textContent).toBe('Menu')
   await user.click(drawer.getByRole('link', { name: 'Accounts' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   expect(screen.getByRole('main').getAttribute('aria-label')).toBe('Accounts')

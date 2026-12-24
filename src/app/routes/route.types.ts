@@ -18,7 +18,8 @@ export interface AppRouteDefinition {
   role: AppRole
   icon: IconName
   label: Record<AppLanguage, string>
-  group?: Record<AppLanguage, string>
+  /** Entries of one group stand together in the menu. */
+  group?: 'people' | 'content' | 'system'
   /** Set on a page that opens from another one and has no menu entry. */
   parent?: string
   /** Opens from the account button instead of the main menu. */
