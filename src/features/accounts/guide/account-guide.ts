@@ -1,6 +1,6 @@
 import logo from '../../../shared/assets/englishfam-logo.png'
 import type { NewAccount } from '../accounts.types'
-import { guideSections } from './guide-content'
+import { guideSections, type GuidePicture } from './guide-content'
 import { buildPdf, type PdfPage } from './pdf'
 
 // A4 at 200 dots per inch.
@@ -10,6 +10,16 @@ const margin = 140
 const ink = '#0b1636'
 const soft = '#475569'
 const blue = '#0b5cff'
+const orange = '#f59e0b'
+// The pictures show a phone screen of 390 by 640.
+const pictureWidth = 320
+const zoom = pictureWidth / 390
+const pictureHeight = 640 * zoom
+const files = import.meta.glob<string>('./pictures/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
 
 export type GuideAccount = Pick<
   NewAccount,
@@ -36,16 +46,23 @@ export async function createAccountGuide(
   address: string,
 ): Promise<Blob> {
   const family = getComputedStyle(document.body).fontFamily || 'sans-serif'
+  const sections = guideSections(account.role)
+  const pictures = new Map<string, HTMLImageElement>()
   // The font comes in parts, so every letter that is drawn is asked for first.
   const letters = [
     'Hướng dẫn dùng EnglishFam · trang Dành cho học sinh phụ huynh 0123456789',
     account.display_name,
-    JSON.stringify(guideSections(account.role)),
+    JSON.stringify(sections),
   ].join(' ')
   const [image] = await Promise.all([
     loadImage(logo),
     document.fonts.load(`400 32px ${family}`, letters),
     document.fonts.load(`700 32px ${family}`, letters),
+    ...sections
+      .flatMap((section) => section.pictures ?? [])
+      .map(async ({ name }) => {
+        pictures.set(name, await loadImage(files[`./pictures/${name}.webp`]!))
+      }),
   ])
   const pages: { canvas: HTMLCanvasElement; texts: PdfPage['texts'] }[] = []
   let pen!: CanvasRenderingContext2D
@@ -124,6 +141,7 @@ export async function createAccountGuide(
     pen.fillText(label, margin + 44, base)
     if (value === null) {
       // A line to write on by hand.
+      pen.fillStyle = soft
       pen.fillRect(margin + 256, base + 6, 700, 2)
       return
     }
@@ -148,30 +166,101 @@ export async function createAccountGuide(
   )
   y += 66
 
-  guideSections(account.role).forEach((section, index) => {
-    // The heading stays with its first step.
-    room(150)
+  /** Draws the text and returns the place below it. */
+  const paragraph = (text: string, x: number, top: number, limit: number) => {
+    let at = top
+    for (const line of lines(text, limit)) {
+      pen.fillText(line, x, at + 25)
+      at += 38
+    }
+    return at
+  }
+  const bullets = (steps: string[], x: number, top: number, limit: number) => {
+    let at = top
+    for (const step of steps) {
+      font(27)
+      pen.fillStyle = blue
+      pen.beginPath()
+      pen.arc(x + 14, at + 15, 5, 0, 2 * Math.PI)
+      pen.fill()
+      pen.fillStyle = ink
+      at = paragraph(step, x + 40, at, limit - 40) + 11
+    }
+    return at
+  }
+  const picture = (
+    { name, mark, text }: GuidePicture,
+    n: number,
+    x: number,
+  ) => {
+    pen.save()
+    pen.beginPath()
+    pen.roundRect(x, y, pictureWidth, pictureHeight, 22)
+    pen.clip()
+    pen.drawImage(pictures.get(name)!, x, y, pictureWidth, pictureHeight)
+    pen.restore()
+    pen.lineWidth = 2
+    pen.strokeStyle = '#cbd5e1'
+    pen.stroke()
+    if (mark) {
+      const [left, top, wide, high] = mark
+      pen.lineWidth = 7
+      pen.strokeStyle = orange
+      pen.beginPath()
+      pen.roundRect(
+        x + left * zoom - 7,
+        y + top * zoom - 7,
+        wide * zoom + 14,
+        high * zoom + 14,
+        16,
+      )
+      pen.stroke()
+    }
+    const below = y + pictureHeight + 20
+    pen.fillStyle = blue
+    pen.beginPath()
+    pen.arc(x + 17, below + 16, 17, 0, 2 * Math.PI)
+    pen.fill()
+    pen.fillStyle = '#ffffff'
+    font(22, 700)
+    pen.textAlign = 'center'
+    pen.fillText(String(n), x + 17, below + 24)
+    pen.textAlign = 'left'
+    pen.fillStyle = ink
+    font(26)
+    return paragraph(text, x + 46, below, pictureWidth - 26)
+  }
+
+  sections.forEach((section, index) => {
+    const shown = section.pictures ?? []
+    const wide = width - 2 * margin
+    font(27)
+    const text = section.steps.reduce(
+      (sum, step) => sum + lines(step, wide - 40).length * 38 + 11,
+      0,
+    )
+    // A section stays together on one page.
+    room(56 + (shown.length ? pictureHeight + 20 + 3 * 38 : 0) + text)
     font(35, 700)
     pen.fillStyle = blue
     pen.fillText(`${index + 1}. ${section.title}`, margin, y + 30)
-    y += 56
-    for (const step of section.steps) {
-      font(28)
-      const wrapped = lines(step, width - 2 * margin - 44)
-      room(wrapped.length * 40 + 9)
-      font(28)
-      pen.fillStyle = blue
-      pen.beginPath()
-      pen.arc(margin + 14, y + 15, 5, 0, 2 * Math.PI)
-      pen.fill()
-      pen.fillStyle = ink
-      for (const line of wrapped) {
-        pen.fillText(line, margin + 44, y + 25)
-        y += 40
+    y += 62
+    if (!shown.length) y = bullets(section.steps, margin, y, wide)
+    else {
+      // Two pictures leave room for the text beside them.
+      const beside = shown.length < 3
+      const pitch = beside ? pictureWidth + 56 : (wide - pictureWidth - 26) / 2
+      const ends = shown.map((item, n) =>
+        picture(item, n + 1, margin + n * pitch),
+      )
+      if (beside) {
+        const x = margin + shown.length * pitch + 10
+        ends.push(bullets(section.steps, x, y, width - margin - x))
       }
-      y += 9
+      y = Math.max(...ends) + 8
+      if (!beside) y = bullets(section.steps, margin, y + 6, wide)
     }
-    y += 24
+    y += 26
   })
 
   const drawn = await Promise.all(
