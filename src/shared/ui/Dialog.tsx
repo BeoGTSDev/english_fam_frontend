@@ -13,6 +13,7 @@ export function Dialog({
   title: string
   closeLabel: string
   onClose: () => void
+  /** Slides in from the right edge, where the menu button is. */
   side?: boolean
   children: ReactNode
 }) {
@@ -41,7 +42,7 @@ export function Dialog({
       }}
       className={
         side
-          ? 'm-0 h-dvh max-h-none w-72 max-w-[85vw] bg-white shadow-panel'
+          ? 'drawer m-0 ml-auto h-dvh max-h-none w-72 max-w-[85vw] bg-white shadow-panel'
           : 'm-auto max-h-[92dvh] w-[calc(100vw-2rem)] max-w-xl rounded-3xl bg-white shadow-panel'
       }
     >

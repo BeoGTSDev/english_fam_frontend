@@ -55,6 +55,7 @@ describe('browser Auth through feature API and HTTP envelopes', () => {
     expect(
       new Headers(fetcher.mock.calls[1][1].headers).get('Authorization'),
     ).toBe('Bearer opaque-session')
+    await user.click(screen.getByRole('button', { name: 'Account options' }))
     await user.click(screen.getByRole('button', { name: 'Sign out' }))
     expect(await screen.findByLabelText('Email')).toBeDefined()
     const logout = fetcher.mock.calls.find(
@@ -88,6 +89,6 @@ describe('browser Auth through feature API and HTTP envelopes', () => {
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(await screen.findByText('Invalid login credentials.')).toBeDefined()
     expect(screen.queryByText('private backend detail')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Account options' })).toBeNull()
   })
 })

@@ -1,6 +1,7 @@
 /** Outline icons in the approved Lucide style: 24px grid, 2px round stroke. */
 const paths = {
   menu: 'M4 6h16M4 12h16M4 18h16',
+  more: 'M12 4a1 1 0 1 0 0 2 1 1 0 0 0 0-2M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2M12 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2',
   close: 'M18 6 6 18M6 6l12 12',
   home: 'm3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22v-8h6v8',
   users:
