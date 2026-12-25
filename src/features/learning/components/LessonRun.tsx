@@ -22,18 +22,36 @@ const plain = (text: string) =>
     .replace(/[\s-]+/g, ' ')
     .trim()
 
+/** Nobody can hear whether "I'm" or "I am" was meant, and a browser may write 4 for four. */
+const spoken = (text: string) =>
+  plain(text)
+    .replace(/\bcan't\b|\bcannot\b/g, 'can not')
+    .replace(/\bwon't\b/g, 'will not')
+    .replace(/n't\b/g, ' not')
+    .replace(/\bi'm\b/g, 'i am')
+    .replace(/'re\b/g, ' are')
+    .replace(/'ll\b/g, ' will')
+    .replace(/'ve\b/g, ' have')
+    .replace(/\b(he|she|it|that|there|what|where|who|how)'s\b/g, '$1 is')
+    .replace(/\b([1-9]|1[0-2])(?!\d)/g, (number) => numbers[+number]!)
+const numbers =
+  'zero one two three four five six seven eight nine ten eleven twelve'.split(
+    ' ',
+  )
+
 /** These checks only help the Student to learn, so the page itself marks them. */
 export const isRight = (question: StepQuestion, given: GivenAnswer) => {
   if ('option_key' in given)
     return question.options.some(
       (option) => option.right && option.key === given.option_key,
     )
-  const accepted = question.answers.map(plain)
-  return 'typed' in given
-    ? accepted.includes(plain(given.typed))
-    : given.heard.some((guess) =>
-        accepted.some((answer) => ` ${plain(guess)} `.includes(` ${answer} `)),
-      )
+  if ('typed' in given)
+    return question.answers.map(plain).includes(plain(given.typed))
+  return given.heard.some((guess) =>
+    question.answers.some((answer) =>
+      ` ${spoken(guess)} `.includes(` ${spoken(answer)} `),
+    ),
+  )
 }
 const gaveUp = (given: GivenAnswer) =>
   'heard' in given ? !given.heard[0] : 'typed' in given && !given.typed.trim()
