@@ -10,6 +10,8 @@ export interface PathLesson {
   title: Both
   skill: Both
   mastery: MasteryState
+  /** The last test of the lesson was passed. */
+  passed: boolean
   sessionId: string | null
 }
 export interface PathItem extends PathLesson {

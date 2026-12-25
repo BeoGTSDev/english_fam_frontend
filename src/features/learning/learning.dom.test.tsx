@@ -206,7 +206,10 @@ it('shows the next lesson first, locks later ones and starts a lesson', async ()
         step('2', { status: 'LOCKED' }),
         ...['3', '4', '5', '6', '7'].map((id) => step(id)),
       ],
-      completed: [step('0', { session_id: 'old', mastery_state: 'MASTERED' })],
+      completed: [
+        step('0', { session_id: 'old', mastery_state: 'MASTERED' }),
+        step('00', { session_id: 'failed', test_passed: false }),
+      ],
     }),
     'GET homework': () => ({
       open: [
@@ -234,11 +237,12 @@ it('shows the next lesson first, locks later ones and starts a lesson', async ()
   expect(screen.getByText('Opens after the lessons before it')).toBeDefined()
   screen.getByText(/Homework, overdue since/)
   expect(screen.getByText('Lesson 7')).toBeDefined()
+  expect(screen.getAllByText('Test not passed yet')).toHaveLength(1)
   await user.click(screen.getByRole('button', { name: 'Start' }))
   await waitFor(() => expect(window.location.hash).toBe('#/lesson/s1'))
   expect(calls.at(-1)?.body).toEqual({ roadmap_item_id: '1' })
   await user.click(
-    screen.getByRole('button', { name: /^Open again: Lesson 0/ }),
+    screen.getByRole('button', { name: /^Open again: Lesson 0,/ }),
   )
   expect(window.location.hash).toBe('#/lesson/old')
 })

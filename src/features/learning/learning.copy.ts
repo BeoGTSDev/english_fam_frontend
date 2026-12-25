@@ -15,7 +15,8 @@ const en = {
   path: {
     title: 'Learning path',
     later: 'After that',
-    done: 'Finished lessons',
+    done: 'Studied lessons',
+    notPassed: 'Test not passed yet',
     more: (left: number) => `Show ${left} more`,
     start: 'Start',
     resume: 'Continue',
@@ -146,7 +147,8 @@ const vi: typeof en = {
   path: {
     title: 'Lộ trình học',
     later: 'Sau đó',
-    done: 'Bài đã học xong',
+    done: 'Bài đã học',
+    notPassed: 'Chưa qua bài kiểm tra',
     more: (left: number) => `Xem thêm ${left} bài`,
     start: 'Bắt đầu',
     resume: 'Học tiếp',

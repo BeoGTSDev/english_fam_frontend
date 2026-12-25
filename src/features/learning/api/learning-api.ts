@@ -54,6 +54,7 @@ const pathLesson = (value: unknown): PathLesson => {
       'NEEDS_REVIEW',
       'MASTERED',
     ]),
+    passed: row.test_passed !== false,
     sessionId: nullable(row.session_id, text),
   }
 }
