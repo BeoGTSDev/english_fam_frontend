@@ -66,6 +66,11 @@ export function ChoiceQuestion({
         {number !== undefined && `${number}. `}
         {question.text}
       </p>
+      {question.about && (
+        <p lang="en" className="mb-4 rounded-xl bg-canvas p-4 text-lg">
+          {question.about}
+        </p>
+      )}
       {/* Outside the answers, so it still plays after the question is answered. */}
       {question.listen && (
         <Listen

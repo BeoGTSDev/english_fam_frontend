@@ -85,6 +85,92 @@ it('keeps practice closed until the lesson has been read', async () => {
   expect(screen.getByRole('link', { name: 'Quiz' })).toBeDefined()
 })
 
+it('leads through a six-step lesson, simpler after two mistakes, and keeps the place', async () => {
+  window.localStorage.clear()
+  const user = userEvent.setup()
+  const pick = (prompt_vi: string) => ({
+    kind: 'choose',
+    prompt_vi,
+    options: [
+      { text: 'had', why_vi: 'Vì sao sai.' },
+      { text: 'has', right: true },
+    ],
+    why_vi: 'Vì sao đúng.',
+  })
+  const { request } = server({
+    'GET learning-sessions/s1': () => {
+      const value = lesson('IN_PROGRESS')
+      return {
+        ...value,
+        lesson: {
+          ...value.lesson,
+          content_payload: {
+            steps: [
+              { type: 'warmup', goal_vi: 'Mục tiêu', questions: [] },
+              {
+                type: 'idea',
+                title_vi: 'Ý một',
+                explain_vi: 'Giải thích',
+                examples: [
+                  { en: 'He has.', vi: 'Anh ấy có.', wrong: 'He have.' },
+                ],
+                checks: [pick('Câu thử')],
+                again: {
+                  explain_vi: 'Cách dễ hơn',
+                  example: { en: 'She has.', vi: 'Cô ấy có.' },
+                  question: pick('Câu dễ'),
+                },
+              },
+              {
+                type: 'wrap',
+                summary_vi: ['Nhớ has'],
+                question: {
+                  kind: 'type',
+                  prompt_vi: 'Gõ từ',
+                  answers: ['has'],
+                  why_vi: 'Đúng là has.',
+                },
+              },
+            ],
+          },
+        },
+      }
+    },
+    'POST learning-sessions/s1/complete': () => ({}),
+  })
+  const view = open(request, 's1')
+  const press = (name: string) =>
+    user.click(screen.getByRole('button', { name }))
+  await screen.findByText('Mục tiêu')
+  await press('Continue')
+  expect(screen.getByText('He have.')).toBeDefined()
+  await press('Continue')
+  const miss = async () => {
+    await user.click(screen.getByRole('radio', { name: 'had' }))
+    await press('Answer')
+  }
+  await miss()
+  expect(screen.getByText('Vì sao sai.')).toBeDefined()
+  await miss()
+  expect(screen.getByText('Cách dễ hơn')).toBeDefined()
+  await user.click(screen.getByRole('radio', { name: 'has' }))
+  await press('Answer')
+  expect(screen.getByText('Correct!')).toBeDefined()
+  await press('Continue')
+  view.unmount()
+
+  open(request, 's1')
+  await screen.findByText('Nhớ has')
+  await press('Continue')
+  await user.type(screen.getByRole('textbox'), 'Has.')
+  await press('Answer')
+  await press('Continue')
+  expect(screen.getByText('Ý một')).toBeDefined()
+  await press('Go to practice')
+  await waitFor(() => expect(window.location.hash).toBe('#/lesson/s1/practice'))
+  expect(window.localStorage.getItem('efa.lesson.s1')).toBeNull()
+})
+
 it('explains each practice answer and sends an uncertain answer again safely', async () => {
   const user = userEvent.setup()
   let lost = true

@@ -16,6 +16,7 @@ import {
 } from '../../../shared/ui/ui'
 import { LessonBody } from '../../content'
 import { createLearningApi, type LearningApi } from '../api/learning-api'
+import { LessonRun } from '../components/LessonRun'
 import { QuestionRun } from '../components/QuestionRun'
 import { QuizPanel } from '../components/QuizPanel'
 import {
@@ -209,20 +210,45 @@ export function LessonPage({
       </nav>
       {step === 0 ? (
         <>
-          <LessonBody
-            sections={lesson.value.sections}
-            language={language}
-            listen={c.listen}
-            english={words.english}
-          />
+          {lesson.value.screens.length > 0 ? (
+            <LessonRun
+              key={sessionId}
+              id={sessionId}
+              screens={lesson.value.screens}
+              language={language}
+              english={words.english}
+              c={c}
+            >
+              {(forget) => (
+                <Button
+                  disabled={busy}
+                  onClick={() => {
+                    forget()
+                    void finish()
+                  }}
+                >
+                  {c.lesson.goPractice}
+                </Button>
+              )}
+            </LessonRun>
+          ) : (
+            <>
+              <LessonBody
+                sections={lesson.value.sections}
+                language={language}
+                listen={c.listen}
+                english={words.english}
+              />
+              <Button
+                className="w-full sm:w-auto"
+                disabled={busy}
+                onClick={() => void finish()}
+              >
+                {done ? c.lesson.goPractice : c.lesson.finish}
+              </Button>
+            </>
+          )}
           {error && <Alert tone="danger">{error}</Alert>}
-          <Button
-            className="w-full sm:w-auto"
-            disabled={busy}
-            onClick={() => void finish()}
-          >
-            {done ? c.lesson.goPractice : c.lesson.finish}
-          </Button>
           {words.panel}
         </>
       ) : !done ? (

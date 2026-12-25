@@ -1,5 +1,5 @@
 import type { GivenAnswer, OpenPrompt } from '../../shared/question/answer'
-import type { LessonSection } from '../content'
+import type { LessonScreen, LessonSection } from '../content'
 import type { MasteryState } from '../progress'
 
 export type Both = { en: string; vi: string }
@@ -29,11 +29,15 @@ export interface LessonSession {
   title: Both
   summary: Both
   sections: LessonSection[]
+  /** Empty for a lesson in the older, short form. */
+  screens: LessonScreen[]
 }
 export interface Choice {
   /** The activity in a lesson, or the review item in the review queue. */
   id: string
   text: string
+  /** The English sentence the question is about. */
+  about?: string | null
   listen: { text: string; rate: number } | null
   open: OpenPrompt | null
   options: { key: string; text: string }[]

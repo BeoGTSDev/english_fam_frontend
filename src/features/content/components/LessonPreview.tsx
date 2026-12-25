@@ -5,9 +5,16 @@ import { useLoad } from '../../../shared/hooks/useLoad'
 import { Dialog } from '../../../shared/ui/Dialog'
 import { Alert, Button, LoadFailed, Loading } from '../../../shared/ui/ui'
 import type { ContentCopy } from '../content.copy'
-import type { Lesson, LessonExercise, LessonSummary } from '../content.types'
+import type {
+  Lesson,
+  LessonExercise,
+  LessonScreen,
+  LessonSummary,
+  StepQuestion,
+} from '../content.types'
 import { AnswerKey } from './AnswerKey'
 import { LessonBody } from './LessonBody'
+import { ScreenBody } from './ScreenBody'
 
 const repeats = ({ explanation, answers }: LessonExercise) =>
   Boolean(answers && explanation?.vi.endsWith(`: "${answers[0]}"`))
@@ -43,6 +50,56 @@ function Exercises({
         ))}
       </ol>
     </section>
+  )
+}
+
+/** The whole six-step lesson to read at once, with the answers. */
+function Steps({ screens, c }: { screens: LessonScreen[]; c: ContentCopy }) {
+  return screens
+    .flatMap((screen) => (screen.again ? [screen, screen.again] : [screen]))
+    .filter((screen, index, all) => all.indexOf(screen) === index)
+    .map((screen, index) => (
+      <div key={index} className="space-y-3 border-t border-line-soft pt-4">
+        {/* The reading text is shown once, where the Student first meets it. */}
+        <ScreenBody
+          screen={screen.question ? { ...screen, read: [] } : screen}
+          listen={c.listen}
+        />
+        {screen.question && <StepAnswer question={screen.question} c={c} />}
+      </div>
+    ))
+}
+
+function StepAnswer({
+  question,
+  c,
+}: {
+  question: StepQuestion
+  c: ContentCopy
+}) {
+  const { text, english, picture, listen, options, answers, why } = question
+  return (
+    <>
+      <p className="font-medium">
+        {[picture, text].filter(Boolean).join(' ')}
+        {english && (
+          <span lang="en" className="block font-semibold">
+            {english}
+          </span>
+        )}
+      </p>
+      <AnswerKey
+        item={{
+          text,
+          listen,
+          options,
+          answers: answers.length > 0 ? answers : null,
+          correct: options.find((option) => option.right)?.key ?? null,
+        }}
+        c={c}
+      />
+      <p className="text-sm text-ink-soft">{why}</p>
+    </>
   )
 }
 
@@ -100,6 +157,7 @@ export function LessonPreview({
           <>
             <p className="text-ink-soft">{lesson.value.summary[language]}</p>
             <LessonBody sections={lesson.value.sections} language={language} />
+            <Steps screens={lesson.value.screens} c={c} />
             {(
               [
                 ['PRACTICE', c.lessons.practice],

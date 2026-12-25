@@ -23,6 +23,7 @@ import type {
   Skill,
 } from '../content.types'
 import { lessonSections } from '../lesson-content'
+import { lessonScreens } from '../lesson-steps'
 
 const status = (value: unknown): ContentStatus =>
   oneOf(value, [
@@ -93,6 +94,7 @@ const lesson = (value: unknown): Lesson => {
     ...lessonSummary(value),
     summary: { en: text(row.summary_en), vi: text(row.summary_vi) },
     sections: lessonSections(row.content_payload),
+    screens: lessonScreens(row.content_payload),
     exercises: list(row.activities).map(exercise),
   }
 }
