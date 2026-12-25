@@ -28,13 +28,10 @@ export function OpeningPage({
           onRetry={onRetry}
         />
       ) : (
-        <div role="status" className="space-y-2 text-ink-soft">
-          <p className="flex items-center justify-center gap-2.5">
-            <Spinner />
-            {c.opening}
-          </p>
-          {slow && <p className="text-sm">{c.waking}</p>}
-        </div>
+        <p role="status" className="flex items-center gap-2.5 text-ink-soft">
+          <Spinner />
+          {c.opening}
+        </p>
       )}
       {(failed || slow) && (
         <Button kind="soft" onClick={onSignOut}>

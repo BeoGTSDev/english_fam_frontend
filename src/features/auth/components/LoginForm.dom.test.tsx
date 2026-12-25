@@ -61,13 +61,13 @@ describe('LoginForm DOM loading and duplicate submit prevention', () => {
 
     // 3. Trong lúc pending, xác nhận:
     // - Nút hiển thị "Signing in…"
-    // - Có loading indicator phù hợp (.auth-spinner)
+    // - Có loading indicator phù hợp (nước dâng trong logo)
     // - Nút Sign in bị disabled
     // - Các control cần thiết bị disabled theo implementation hiện hành
     // - Form có aria-busy="true"
     expect(formElement.getAttribute('aria-busy')).toBe('true')
     expect(submitButton.textContent).toContain(englishLoginCopy.submitting)
-    expect(submitButton.querySelector('.auth-spinner')).not.toBeNull()
+    expect(formElement.querySelector('.auth-brand-logo svg')).not.toBeNull()
     expect(submitButton.disabled).toBe(true)
     expect(usernameInput.disabled).toBe(true)
     expect(passwordInput.disabled).toBe(true)
@@ -101,7 +101,7 @@ describe('LoginForm DOM loading and duplicate submit prevention', () => {
   })
 })
 
-it('explains a long wait while the free server starts', async () => {
+it('says nothing about the server during a long wait', async () => {
   vi.useFakeTimers()
   render(
     <LoginForm
@@ -115,7 +115,9 @@ it('explains a long wait while the free server starts', async () => {
   ] as const)
     fireEvent.change(screen.getByLabelText(label), { target: { value } })
   fireEvent.click(screen.getByRole('button', { name: englishLoginCopy.submit }))
-  expect(screen.queryByText(englishLoginCopy.waking)).toBeNull()
-  await act(() => vi.advanceTimersByTimeAsync(5000))
-  expect(screen.getByRole('status').textContent).toBe(englishLoginCopy.waking)
+  await act(() => vi.advanceTimersByTimeAsync(60_000))
+  expect(document.body.textContent).not.toMatch(/server/i)
+  expect(
+    screen.getByRole('button', { name: englishLoginCopy.submitting }),
+  ).toBeTruthy()
 })

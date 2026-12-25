@@ -2,7 +2,6 @@ import { type FormEvent, useState } from 'react'
 
 import type { SignInCredentials, SignInHandler } from '../auth.types'
 import type { LoginCopy } from '../login.copy'
-import { useSlow } from './useSlow'
 
 export interface LoginFieldErrors {
   username?: string
@@ -76,7 +75,6 @@ export function useLoginController({
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [keep, setKeep] = useState(false)
-  const isSlow = useSlow(isSubmitting)
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({})
   const [formError, setFormError] = useState<string>()
 
@@ -129,7 +127,6 @@ export function useLoginController({
   return {
     fieldErrors,
     formError,
-    isSlow,
     isSubmitting,
     keep,
     password,

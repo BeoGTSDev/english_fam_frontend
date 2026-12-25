@@ -169,8 +169,16 @@
   text-align: center;
 }
 
+/* While signing in, water rises and falls inside the logo. */
+.auth-form[aria-busy='true'] .auth-brand-logo {
+  color: var(--auth-primary);
+  background: color-mix(in srgb, var(--auth-primary) 25%, transparent);
+}
+
 .auth-brand-logo {
+  position: relative;
   display: block;
+  overflow: hidden;
   width: 56px;
   height: 56px;
   margin-bottom: 24px;
@@ -401,18 +409,6 @@
   outline-offset: 2px;
 }
 
-.auth-waiting {
-  margin: 0;
-  color: var(--auth-text-secondary);
-  font-size: 14px;
-  line-height: 20px;
-  text-align: center;
-}
-
-.auth-waiting:empty {
-  display: none;
-}
-
 .auth-submit {
   display: inline-flex;
   min-height: 52px;
@@ -439,21 +435,6 @@
 .auth-submit:disabled {
   cursor: wait;
   opacity: 0.72;
-}
-
-.auth-spinner {
-  width: 18px;
-  height: 18px;
-  border: 2px solid rgb(255 255 255 / 45%);
-  border-top-color: #fff;
-  border-radius: 999px;
-  animation: auth-spin 700ms linear infinite;
-}
-
-@keyframes auth-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 @media (max-width: 639px) {
@@ -500,9 +481,5 @@
   .auth-theme-toggle,
   .auth-language-toggle {
     transition: none;
-  }
-
-  .auth-spinner {
-    animation-duration: 1.5s;
   }
 }
