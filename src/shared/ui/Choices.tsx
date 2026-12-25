@@ -1,6 +1,9 @@
 import { isPicture } from '../question/answer'
 import { Icon } from './Icon'
 
+// A picture before the words, such as "🍎 quả táo", is drawn large enough for a child.
+const leadingPicture = /^(\p{Extended_Pictographic}\S*) (?=.)/u
+
 /**
  * The possible answers of one question. Once the right one is known, right
  * and wrong are shown by icon and color. Inside `.live` they also move a little.
@@ -61,7 +64,15 @@ export function Choices({
               lang={language}
               className={`min-w-0 grow whitespace-pre-wrap ${isPicture(option.text) ? 'text-4xl leading-tight' : ''}`}
             >
-              {option.text}
+              {option.text.split(leadingPicture).map((part, at) =>
+                at % 2 ? (
+                  <span key={at} className="mr-3 align-middle text-3xl">
+                    {part}
+                  </span>
+                ) : (
+                  part
+                ),
+              )}
             </span>
           </label>
         )

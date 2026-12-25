@@ -125,7 +125,7 @@ export function LessonRun({
   if (!planned)
     return (
       <Card className="space-y-4">
-        <p ref={top} tabIndex={-1} className="text-xl font-semibold">
+        <p ref={top} tabIndex={-1} className="text-xl font-semibold outline-none">
           {weak.length ? c.steps.weak : c.steps.strong}
         </p>
         {weak.length > 0 && (

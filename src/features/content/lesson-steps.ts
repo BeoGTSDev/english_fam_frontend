@@ -53,7 +53,7 @@ const question = (value: unknown): StepQuestion => {
 export function lessonScreens(payload: unknown): LessonScreen[] {
   const steps = texts(record(payload).steps).map(record)
   const { parent_vi } = record(payload)
-  const parent = parent_vi ? `Bố mẹ cùng học: ${text(parent_vi)}` : ''
+  const parent = parent_vi ? `Cho bố mẹ: ${text(parent_vi)}` : ''
   const model = steps.find((step) => step.type === 'model')
   const read = model?.form === 'text' ? list(model.lines).map(line) : []
   return steps.flatMap((row) => {
