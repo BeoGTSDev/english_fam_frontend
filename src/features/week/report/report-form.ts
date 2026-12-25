@@ -89,7 +89,6 @@ export const reportForm = (
         key: 'best',
         title: t('Tuần này em làm tốt nhất', 'What I did best this week'),
         kind: 'long',
-        required: true,
       },
       {
         key: 'hard',
@@ -227,7 +226,10 @@ export const startAnswers = (
           : section.key === 'goals' && goals.length
             ? goals.map((goal) => ({
                 ...empty,
-                task: [goal.task, goal.day].filter(Boolean).join(' · '),
+                task: [goal.task, goal.day]
+                  .filter(Boolean)
+                  .join(' · ')
+                  .slice(0, 200),
               }))
             : [empty],
       ]
@@ -246,10 +248,11 @@ export const valueText = (field: FormField, value: Value | undefined) => {
         ? name(String(value))
         : String(value)
 }
-export const isFilled = (line: Line) =>
-  Object.values(line).some((value) =>
-    Array.isArray(value) ? value.length > 0 : value !== null && value !== '',
-  )
+/** Whether anything is written or chosen in a line, or in all the answers. */
+export const isFilled = (value: unknown): boolean =>
+  typeof value === 'object' && value !== null
+    ? Object.values(value).some(isFilled)
+    : value !== null && value !== ''
 export const rowName = (
   section: Extract<FormSection, { kind: 'rows' }>,
   index: number,

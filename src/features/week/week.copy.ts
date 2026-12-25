@@ -81,6 +81,7 @@ const en = {
   handInAgain: 'Hand in again',
   handedIn: 'Your report has been handed in.',
   nothing: 'Write “{field}” or add the Word file first.',
+  nothingYet: 'Fill in one day or add the Word file first.',
   notStarted: 'Nothing has been written yet.',
   note: 'Comment from a parent',
   noteField: 'Your comment',
@@ -105,7 +106,7 @@ const en = {
       'This entry was changed in the meantime. Reload the page.',
     TIMETABLE_FULL: 'The timetable is full.',
     WEEKLY_REPORT_NOTED:
-      'A parent has already commented, so the report stays as it is.',
+      'This report already has a comment, so it stays as it is.',
     WEEKLY_REPORT_CLOSED: 'This week is closed.',
   } as Record<string, string>,
 }
@@ -191,6 +192,7 @@ const vi: WeekCopy = {
   handInAgain: 'Nộp lại',
   handedIn: 'Đã nộp báo cáo.',
   nothing: 'Hãy viết phần “{field}” hoặc thêm file Word trước nhé.',
+  nothingYet: 'Hãy điền ít nhất một ngày hoặc thêm file Word trước nhé.',
   notStarted: 'Chưa viết gì.',
   note: 'Nhận xét của phụ huynh',
   noteField: 'Nhận xét của bạn',
@@ -212,7 +214,7 @@ const vi: WeekCopy = {
     TIMETABLE_SLOT_OVERLAPS: 'Giờ này đã có việc khác.',
     TIMETABLE_SLOT_NOT_FOUND: 'Mục này vừa được thay đổi. Hãy tải lại trang.',
     TIMETABLE_FULL: 'Thời gian biểu đã đầy.',
-    WEEKLY_REPORT_NOTED: 'Phụ huynh đã nhận xét nên báo cáo giữ nguyên.',
+    WEEKLY_REPORT_NOTED: 'Báo cáo này đã có nhận xét nên giữ nguyên.',
     WEEKLY_REPORT_CLOSED: 'Tuần này đã đóng.',
   },
 }

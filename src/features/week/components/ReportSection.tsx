@@ -15,7 +15,12 @@ import {
   fieldClass,
   type Tone,
 } from '../../../shared/ui/ui'
-import { reportForm, startAnswers, type Answers } from '../report/report-form'
+import {
+  isFilled,
+  reportForm,
+  startAnswers,
+  type Answers,
+} from '../report/report-form'
 import { reportWord, weekNumbers } from '../report/report-word'
 import type { ReportStatus, Week, WeekApi } from '../week-api'
 import { weekProblem, type WeekCopy } from '../week.copy'
@@ -226,34 +231,49 @@ function Writing({
   const [problem, setProblem] = useState('')
   const picker = useRef<HTMLInputElement>(null)
   const command = useCommand((error) => weekProblem(error, c))
+  /** What the server refused; it is not sent again by itself. */
+  const [refused, setRefused] = useState<Answers | null>(null)
   const changed = answers !== saved
+  const running = useRef<Promise<unknown>>(Promise.resolve())
   const save = async (
     submit: boolean,
     file?: { name: string; content: string } | null,
   ) => {
     setProblem('')
-    const done = await command.run(
+    const sending = command.run(
       'report',
       [startsOn, answers, submit, file?.name],
       () => api.saveReport(startsOn, { answers, submit, file }),
       '',
     )
+    running.current = sending
+    const done = await sending
     if (done) setSaved(answers)
+    else setRefused(answers)
     return done
   }
-  /** For the timer and for leaving the page. */
-  const latest = useRef(() => {})
+  const draft = changed && !handedIn && answers !== refused
+  const latest = useRef({ save: () => {}, leave: () => {} })
   useEffect(() => {
-    latest.current = () => {
-      if (changed && !handedIn && !command.busy) void save(false)
+    latest.current = {
+      save: () => void save(false),
+      // After a save that still runs, so the newest text stays.
+      leave: () => {
+        if (draft)
+          void running.current.then(() =>
+            api
+              .saveReport(startsOn, { answers, submit: false })
+              .catch(() => {}),
+          )
+      },
     }
   })
   useEffect(() => {
-    if (!changed || handedIn || command.busy) return
-    const timer = setTimeout(() => latest.current(), 1500)
+    if (!draft || command.busy) return
+    const timer = setTimeout(() => latest.current.save(), 1500)
     return () => clearTimeout(timer)
-  }, [answers, changed, handedIn, command.busy])
-  useEffect(() => () => latest.current(), [])
+  }, [answers, draft, command.busy])
+  useEffect(() => () => latest.current.leave(), [])
   const addFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     event.target.value = ''
@@ -261,14 +281,20 @@ function Writing({
     if (!/\.docx$/i.test(file.name) || file.size > largestFile)
       return setProblem(c.wrongFile)
     const name = file.name.slice(-120)
+    await running.current
     if (await save(handedIn, { name, content: await base64(file) })) onChanged()
   }
   const required = sections.find(
     (section) => section.kind === 'long' && section.required,
-  )!
+  )
+  const says = required
+    ? Boolean(String(answers[required.key]).trim())
+    : isFilled(answers)
   const handIn = async () => {
-    if (!report.fileName && !String(answers[required.key]).trim())
-      return setProblem(c.nothing.replace('{field}', required.title))
+    if (!report.fileName && !says)
+      return setProblem(
+        required ? c.nothing.replace('{field}', required.title) : c.nothingYet,
+      )
     if (await save(true)) onChanged()
   }
   return (
@@ -289,7 +315,7 @@ function Writing({
                 >
                   {c.openFile}
                 </Button>
-                {(!handedIn || String(answers[required.key]).trim()) && (
+                {(!handedIn || says) && (
                   <Button
                     kind="softDanger"
                     disabled={command.busy}
@@ -319,7 +345,7 @@ function Writing({
                         ],
                         { type: wordType },
                       ),
-                      `${c.fileName}-${weekNumber(startsOn)}.docx`,
+                      `${c.fileName}-${weekNumber(startsOn)}-${week.name}.docx`,
                     )
                   }
                 >

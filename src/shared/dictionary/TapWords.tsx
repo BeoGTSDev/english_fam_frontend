@@ -18,15 +18,21 @@ export function TapWords({
   const parts = text.split(wordPattern)
   const words = parts.filter((_, index) => index % 2 === 1)
   const [active, setActive] = useState(0)
+  /** The word the arrow keys reached, said by a screen reader. */
+  const [spoken, setSpoken] = useState('')
   const press = (event: KeyboardEvent) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
-    if (step) setActive(Math.min(words.length - 1, Math.max(0, active + step)))
-    else if (event.key === 'Enter' || event.key === ' ') onWord(words, active)
+    if (step) {
+      const next = Math.min(words.length - 1, Math.max(0, active + step))
+      setActive(next)
+      setSpoken(words[next]!)
+    } else if (event.key === 'Enter' || event.key === ' ') onWord(words, active)
     else return
     event.preventDefault()
   }
   return (
     <span
+      role="group"
       tabIndex={0}
       className={`group rounded ${focusRing}`}
       onKeyDown={press}
@@ -51,6 +57,9 @@ export function TapWords({
           part
         )
       })}
+      <span className="sr-only" aria-live="polite">
+        {spoken}
+      </span>
     </span>
   )
 }
