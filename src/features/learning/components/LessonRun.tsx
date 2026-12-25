@@ -46,7 +46,8 @@ const choice = (id: string, question: StepQuestion): Choice => ({
   listen: question.listen,
   open:
     question.kind === 'say'
-      ? { kind: 'speak', words: question.english ?? question.answers[0]! }
+      ? // Without the English words the student says it from memory.
+        { kind: 'speak', words: question.english }
       : question.kind === 'type'
         ? { kind: 'write', exact: false }
         : null,
