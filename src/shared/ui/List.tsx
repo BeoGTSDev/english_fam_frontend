@@ -58,11 +58,14 @@ export function FirstFew<T>({
 export function Groups<T>({
   items,
   by,
+  action,
   children,
 }: {
   items: readonly T[]
   /** The heading an item belongs under. */
   by: (item: T) => string
+  /** Beside the heading; it gets one item of the group. */
+  action?: (item: T) => ReactNode
   children: (item: T) => ReactNode
 }) {
   const groups = new Map<string, T[]>()
@@ -70,9 +73,12 @@ export function Groups<T>({
     groups.set(by(item), [...(groups.get(by(item)) ?? []), item])
   return [...groups].map(([name, members]) => (
     <section key={name} className="space-y-2">
-      <h3 className="font-semibold text-ink-soft">
-        {name} · {members.length}
-      </h3>
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="font-semibold text-ink-soft">
+          {name} · {members.length}
+        </h3>
+        {action?.(members[0]!)}
+      </div>
       <List>{members.map(children)}</List>
     </section>
   ))
@@ -171,6 +177,36 @@ export function Row({
       {children && (
         <div className="px-[var(--row-x,1rem)] pb-4">{children}</div>
       )}
+    </li>
+  )
+}
+
+/** One line to tick. */
+export function CheckRow({
+  title,
+  note,
+  checked,
+  disabled,
+  onChange,
+}: Pick<RowProps, 'title' | 'note' | 'disabled'> & {
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
+  return (
+    <li>
+      <label className="flex min-h-14 cursor-pointer items-center gap-3 px-[var(--row-x,1rem)] py-2.5">
+        <input
+          type="checkbox"
+          className="size-5 shrink-0 accent-action"
+          checked={checked}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.checked)}
+        />
+        <span className="min-w-0">
+          <span className="block font-medium">{title}</span>
+          {note && <span className={`block ${small}`}>{note}</span>}
+        </span>
+      </label>
     </li>
   )
 }

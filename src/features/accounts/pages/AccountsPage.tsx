@@ -23,6 +23,7 @@ import type { Account, AccountRole, NewAccount } from '../accounts.types'
 import { createAccountsApi } from '../api/accounts-api'
 import { AccountReadyDialog } from '../components/AccountReadyDialog'
 import { CreateAccountDialog } from '../components/CreateAccountDialog'
+import { HouseholdDialog } from '../components/HouseholdDialog'
 import { Notices } from '../components/Notices'
 import { StatusBadge } from '../components/StatusBadge'
 import { useAccountActions } from '../components/useAccountActions'
@@ -103,13 +104,17 @@ export function AccountsPage({
   const [ready, setReady] = useState<NewAccount | null>(null)
   const [search, setSearch] = useState('')
   const [role, setRole] = useState<AccountRole | 'ALL'>('ALL')
-  const [showDeleted, setShowDeleted] = useState(false)
+  const [view, setView] = useState<'inUse' | 'households' | 'deleted'>('inUse')
+  const showDeleted = view === 'deleted'
+  /** The household that is open, or null for a new one. */
+  const [household, setHousehold] = useState<Account['household']>()
   const isDeleted = (item: Account) => item.account_status === 'DISABLED'
   const deletedCount = accounts.value?.filter(isDeleted).length ?? 0
   const shown = accounts.value
     ?.filter(
       (item) =>
         isDeleted(item) === showDeleted &&
+        (view !== 'households' || item.role !== 'ADMIN') &&
         (role === 'ALL' || item.role === role) &&
         plainText(`${item.display_name} ${item.email ?? ''}`).includes(
           plainText(search.trim()),
@@ -123,6 +128,12 @@ export function AccountsPage({
           'vi',
         ) || a.display_name.localeCompare(b.display_name, 'vi'),
     )
+  const ordered = roles.flatMap(
+    (kind) => shown?.filter((item) => item.role === kind) ?? [],
+  )
+  const homes = [
+    ...new Set(accounts.value?.flatMap((item) => item.household?.name ?? [])),
+  ].sort((a, b) => a.localeCompare(b, 'vi'))
   const sameName = (account: Account) =>
     shown!.filter((item) => item.display_name === account.display_name).length >
     1
@@ -150,10 +161,11 @@ export function AccountsPage({
             onClick={() => {
               command.clear()
               actions.clear()
-              setCreating(true)
+              if (view === 'households') setHousehold(null)
+              else setCreating(true)
             }}
           >
-            {c.create}
+            {view === 'households' ? c.createHousehold : c.create}
           </Button>
         }
       />
@@ -180,6 +192,19 @@ export function AccountsPage({
         />
       )}
       {actions.dialog}
+      {household !== undefined && (
+        <HouseholdDialog
+          api={api}
+          accounts={accounts.value ?? []}
+          household={household}
+          onDone={() => {
+            setHousehold(undefined)
+            accounts.reload()
+          }}
+          onClose={() => setHousehold(undefined)}
+          c={c}
+        />
+      )}
       {shown ? (
         <>
           <div className="grid grid-cols-[minmax(0,1fr)_9.5rem] gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
@@ -208,7 +233,7 @@ export function AccountsPage({
               onChange={setRole}
             />
           </div>
-          <div className="sm:max-w-md">
+          <div className="sm:max-w-lg">
             <Segmented
               hideLabel
               label={c.show}
@@ -217,10 +242,14 @@ export function AccountsPage({
                   value: 'inUse',
                   text: `${c.inUse} · ${accounts.value!.length - deletedCount}`,
                 },
+                {
+                  value: 'households',
+                  text: `${c.households} · ${homes.length}`,
+                },
                 { value: 'deleted', text: `${c.deleted} · ${deletedCount}` },
               ]}
-              value={showDeleted ? 'deleted' : 'inUse'}
-              onChange={(value) => setShowDeleted(value === 'deleted')}
+              value={view}
+              onChange={setView}
             />
           </div>
           {shown.length ? (
@@ -229,10 +258,28 @@ export function AccountsPage({
               className="space-y-5"
             >
               <Groups
-                items={roles.flatMap((kind) =>
-                  shown.filter((item) => item.role === kind),
-                )}
-                by={(account) => c[account.role]}
+                {...(view === 'households'
+                  ? {
+                      items: [...homes, undefined].flatMap((home) =>
+                        ordered.filter((item) => item.household?.name === home),
+                      ),
+                      by: (account: Account) =>
+                        account.household?.name ?? c.noHousehold,
+                      action: (account: Account) =>
+                        account.household && (
+                          <Button
+                            kind="soft"
+                            aria-label={`${c.edit}: ${account.household.name}`}
+                            onClick={() => setHousehold(account.household)}
+                          >
+                            {c.edit}
+                          </Button>
+                        ),
+                    }
+                  : {
+                      items: ordered,
+                      by: (account: Account) => c[account.role],
+                    })}
               >
                 {(account) => (
                   <AccountRow

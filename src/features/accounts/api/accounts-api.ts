@@ -53,6 +53,10 @@ const account = (value: unknown): Account => {
       oneOf<SchoolGrade>(grade, schoolGrades),
     ),
     closed_at: nullable(row.closed_at, text),
+    household: nullable(row.household_id ?? null, (id) => ({
+      id: text(id),
+      name: text(row.household_name),
+    })),
   }
 }
 const personal = (row: Record<string, unknown>): PersonalDetails => ({
@@ -73,6 +77,7 @@ const assignment = (value: unknown): Assignment => {
       relationship: oneOf(relationship, relationships),
       relationship_note: nullable(row.relationship_note, text),
     })),
+    sameHousehold: row.same_household === true,
   }
 }
 
@@ -235,6 +240,17 @@ export function createAccountsApi(request: AuthorizedApiRequest) {
       input: { guardian_id: string; student_id: string } & Relationship,
       key: string,
     ) => post('admin/guardian-assignments', input, key),
+    /** Everybody who lives there; nobody closes the household. */
+    saveHousehold: (
+      id: string | null,
+      input: { name: string; member_ids: string[] },
+      key: string,
+    ) =>
+      post(
+        `admin/households${id ? `/${encodeURIComponent(id)}` : ''}`,
+        input,
+        key,
+      ),
     relate: (assignmentId: string, input: Relationship, key: string) =>
       post(
         `admin/guardian-assignments/${encodeURIComponent(assignmentId)}/relationship`,

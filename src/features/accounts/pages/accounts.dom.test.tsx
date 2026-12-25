@@ -457,6 +457,45 @@ it('links a guardian with the relationship, changes it and unlinks', async () =>
   ])
 })
 
+it('puts people into a household and asks before somebody leaves', async () => {
+  const user = userEvent.setup()
+  let home: string[] = ['guardian', 'student']
+  const { request, posts } = server((path, init) => {
+    if (!init?.method)
+      return {
+        ...listed,
+        data: people.map((item) => ({
+          ...item,
+          household_id: home.includes(item.profile_id) ? 'home' : null,
+          household_name: 'Synthetic home',
+        })),
+      }
+    home = JSON.parse(init.body as string).member_ids
+    return { data: { household_id: 'home' } }
+  })
+  render(<AccountsPage request={request} locale="en" />)
+  await user.click(await screen.findByRole('radio', { name: /Households · 1/ }))
+  const group = screen.getByRole('heading', { name: 'Synthetic home · 2' })
+  expect(group).toBeTruthy()
+  expect(screen.queryByText('Synthetic admin')).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Edit: Synthetic home' }))
+  const dialog = within(screen.getByRole('dialog', { hidden: true }))
+  await user.click(dialog.getByLabelText('Synthetic guardian'))
+  await user.click(dialog.getByLabelText('Synthetic paused'))
+  await user.click(dialog.getByRole('button', { name: 'Save', hidden: true }))
+  expect(dialog.getByText(/Synthetic guardian will leave/)).toBeTruthy()
+  expect(posts()).toHaveLength(0)
+  await user.click(
+    dialog.getByRole('button', { name: 'Save anyway', hidden: true }),
+  )
+  await screen.findByRole('heading', { name: 'Synthetic home · 2' })
+  expect(posts()[0]![0]).toBe('admin/households/home')
+  expect(JSON.parse(posts()[0]![1]!.body as string)).toEqual({
+    name: 'Synthetic home',
+    member_ids: ['student', 'paused'],
+  })
+})
+
 it('fills in an address found on the map, or typed by hand', async () => {
   const place = {
     name: '1 Đường Mẫu',
