@@ -19,6 +19,7 @@ import {
   StudentWritingPage,
   WritingTaskPage,
 } from '../../features/writing'
+import { WeekPage } from '../../features/week'
 import { WordGamePage, WordPracticePage, WordsPage } from '../../features/words'
 import type { AppRole, AppRouteDefinition, RouteContext } from './route.types'
 
@@ -34,6 +35,7 @@ const AssessmentReviewPage = adminPage('AssessmentReviewPage')
 const ChangesPage = adminPage('ChangesPage')
 const CurriculumPage = adminPage('CurriculumPage')
 const OperationsPage = adminPage('OperationsPage')
+const WeeksPage = adminPage('WeeksPage')
 const PlacementQuestionsPage = adminPage('PlacementQuestionsPage')
 
 const profile = { en: 'My profile', vi: 'Hồ sơ của tôi' }
@@ -64,6 +66,14 @@ export const routes: readonly AppRouteDefinition[] = [
     icon: 'user',
     label: { en: 'Account', vi: 'Tài khoản' },
     render: (context) => <AccountPage {...context} />,
+  },
+  {
+    path: '/weeks',
+    role: 'ADMIN',
+    icon: 'calendar',
+    group: 'people',
+    label: { en: 'Weeks', vi: 'Tuần học' },
+    render: (context) => <WeeksPage {...context} />,
   },
   {
     path: '/questions',
@@ -180,6 +190,18 @@ export const routes: readonly AppRouteDefinition[] = [
     label: { en: 'Writing', vi: 'Viết' },
     render: (context) => <WritingTaskPage key={context.param} {...context} />,
   },
+  ...(['STUDENT', 'ADMIN', 'GUARDIAN'] as const).map((role) => ({
+    path: '/week',
+    parent: { STUDENT: undefined, ADMIN: '/weeks', GUARDIAN: '/students' }[
+      role
+    ],
+    role,
+    icon: 'calendar' as const,
+    label: { en: 'My week', vi: 'Tuần của tôi' },
+    render: (context: RouteContext) => (
+      <WeekPage key={context.param} {...context} role={role} />
+    ),
+  })),
   {
     path: '/progress',
     role: 'STUDENT',

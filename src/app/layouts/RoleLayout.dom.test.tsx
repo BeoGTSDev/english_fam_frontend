@@ -46,6 +46,7 @@ it('moves between Admin pages, marks the current one and moves focus', async () 
   ).toEqual([
     '#/dashboard',
     '#/accounts',
+    '#/weeks',
     '#/questions',
     '#/lessons',
     '#/curriculum',
@@ -64,7 +65,15 @@ it('moves between Admin pages, marks the current one and moves focus', async () 
 it.each([
   [
     'STUDENT',
-    ['#/home', '#/path', '#/review', '#/words', '#/writing', '#/progress'],
+    [
+      '#/home',
+      '#/path',
+      '#/review',
+      '#/words',
+      '#/writing',
+      '#/week',
+      '#/progress',
+    ],
   ],
   ['GUARDIAN', ['#/students', '#/marking']],
 ] as const)('shows %s only its own pages', (role, own) => {

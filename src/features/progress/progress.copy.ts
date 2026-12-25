@@ -39,6 +39,8 @@ const en = {
     title: 'Study reminder',
     off: 'Off',
     each: (time: string) => `Every day at ${time}`,
+    timetable: '10 minutes before each English time',
+    notHere: 'This device does not ring yet. Press here, then Save.',
     blocked:
       'Notifications are turned off for EnglishFam. Allow them in the settings of this device, then try again.',
     failed: 'This could not be saved. Please try again.',
@@ -161,6 +163,9 @@ const en = {
     today: 'Studied today',
     yesterday: 'Studied yesterday',
     never: 'Has not studied yet',
+    week: 'Timetable and weekly report',
+    readReport: (name: string) => `Weekly report from ${name}`,
+    readReportText: 'Waiting for your comment',
     alertCount: (count: number) =>
       count === 1 ? '1 thing to notice' : `${count} things to notice`,
     alerts: 'Worth noticing',
@@ -258,6 +263,8 @@ const vi: typeof en = {
     title: 'Nhắc học',
     off: 'Tắt',
     each: (time: string) => `Mỗi ngày lúc ${time}`,
+    timetable: 'Trước mỗi giờ học tiếng Anh 10 phút',
+    notHere: 'Máy này chưa reo. Bấm vào đây rồi bấm Lưu.',
     blocked:
       'Thông báo của EnglishFam đang bị tắt. Bạn cho phép trong phần cài đặt của máy rồi thử lại nhé.',
     failed: 'Chưa lưu được. Vui lòng thử lại.',
@@ -375,6 +382,9 @@ const vi: typeof en = {
     today: 'Học hôm nay',
     yesterday: 'Học hôm qua',
     never: 'Chưa học lần nào',
+    week: 'Thời gian biểu và báo cáo tuần',
+    readReport: (name: string) => `Báo cáo tuần của ${name}`,
+    readReportText: 'Đang chờ bạn nhận xét',
     alertCount: (count: number) => `${count} điều cần để ý`,
     alerts: 'Điều cần để ý',
     noAlerts: 'Chưa có bài học nào cần bạn giúp.',

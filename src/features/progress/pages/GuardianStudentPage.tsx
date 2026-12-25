@@ -4,7 +4,7 @@ import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import { gradeName } from '../../../shared/i18n/school-grade'
 import { Icon } from '../../../shared/ui/Icon'
-import { FirstFew } from '../../../shared/ui/List'
+import { FirstFew, List, Row } from '../../../shared/ui/List'
 import {
   BackLink,
   Card,
@@ -102,6 +102,13 @@ export function GuardianStudentPage({
           intro={`${overview.grade ? gradeName(overview.grade, language) : g.noGrade} · ${g.steps[overview.nextStep]}`}
         />
       </div>
+      <List>
+        <Row
+          href={`#/week/${encodeURIComponent(param)}`}
+          lead={<Icon name="calendar" className="size-5 text-action" />}
+          title={g.week}
+        />
+      </List>
       <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr] lg:gap-8">
         <div className="min-w-0 space-y-6">
           <section className="space-y-3">

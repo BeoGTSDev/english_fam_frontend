@@ -10,6 +10,9 @@ afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
 })
+/** SHA-256 of the address that the device gets below. */
+const fingerprint =
+  '7367838ac2d3fe156878a6083fd29a3121f4d31fe7553a4946cd2ac25a7b042c'
 const words = {
   edit: 'Change',
   add: 'Add',
@@ -28,7 +31,14 @@ const show = (saved: string | null = null) => {
       sent.push(body)
       time = body.time
     }
-    return { data: { time, public_key: 'key' } }
+    const { endpoint } = (sent.at(-1) ?? {}) as { endpoint?: string }
+    return {
+      data: {
+        time,
+        devices: endpoint ? [fingerprint] : ['another'],
+        public_key: 'key',
+      },
+    }
   })
   render(
     <EditRows words={words}>
@@ -45,12 +55,17 @@ const show = (saved: string | null = null) => {
 const device = (permission: NotificationPermission) => {
   vi.stubGlobal('PushManager', class {})
   vi.stubGlobal('Notification', { requestPermission: async () => permission })
-  const subscribe = vi.fn(async () => ({ endpoint: 'https://push.test/a' }))
+  let subscription: { endpoint: string } | null = null
+  const subscribe = vi.fn(
+    async () => (subscription = { endpoint: 'https://push.test/a' }),
+  )
   vi.stubGlobal(
     'navigator',
     Object.assign(Object.create(navigator), {
       serviceWorker: {
-        getRegistration: async () => ({ pushManager: { subscribe } }),
+        getRegistration: async () => ({
+          pushManager: { subscribe, getSubscription: async () => subscription },
+        }),
       },
     }),
   )
@@ -67,6 +82,7 @@ it('is off until a time is saved, and can be turned off again', async () => {
   expect(sent).toEqual([])
   await user.click(screen.getByRole('button', { name: 'Save' }))
   await screen.findByText('Every day at 19:00')
+  expect(screen.queryByText(/does not ring yet/)).toBeNull()
   expect(subscribe).toHaveBeenCalledWith({
     userVisibleOnly: true,
     applicationServerKey: 'key',
@@ -77,7 +93,11 @@ it('is off until a time is saved, and can be turned off again', async () => {
   await user.click(screen.getByRole('button', { name: 'Save' }))
   await screen.findByText('Off')
   expect(sent).toEqual([
-    { time: '19:00', endpoint: 'https://push.test/a' },
+    {
+      time: '19:00',
+      follow_timetable: false,
+      endpoint: 'https://push.test/a',
+    },
     { time: null },
   ])
 })
@@ -111,4 +131,10 @@ it('can be turned off on a device that cannot show reminders', async () => {
   expect(screen.getByRole('combobox').textContent).toContain('Off')
   await user.click(screen.getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(sent).toEqual([{ time: null }]))
+})
+
+it('says when only another device rings', async () => {
+  device('granted')
+  show('19:00')
+  await screen.findByText(/This device does not ring yet/)
 })
