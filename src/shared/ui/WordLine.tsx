@@ -1,16 +1,23 @@
-import { Speak } from '../../../shared/ui/Speak'
-import type { WordsCopy } from '../words.copy'
-import type { Word } from '../words.types'
+import { Speak } from './Speak'
+
+export interface Word {
+  id: string
+  word: string
+  meaning: string
+  example: string
+  picture: string | null
+}
 
 /** A word with its picture, meaning and sound; the example is optional. */
 export function WordLine({
   word,
   example = false,
-  c,
+  listen,
 }: {
   word: Word
   example?: boolean
-  c: WordsCopy
+  /** Names the button that reads it aloud. */
+  listen: string
 }) {
   return (
     <li className="flex items-center gap-3 px-[var(--row-x,1rem)] py-2.5">
@@ -45,7 +52,7 @@ export function WordLine({
       </span>
       <Speak
         text={example ? `${word.word}. ${word.example}` : word.word}
-        label={c.listen}
+        label={listen}
       />
     </li>
   )

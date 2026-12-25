@@ -1,5 +1,15 @@
 import type { SchoolGrade } from '../../shared/i18n/school-grade'
 
+/** With the address when somebody else in the list has the same name. */
+export const distinctName = (
+  person: { display_name: string; email: string | null },
+  all: readonly { display_name: string }[],
+) =>
+  person.email &&
+  all.filter((item) => item.display_name === person.display_name).length > 1
+    ? `${person.display_name} · ${person.email}`
+    : person.display_name
+
 export type AccountRole = 'ADMIN' | 'STUDENT' | 'GUARDIAN'
 export type AccountStatus = 'ACTIVE' | 'SUSPENDED' | 'DISABLED'
 export type PlacementState =
@@ -19,6 +29,8 @@ export interface Account {
   school_grade: SchoolGrade | null
   /** When a deleted account was deleted. */
   closed_at: string | null
+  /** Parents and children of one home; null outside of one. */
+  household: { id: string; name: string } | null
 }
 
 export type AccountLocale = 'vi-VN' | 'en-US'
@@ -99,6 +111,8 @@ export interface Assignment {
   assignment_status: 'ACTIVE' | 'REVOKED'
   /** Null until an administrator chooses it. */
   relation: Relationship | null
+  /** Their household keeps this link. */
+  sameHousehold: boolean
 }
 
 export interface NewAccount {

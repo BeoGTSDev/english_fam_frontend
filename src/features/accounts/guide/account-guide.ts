@@ -1,3 +1,4 @@
+import { download } from '../../../shared/ui/download'
 import logo from '../../../shared/assets/englishfam-logo.png'
 import type { NewAccount } from '../accounts.types'
 import { guideSections, type GuidePicture } from './guide-content'
@@ -300,9 +301,5 @@ export async function createAccountGuide(
 
 export async function downloadAccountGuide(account: GuideAccount) {
   const blob = await createAccountGuide(account, window.location.origin)
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(blob)
-  link.download = `EnglishFam-${account.email.split('@')[0]}.pdf`
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
+  download(blob, `EnglishFam-${account.email.split('@')[0]}.pdf`)
 }

@@ -6,7 +6,7 @@ import { useLoad } from '../../../shared/hooks/useLoad'
 import { dayOf, languageOf } from '../../../shared/i18n/language'
 import { Dialog } from '../../../shared/ui/Dialog'
 import { Icon } from '../../../shared/ui/Icon'
-import { FirstFew, List, Row } from '../../../shared/ui/List'
+import { CheckRow, FirstFew, List, Row } from '../../../shared/ui/List'
 import { Select } from '../../../shared/ui/Select'
 import {
   Alert,
@@ -340,46 +340,57 @@ function ChooseLessons({
             <FirstFew items={items} few={10} more={c.more}>
               {(shown) => (
                 <List plain>
-                  {shown.map((item) => (
-                    <li key={item.lessonId}>
-                      <label
-                        className={`flex min-h-14 items-center gap-3 px-3 py-2.5 ${item.locked ? 'text-ink-soft' : 'cursor-pointer'}`}
-                      >
-                        {item.locked ? (
-                          <Icon name="lock" className="size-5 shrink-0" />
-                        ) : (
-                          <input
-                            type="checkbox"
-                            className="size-5 shrink-0 accent-action"
-                            checked={chosen.includes(item.lessonId)}
-                            disabled={
-                              chosen.length === 20 &&
-                              !chosen.includes(item.lessonId)
-                            }
-                            onChange={(event) =>
-                              setChosen(
-                                event.target.checked
-                                  ? [...chosen, item.lessonId]
-                                  : chosen.filter((id) => id !== item.lessonId),
-                              )
-                            }
+                  {shown.map((item) => {
+                    const title = item.title[languageOf(locale)]
+                    const due =
+                      item.dueOn &&
+                      ` · ${dueText({ dueOn: item.dueOn, late: item.dueOn < dayAhead(0) }, locale, c)}`
+                    return item.locked ? (
+                      <Row
+                        key={item.lessonId}
+                        lead={
+                          <Icon
+                            name="lock"
+                            className="size-5 shrink-0 text-ink-soft"
                           />
-                        )}
-                        <span className="min-w-0">
-                          <span
-                            className={`block ${item.locked ? '' : 'font-medium'}`}
-                          >
-                            {item.title[languageOf(locale)]}
+                        }
+                        title={
+                          <span className="font-normal text-ink-soft">
+                            {title}
                           </span>
-                          <span className="block text-sm text-ink-soft">
-                            {item.locked ? h.locked : lessonFacts(item, c)}
-                            {item.dueOn &&
-                              ` · ${dueText({ dueOn: item.dueOn, late: item.dueOn < dayAhead(0) }, locale, c)}`}
-                          </span>
-                        </span>
-                      </label>
-                    </li>
-                  ))}
+                        }
+                        note={
+                          <>
+                            {h.locked}
+                            {due}
+                          </>
+                        }
+                      />
+                    ) : (
+                      <CheckRow
+                        key={item.lessonId}
+                        title={title}
+                        note={
+                          <>
+                            {lessonFacts(item, c)}
+                            {due}
+                          </>
+                        }
+                        checked={chosen.includes(item.lessonId)}
+                        disabled={
+                          chosen.length === 20 &&
+                          !chosen.includes(item.lessonId)
+                        }
+                        onChange={(checked) =>
+                          setChosen(
+                            checked
+                              ? [...chosen, item.lessonId]
+                              : chosen.filter((id) => id !== item.lessonId),
+                          )
+                        }
+                      />
+                    )
+                  })}
                 </List>
               )}
             </FirstFew>

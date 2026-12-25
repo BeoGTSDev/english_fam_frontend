@@ -14,13 +14,15 @@ import {
   LoadFailed,
 } from '../../../shared/ui/ui'
 import { errorMessage, type AccountsCopy } from '../accounts.copy'
-import type {
-  Account,
-  AccountWithDetails,
-  Assignment,
-  Relationship,
+import {
+  distinctName,
+  type Account,
+  type AccountWithDetails,
+  type Assignment,
+  type Relationship,
 } from '../accounts.types'
 import type { AccountsApi } from '../api/accounts-api'
+import { HouseholdDialog } from './HouseholdDialog'
 import { RelationField, type ChosenRelation } from './PersonFields'
 
 const relationRow = (item: Assignment) => `relation-${item.assignment_id}`
@@ -68,7 +70,7 @@ function LinkForm({
           placeholder="—"
           options={people.map((item) => ({
             value: item.profile_id,
-            text: item.display_name,
+            text: distinctName(item, people),
           }))}
           value={person}
           onChange={setPerson}
@@ -149,8 +151,40 @@ export function LinkedPeople({
     setAsking('')
     onChanged()
   }
+  const [household, setHousehold] = useState(false)
   return (
     <>
+      <Row
+        detail
+        title={c.household}
+        note={
+          account.household?.name ?? (
+            <span className="font-normal text-ink-soft">{c.noHousehold}</span>
+          )
+        }
+        label={`${account.household ? c.edit : c.choose}: ${c.household}`}
+        disabled={Boolean(asking) || !people.value}
+        onClick={
+          account.account_status === 'DISABLED'
+            ? undefined
+            : () => setHousehold(true)
+        }
+      />
+      {household && (
+        <HouseholdDialog
+          api={api}
+          accounts={people.value ?? []}
+          household={account.household}
+          first={account.household ? undefined : account.profile_id}
+          onDone={() => {
+            setHousehold(false)
+            people.reload()
+            onChanged()
+          }}
+          onClose={() => setHousehold(false)}
+          c={c}
+        />
+      )}
       {account.assignments.map((item) => (
         <Row
           key={item.assignment_id}
@@ -208,14 +242,16 @@ export function LinkedPeople({
                       setAsking('')
                   }}
                   other={
-                    <Button
-                      kind="softDanger"
-                      disabled={command.busy}
-                      aria-label={`${c.unlink}: ${other(item).name}`}
-                      onClick={() => setAsking(item.assignment_id)}
-                    >
-                      {c.unlink}
-                    </Button>
+                    !item.sameHousehold && (
+                      <Button
+                        kind="softDanger"
+                        disabled={command.busy}
+                        aria-label={`${c.unlink}: ${other(item).name}`}
+                        onClick={() => setAsking(item.assignment_id)}
+                      >
+                        {c.unlink}
+                      </Button>
+                    )
                   }
                   c={c}
                 />

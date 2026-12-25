@@ -132,6 +132,7 @@ export const overview = (value: unknown): Overview => {
     activity: activity(row.activity),
     rewards: rewards(row.rewards),
     wordsDue: count(row.words_due),
+    reportDue: nullable(row.report_due, text),
     lessons: {
       completed: count(lessons.completed),
       available: count(lessons.available),
@@ -237,6 +238,7 @@ const assigned = (value: unknown): AssignedStudent => {
     alertCount: count(row.alert_count) + count(row.failed_quiz_count),
     homework: count(row.open_homework_count),
     overdueHomework: count(row.overdue_homework_count),
+    reportToRead: nullable(row.report_to_read, text),
   }
 }
 const lesson = (row: Record<string, unknown>) => ({
@@ -370,12 +372,19 @@ export function createProgressApi(
       )
       return {
         time: nullable(row.time, text),
+        followTimetable: row.follow_timetable === true,
+        /** Fingerprints of the devices that ring. */
+        devices: list(row.devices ?? []).map(text),
         publicKey: text(row.public_key),
       }
     },
     /** A time and the address of this device, or null to stop every reminder. */
     setReminder: async (
-      reminder: { time: string; endpoint: string } | null,
+      reminder: {
+        time: string
+        follow_timetable: boolean
+        endpoint: string
+      } | null,
     ) => {
       await request('student/reminder', {
         method: 'POST',

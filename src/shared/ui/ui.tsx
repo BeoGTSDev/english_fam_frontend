@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -93,6 +94,11 @@ export function Field({
   children: ReactNode
 }) {
   const [problem, setProblem] = useState('')
+  const wrongInput = useRef<HTMLInputElement>(null)
+  // The page may have filled it in itself, such as an address from a name.
+  useEffect(() => {
+    if (problem && wrongInput.current?.validity.valid) setProblem('')
+  })
   return (
     <div
       className="text-sm"
@@ -100,6 +106,7 @@ export function Field({
         // The browser's own bubble is in its own language and look.
         event.preventDefault()
         const input = event.target as HTMLInputElement
+        wrongInput.current = input
         const c =
           wrong[languageOf(input.closest<HTMLElement>('[lang]')?.lang ?? '')]
         setProblem(
@@ -211,7 +218,7 @@ export function PageHeader({
   return (
     <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2 [a+&]:min-h-0">
       <div className="max-w-2xl">
-        <h2 className="text-xl font-bold tracking-tight sm:text-3xl">
+        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
           {title}
         </h2>
         {intro && <p className="mt-2 text-ink-soft">{intro}</p>}

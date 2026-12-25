@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
+import { useTapWords } from '../../../shared/dictionary/useTapWords'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import {
@@ -38,6 +39,7 @@ export function WritingTaskPage({
     ),
   )
   const [changed, setChanged] = useState<TaskDetail | null>(null)
+  const words = useTapWords(request, locale)
   const [again, setAgain] = useState(false)
   const detail =
     changed?.task.id === loaded.value?.task.id
@@ -72,6 +74,7 @@ export function WritingTaskPage({
               brief={!writing}
               task={detail.task}
               language={language}
+              english={words.english}
               c={c}
             />
           </Card>
@@ -131,6 +134,7 @@ export function WritingTaskPage({
               )}
             </Card>
           )}
+          {words.panel}
         </>
       )}
     </div>

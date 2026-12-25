@@ -4,11 +4,10 @@ import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import { gradeName } from '../../../shared/i18n/school-grade'
 import { Icon } from '../../../shared/ui/Icon'
-import { FirstFew } from '../../../shared/ui/List'
+import { FirstFew, List, Row } from '../../../shared/ui/List'
 import {
   BackLink,
   Card,
-  givenName,
   LoadFailed,
   Loading,
   PageHeader,
@@ -79,19 +78,24 @@ export function GuardianStudentPage({
       .sort((a, b) => a.at.localeCompare(b.at))
       .map((quiz) => [quiz.title.en, quiz]),
   )
+  const failed = [...lastTries.values()]
+    .filter(
+      (quiz) => !quiz.passed && Date.parse(quiz.at) > Date.now() - 7 * 864e5,
+    )
+    .map((quiz) => quiz.title[language])
   const notes = [
     ...alerts.map((alert) => ({
       warning: alert.warning,
-      text: `${g.alert[alert.code](alert.days ?? alert.count ?? 0)}${alert.skills.length ? ` ${alert.skills.map((skill) => skill[language]).join(', ')}.` : ''}`,
+      text: `${g.alert[alert.code](alert.days ?? alert.count ?? 0)}${alert.skills.length ? ` ${g.some(alert.skills.map((skill) => skill[language]))}.` : ''}`,
     })),
-    ...[...lastTries.values()]
-      .filter(
-        (quiz) => !quiz.passed && Date.parse(quiz.at) > Date.now() - 7 * 864e5,
-      )
-      .map((quiz) => ({
-        warning: true,
-        text: g.failedTest(quiz.title[language], givenName(overview.name)),
-      })),
+    ...(failed.length
+      ? [
+          {
+            warning: true,
+            text: `${g.failedTests(failed.length)} ${g.some(failed)}`,
+          },
+        ]
+      : []),
   ]
   return (
     <div className="space-y-6">
@@ -102,6 +106,13 @@ export function GuardianStudentPage({
           intro={`${overview.grade ? gradeName(overview.grade, language) : g.noGrade} · ${g.steps[overview.nextStep]}`}
         />
       </div>
+      <List>
+        <Row
+          href={`#/week/${encodeURIComponent(param)}`}
+          lead={<Icon name="calendar" className="size-5 text-action" />}
+          title={g.week}
+        />
+      </List>
       <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr] lg:gap-8">
         <div className="min-w-0 space-y-6">
           <section className="space-y-3">
@@ -114,20 +125,20 @@ export function GuardianStudentPage({
             ) : (
               <FirstFew items={notes} few={3} more={c.more}>
                 {(shown) => (
-                  <ul className="space-y-2">
+                  <List>
                     {shown.map((note) => (
-                      <li
+                      <Row
                         key={note.text}
-                        className={`flex items-start gap-3 rounded-2xl px-4 py-3 ${note.warning ? 'bg-warning-soft' : 'bg-brand-subtle'}`}
-                      >
-                        <Icon
-                          name="alert"
-                          className={`mt-0.5 size-5 ${note.warning ? 'text-warning' : 'text-action'}`}
-                        />
-                        <p>{note.text}</p>
-                      </li>
+                        lead={
+                          <Icon
+                            name="alert"
+                            className={`size-5 shrink-0 ${note.warning ? 'text-warning' : 'text-action'}`}
+                          />
+                        }
+                        title={note.text}
+                      />
                     ))}
-                  </ul>
+                  </List>
                 )}
               </FirstFew>
             )}
@@ -144,10 +155,10 @@ export function GuardianStudentPage({
           <ResultsSection results={results} locale={locale} c={c} />
           <BadgesSection badges={progress.rewards.badges} earnedOnly c={c} />
           <AbilitySection ability={ability} c={c} />
+          <SkillsSection folded progress={progress} language={language} c={c} />
+          <CoverageSection coverage={coverage} language={language} c={c} />
         </div>
       </div>
-      <SkillsSection folded progress={progress} language={language} c={c} />
-      <CoverageSection coverage={coverage} language={language} c={c} />
     </div>
   )
 }

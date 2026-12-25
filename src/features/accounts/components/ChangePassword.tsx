@@ -31,10 +31,12 @@ function PasswordForm({
 }: Props & { onSaved: (text: string) => void }) {
   const command = useCommand((error) => errorMessage(error, c))
   const [visible, setVisible] = useState(false)
+  const [problem, setProblem] = useState('')
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const type = visible ? 'text' : 'password'
   const save = async () => {
+    if (current === next) return setProblem(c.samePassword)
     const input = { current_password: current, new_password: next }
     const done = await command.run(
       'password',
@@ -47,7 +49,7 @@ function PasswordForm({
   return (
     <RowForm
       busy={command.busy}
-      error={command.error}
+      error={problem || command.error}
       onSubmit={() => void save()}
     >
       <Field label={c.yourPassword}>
@@ -58,7 +60,11 @@ function PasswordForm({
           maxLength={256}
           autoComplete="current-password"
           value={current}
-          onChange={(event) => setCurrent(event.target.value)}
+          onChange={(event) => {
+            setProblem('')
+            command.clear()
+            setCurrent(event.target.value)
+          }}
         />
       </Field>
       <Field
@@ -75,7 +81,11 @@ function PasswordForm({
           maxLength={256}
           autoComplete="new-password"
           value={next}
-          onChange={(event) => setNext(event.target.value)}
+          onChange={(event) => {
+            setProblem('')
+            command.clear()
+            setNext(event.target.value)
+          }}
         />
       </Field>
       <Button

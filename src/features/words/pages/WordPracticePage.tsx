@@ -12,9 +12,9 @@ import {
   Loading,
   PageHeader,
 } from '../../../shared/ui/ui'
+import { WordLine } from '../../../shared/ui/WordLine'
 import { learningCopy, QuestionRun } from '../../learning'
 import { createWordsApi } from '../api/words-api'
-import { WordLine } from '../components/WordLine'
 import { feedbackOf, questionOf } from '../word-questions'
 import { wordsCopy } from '../words.copy'
 
@@ -55,7 +55,7 @@ export function WordPracticePage({
           <PageHeader title={c.newWords} intro={c.newText} />
           <List>
             {fresh.map((card) => (
-              <WordLine key={card.id} word={card} example c={c} />
+              <WordLine key={card.id} word={card} example listen={c.listen} />
             ))}
           </List>
           <Button

@@ -3,11 +3,13 @@ import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { dayFormat, languageOf } from '../../../shared/i18n/language'
 import { gradeName } from '../../../shared/i18n/school-grade'
+import { Icon } from '../../../shared/ui/Icon'
 import { List, Row } from '../../../shared/ui/List'
 import {
   Avatar,
   Badge,
   EmptyState,
+  givenName,
   LoadFailed,
   Loading,
 } from '../../../shared/ui/ui'
@@ -49,6 +51,22 @@ export function GuardianStudentsPage({
     <div className="space-y-5">
       <Welcome hello={g.hello} name={displayName} locale={locale} />
       <WaitingToMark request={request} locale={locale} />
+      {students.value?.some((student) => student.reportToRead) && (
+        <List>
+          {students.value.map(
+            (student) =>
+              student.reportToRead && (
+                <Row
+                  key={student.id}
+                  href={`#/week/${student.id}/report/${student.reportToRead}`}
+                  lead={<Icon name="calendar" className="size-5 text-action" />}
+                  title={g.readReport(givenName(student.name))}
+                  note={g.readReportText}
+                />
+              ),
+          )}
+        </List>
+      )}
       <section className="space-y-3">
         <h3 className="text-lg font-semibold">{g.list}</h3>
         {students.failed ? (
@@ -82,6 +100,13 @@ export function GuardianStudentsPage({
                       ...(student.nextStep === 'LEARN'
                         ? []
                         : [g.steps[student.nextStep]]),
+                      ...(student.homework > student.overdueHomework
+                        ? [
+                            c.homework.open(
+                              student.homework - student.overdueHomework,
+                            ),
+                          ]
+                        : []),
                     ].join(' · ')}
                     <span className="block">
                       {[
@@ -89,13 +114,6 @@ export function GuardianStudentsPage({
                         ...(student.streak ? [c.streak(student.streak)] : []),
                       ].join(' · ')}
                     </span>
-                    {student.homework > student.overdueHomework && (
-                      <span className="block">
-                        {c.homework.open(
-                          student.homework - student.overdueHomework,
-                        )}
-                      </span>
-                    )}
                     <span className="flex flex-wrap gap-x-3">
                       {student.overdueHomework > 0 && (
                         <Badge plain tone="warning">
@@ -104,7 +122,7 @@ export function GuardianStudentsPage({
                       )}
                       {student.alertCount > 0 && (
                         <Badge plain tone="warning">
-                          {g.alertCount(student.alertCount)}
+                          {g.hasAlerts}
                         </Badge>
                       )}
                     </span>

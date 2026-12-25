@@ -4,13 +4,19 @@ import { useLoad } from '../../../shared/hooks/useLoad'
 import { halfHours } from '../../../shared/i18n/half-hours'
 import { EditRow, FieldRow, useOpenRow } from '../../../shared/ui/EditRow'
 import { Row } from '../../../shared/ui/List'
-import { pushAddress, PushRefused, pushSupport } from '../../../shared/ui/push'
+import {
+  pushAddress,
+  pushFingerprint,
+  PushRefused,
+  pushSupport,
+} from '../../../shared/ui/push'
 import { Select } from '../../../shared/ui/Select'
 import { Button } from '../../../shared/ui/ui'
 import { createProgressApi } from '../api/progress-api'
 import { progressCopy } from '../progress.copy'
 
 const off = 'off'
+const timetable = 'timetable'
 
 /** The daily reminder in the student's own profile. */
 export function ReminderRow({
@@ -26,7 +32,13 @@ export function ReminderRow({
   const reminder = useLoad(
     'reminder',
     useCallback(
-      (signal: AbortSignal) => createProgressApi(request, signal).reminder(),
+      async (signal: AbortSignal) => {
+        const [saved, own] = await Promise.all([
+          createProgressApi(request, signal).reminder(),
+          pushFingerprint().catch(() => null),
+        ])
+        return { ...saved, here: own !== null && saved.devices.includes(own) }
+      },
       [request],
     ),
   )
@@ -45,9 +57,19 @@ export function ReminderRow({
         }
       />
     )
-  const { time, publicKey } = reminder.value
-  const value = time ? c.each(time) : c.off
+  const { time, followTimetable, publicKey, here } = reminder.value
   const support = pushSupport()
+  const chosen = followTimetable ? c.timetable : time && c.each(time)
+  const value = chosen ? (
+    <>
+      {chosen}
+      {support === 'yes' && !here && (
+        <span className="block text-sm text-warning">{c.notHere}</span>
+      )}
+    </>
+  ) : (
+    c.off
+  )
   // A device that cannot show reminders can still turn them off.
   if (support !== 'yes' && !time)
     return (
@@ -66,14 +88,24 @@ export function ReminderRow({
     <FieldRow
       label={c.title}
       value={value}
-      start={support === 'yes' ? (time ?? '19:00') : off}
+      start={
+        support !== 'yes'
+          ? off
+          : followTimetable
+            ? timetable
+            : (time ?? '19:00')
+      }
       // Saving the same time again adds this device.
       always
       save={async (next) => {
         await api.setReminder(
           next === off
             ? null
-            : { time: next, endpoint: await pushAddress(publicKey) },
+            : {
+                time: next === timetable ? (time ?? '19:00') : next,
+                follow_timetable: next === timetable,
+                endpoint: await pushAddress(publicKey),
+              },
         )
         reminder.reload()
       }}
@@ -87,9 +119,14 @@ export function ReminderRow({
           label={c.title}
           options={[
             { value: off, text: c.off },
-            ...(support === 'yes' ? halfHours.slice(10, 47) : []).map(
-              (hour) => ({ value: hour, text: c.each(hour) }),
-            ),
+            ...(support === 'yes'
+              ? [
+                  { value: timetable, text: c.timetable },
+                  ...halfHours
+                    .slice(10, 47)
+                    .map((hour) => ({ value: hour, text: c.each(hour) })),
+                ]
+              : []),
           ]}
           value={next}
           onChange={onChange}

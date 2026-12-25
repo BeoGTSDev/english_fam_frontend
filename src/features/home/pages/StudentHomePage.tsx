@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
+import { addDays, shortDate } from '../../../shared/i18n/week'
 import { FirstFew, List, Row } from '../../../shared/ui/List'
 import { StartCard } from '../../../shared/ui/StartCard'
 import { Alert, EmptyState, LoadFailed, Loading } from '../../../shared/ui/ui'
@@ -57,6 +58,8 @@ const en = {
   MASTERY_TEST: 'Check what you remember',
   REVIEW: 'Review',
   WORDS: 'Review vocabulary',
+  REPORT: 'Weekly report',
+  report: (from: string, to: string) => `Hand it in for ${from} – ${to}`,
   words: (count: number) =>
     count === 1 ? '1 word is waiting' : `${count} words are waiting`,
   due: (count: number) =>
@@ -102,6 +105,8 @@ const vi: typeof en = {
   MASTERY_TEST: 'Kiểm tra trí nhớ',
   REVIEW: 'Ôn tập',
   WORDS: 'Ôn từ vựng',
+  REPORT: 'Báo cáo tuần',
+  report: (from, to) => `Nộp cho tuần ${from} – ${to}`,
   words: (count: number) => `Có ${count} từ đang chờ`,
   due: (count: number) => `Có ${count} câu đang chờ`,
   failed: 'Không tải được trang chủ.',
@@ -191,6 +196,16 @@ export function StudentHomePage({
       title: c.WORDS,
       text: c.words(value.wordsDue),
       go: { href: '#/words' },
+    })
+  if (value?.reportDue)
+    tasks.push({
+      id: 'report',
+      title: c.REPORT,
+      text: c.report(
+        shortDate(locale, value.reportDue),
+        shortDate(locale, addDays(value.reportDue, 6)),
+      ),
+      go: { href: `#/week/report/${value.reportDue}` },
     })
   const [first, ...rest] = tasks
   return (

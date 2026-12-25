@@ -23,3 +23,18 @@ export async function pushAddress(publicKey: string): Promise<string> {
   })
   return subscription.endpoint
 }
+
+/** What the server calls this device, or null while it gets no reminders. */
+export async function pushFingerprint(): Promise<string | null> {
+  if (pushSupport() !== 'yes') return null
+  const worker = await navigator.serviceWorker.getRegistration()
+  const endpoint = (await worker?.pushManager.getSubscription())?.endpoint
+  if (!endpoint) return null
+  const hash = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(endpoint),
+  )
+  return Array.from(new Uint8Array(hash), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('')
+}

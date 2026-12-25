@@ -7,6 +7,7 @@ import { List, Row } from '../../../shared/ui/List'
 import {
   Alert,
   Avatar,
+  EmptyState,
   LoadFailed,
   Loading,
   PageHeader,
@@ -53,10 +54,14 @@ export function GuardianWritingPage({
             day(piece.submittedAt),
             ...(piece.marks
               ? [
-                  g.good(
-                    checks.filter((check) => piece.marks![check] === 2).length,
-                    checks.length,
-                  ),
+                  // In one piece, so that no word stands alone.
+                  g
+                    .good(
+                      checks.filter((check) => piece.marks![check] === 2)
+                        .length,
+                      checks.length,
+                    )
+                    .replaceAll(' ', '\u00a0'),
                 ]
               : []),
           ].join(' · ')}
@@ -109,9 +114,7 @@ export function GuardianWritingPage({
               {rows(waiting, g.open)}
             </section>
           ) : (
-            <p className="text-ink-soft">
-              {g.none}. {g.noneText}
-            </p>
+            <EmptyState icon="pencil" title={g.none} />
           )}
           {marked.length > 0 && (
             <section className="space-y-3">

@@ -103,6 +103,8 @@ export interface Overview {
   rewards: Rewards
   /** Words waiting in the vocabulary review. */
   wordsDue: number
+  /** The Monday of a weekly report that can be handed in now. */
+  reportDue: string | null
   lessons: { completed: number; available: number }
   mastery: { learning: number; needsReview: number; mastered: number }
 }
@@ -153,6 +155,8 @@ export interface AssignedStudent {
   alertCount: number
   homework: number
   overdueHomework: number
+  /** The Monday of a weekly report that waits for a comment. */
+  reportToRead: string | null
 }
 /** A lesson of the child's path that a parent wants done by a day. */
 export interface HomeworkLesson {

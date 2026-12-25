@@ -39,6 +39,8 @@ const en = {
     title: 'Study reminder',
     off: 'Off',
     each: (time: string) => `Every day at ${time}`,
+    timetable: '10 minutes before each English time',
+    notHere: 'This device does not ring yet. Press here, then Save.',
     blocked:
       'Notifications are turned off for EnglishFam. Allow them in the settings of this device, then try again.',
     failed: 'This could not be saved. Please try again.',
@@ -161,12 +163,19 @@ const en = {
     today: 'Studied today',
     yesterday: 'Studied yesterday',
     never: 'Has not studied yet',
-    alertCount: (count: number) =>
-      count === 1 ? '1 thing to notice' : `${count} things to notice`,
+    week: 'Timetable and weekly report',
+    readReport: (name: string) => `Weekly report from ${name}`,
+    readReportText: 'Waiting for your comment',
+    hasAlerts: 'Something to look at',
     alerts: 'Worth noticing',
     noAlerts: 'No lesson needs your help right now.',
-    failedTest: (title: string, name: string) =>
-      `The quiz “${title}” was not passed yet. Remind ${name} to read the lesson and try again.`,
+    /** A few by name, then how many are left. */
+    some: (names: string[]) =>
+      names.length > 4
+        ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more`
+        : names.join(', '),
+    failedTests: (count: number) =>
+      `${count === 1 ? '1 quiz' : `${count} quizzes`} not passed yet:`,
     results: 'Latest results',
     noResults: 'No quiz or test yet.',
     placement: 'Placement test',
@@ -258,6 +267,8 @@ const vi: typeof en = {
     title: 'Nhắc học',
     off: 'Tắt',
     each: (time: string) => `Mỗi ngày lúc ${time}`,
+    timetable: 'Trước mỗi giờ học tiếng Anh 10 phút',
+    notHere: 'Máy này chưa reo. Bấm vào đây rồi bấm Lưu.',
     blocked:
       'Thông báo của EnglishFam đang bị tắt. Bạn cho phép trong phần cài đặt của máy rồi thử lại nhé.',
     failed: 'Chưa lưu được. Vui lòng thử lại.',
@@ -375,11 +386,17 @@ const vi: typeof en = {
     today: 'Học hôm nay',
     yesterday: 'Học hôm qua',
     never: 'Chưa học lần nào',
-    alertCount: (count: number) => `${count} điều cần để ý`,
+    week: 'Thời gian biểu và báo cáo tuần',
+    readReport: (name: string) => `Báo cáo tuần của ${name}`,
+    readReportText: 'Đang chờ bạn nhận xét',
+    hasAlerts: 'Có điều cần để ý',
     alerts: 'Điều cần để ý',
     noAlerts: 'Chưa có bài học nào cần bạn giúp.',
-    failedTest: (title: string, name: string) =>
-      `Bài kiểm tra “${title}” chưa đạt. Nhắc ${name} đọc lại bài rồi làm lại nhé.`,
+    some: (names: string[]) =>
+      names.length > 4
+        ? `${names.slice(0, 3).join(', ')} và ${names.length - 3} bài khác`
+        : names.join(', '),
+    failedTests: (count: number) => `${count} bài kiểm tra chưa đạt:`,
     results: 'Kết quả gần đây',
     noResults: 'Chưa có bài kiểm tra nào.',
     placement: 'Bài đầu vào',

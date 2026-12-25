@@ -62,7 +62,7 @@ it('lists linked students with what matters first', async () => {
   expect(links[2]!.textContent).toContain('Adult')
   expect(links[3]!.textContent).toContain('Preschool')
   expect(links[0]!.textContent).toContain('Last studied on')
-  expect(links[1]!.textContent).toContain('1 thing to notice')
+  expect(links[1]!.textContent).toContain('Something to look at')
   expect(links[1]!.textContent).toContain('2 homework')
   expect(links[1]!.textContent).toContain('1 homework overdue')
   expect(links[1]!.textContent).toContain('Has not studied yet')
@@ -215,8 +215,7 @@ it('shows alerts, results and progress of one student', async () => {
     <GuardianStudentPage request={server(answers)} locale="en-GB" param="a" />,
   )
   await screen.findByText(/One skill is hard at the moment.*Articles\./)
-  screen.getByText(/The quiz “Colours” was not passed yet/)
-  expect(screen.queryByText(/The quiz “A and the”/)).toBeNull()
+  screen.getByText('1 quiz not passed yet: Colours')
   expect(screen.getAllByText('Quiz: A and the')).toHaveLength(2)
   // 20:00 UTC is already the next day for the family.
   expect(screen.getByText(/03\/01\/2027 · 4 of 4 correct/)).toBeDefined()

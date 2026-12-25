@@ -9,6 +9,7 @@ const places: Record<keyof Health['waiting'], string> = {
   lessons: '#/lessons',
   tasks: '#/lessons/tasks',
   words: '#/lessons/words',
+  stories: '#/lessons/stories',
   grades: '#/accounts',
 }
 
