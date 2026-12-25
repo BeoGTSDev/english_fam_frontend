@@ -8,7 +8,7 @@ const pair = (row: Record<string, unknown>, name: string) => ({
 
 /** The lesson format shared by the Admin preview and the Student page. */
 export const lessonSections = (payload: unknown): LessonSection[] =>
-  list(record(payload).sections).map((value) => {
+  list(record(payload).sections ?? []).map((value) => {
     const row = record(value)
     return {
       heading: pair(row, 'heading'),

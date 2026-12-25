@@ -15,7 +15,7 @@ import {
   type GivenAnswer,
 } from '../../../shared/question/answer'
 import { AppError } from '../../../shared/errors/app-error'
-import { lessonSections } from '../../content'
+import { lessonScreens, lessonSections } from '../../content'
 import type {
   Answers,
   Both,
@@ -146,6 +146,7 @@ const lessonSession = (value: unknown): LessonSession => {
     title: both(lesson, 'title'),
     summary: both(lesson, 'summary'),
     sections: lessonSections(lesson.content_payload),
+    screens: lessonScreens(lesson.content_payload),
   }
 }
 
