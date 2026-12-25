@@ -194,7 +194,7 @@ const en = {
       NOT_COUNTED: 'Not counted; can be taken again',
     },
     steps: {
-      PLACEMENT: 'Can take the placement test',
+      PLACEMENT: 'Placement test not finished',
       PLACEMENT_NOT_OPEN: 'Waiting for the placement test to open',
       WAITING_RESULT: 'Waiting for the placement result',
       UNDER_REVIEW: 'The placement result is being checked',
@@ -415,7 +415,7 @@ const vi: typeof en = {
       NOT_COUNTED: 'Không tính; có thể làm lại',
     },
     steps: {
-      PLACEMENT: 'Có thể làm bài đầu vào',
+      PLACEMENT: 'Chưa làm xong bài đầu vào',
       PLACEMENT_NOT_OPEN: 'Chờ mở bài đầu vào',
       WAITING_RESULT: 'Chờ kết quả đầu vào',
       UNDER_REVIEW: 'Kết quả đầu vào đang được kiểm tra',

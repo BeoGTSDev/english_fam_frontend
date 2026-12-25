@@ -26,7 +26,7 @@ export function RightAnswer({
       {!feedback.correct && answer && (
         <p className="mt-1">
           {c.run.answer}{' '}
-          <strong lang={question.optionsIn ?? 'en'}>{answer.text}</strong>.
+          <strong lang={question.optionsIn ?? 'en'}>{answer.text}</strong>
         </p>
       )}
       {feedback.explanation && (
