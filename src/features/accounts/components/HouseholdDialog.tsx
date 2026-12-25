@@ -5,7 +5,7 @@ import { Dialog } from '../../../shared/ui/Dialog'
 import { CheckRow, Groups } from '../../../shared/ui/List'
 import { Alert, Button, Field, fieldClass } from '../../../shared/ui/ui'
 import { errorMessage, type AccountsCopy } from '../accounts.copy'
-import type { Account } from '../accounts.types'
+import { distinctName, type Account } from '../accounts.types'
 import type { AccountsApi } from '../api/accounts-api'
 
 /** Who lives together. Leaving ends the links with the others, so it asks first. */
@@ -115,7 +115,7 @@ export function HouseholdDialog({
             {(item) => (
               <CheckRow
                 key={item.profile_id}
-                title={item.display_name}
+                title={distinctName(item, people)}
                 note={item.school_grade && c.gradeName(item.school_grade)}
                 checked={chosen.includes(item.profile_id)}
                 disabled={command.busy}

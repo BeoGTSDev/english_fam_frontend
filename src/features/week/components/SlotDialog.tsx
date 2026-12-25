@@ -36,7 +36,8 @@ export function SlotDialog({
   api: WeekApi
   /** Without an id it is a new one. */
   slot: SlotInput & { id?: string }
-  onDone: () => void
+  /** With what was saved, or nothing when it was removed. */
+  onDone: (saved?: SlotInput) => void
   onClose: () => void
   locale: string
   c: WeekCopy
@@ -56,7 +57,8 @@ export function SlotDialog({
     setValue({ ...value, ...next })
   }
   const send = async (name: string, work: () => Promise<unknown>) => {
-    if (await command.run(name, value, work, '')) onDone()
+    if (await command.run(name, value, work, ''))
+      onDone(name === 'save' ? value : undefined)
     else setRemoving(false)
   }
   const submit = () => {

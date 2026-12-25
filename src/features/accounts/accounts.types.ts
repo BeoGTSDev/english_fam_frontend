@@ -1,5 +1,15 @@
 import type { SchoolGrade } from '../../shared/i18n/school-grade'
 
+/** With the address when somebody else in the list has the same name. */
+export const distinctName = (
+  person: { display_name: string; email: string | null },
+  all: readonly { display_name: string }[],
+) =>
+  person.email &&
+  all.filter((item) => item.display_name === person.display_name).length > 1
+    ? `${person.display_name} · ${person.email}`
+    : person.display_name
+
 export type AccountRole = 'ADMIN' | 'STUDENT' | 'GUARDIAN'
 export type AccountStatus = 'ACTIVE' | 'SUSPENDED' | 'DISABLED'
 export type PlacementState =

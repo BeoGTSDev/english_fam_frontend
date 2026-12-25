@@ -142,7 +142,7 @@ export function ApprovalList<T extends Item>({
                 onClick={() => {
                   const next = drafts[drafts.indexOf(open) + 1] ?? null
                   approve([open], true)
-                  setNotice(`${c.approved} ${open.title[language]}.`)
+                  setNotice(`${c.approved} ${open.title[language]}`)
                   setOpen(next)
                 }}
               >

@@ -72,7 +72,7 @@ const en = {
   save: 'Save again',
   admin: {
     done: 'Approved',
-    words: (count: number) => `${count} words`,
+    words: (count: number) => (count === 1 ? '1 word' : `${count} words`),
     level: (level: number) => `Level ${level}`,
     everyday: 'Everyday words',
     allLevels: 'All levels',

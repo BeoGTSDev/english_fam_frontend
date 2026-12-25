@@ -14,11 +14,12 @@ import {
   LoadFailed,
 } from '../../../shared/ui/ui'
 import { errorMessage, type AccountsCopy } from '../accounts.copy'
-import type {
-  Account,
-  AccountWithDetails,
-  Assignment,
-  Relationship,
+import {
+  distinctName,
+  type Account,
+  type AccountWithDetails,
+  type Assignment,
+  type Relationship,
 } from '../accounts.types'
 import type { AccountsApi } from '../api/accounts-api'
 import { HouseholdDialog } from './HouseholdDialog'
@@ -69,7 +70,7 @@ function LinkForm({
           placeholder="—"
           options={people.map((item) => ({
             value: item.profile_id,
-            text: item.display_name,
+            text: distinctName(item, people),
           }))}
           value={person}
           onChange={setPerson}

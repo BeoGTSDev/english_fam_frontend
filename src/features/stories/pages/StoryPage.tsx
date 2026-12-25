@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useTapWords } from '../../../shared/dictionary/useTapWords'
 import { useLoad } from '../../../shared/hooks/useLoad'
@@ -40,6 +40,7 @@ export function StoryPage({
   /** Counts the rounds of questions; none was started yet at 0. */
   const [round, setRound] = useState(0)
   const [asking, setAsking] = useState(false)
+  const answered = useRef(0)
   const story = load.value
   return (
     <div className="space-y-5">
@@ -96,7 +97,11 @@ export function StoryPage({
             <Button
               className="w-full sm:w-auto"
               onClick={() => {
-                if (round === 0) setRound(1)
+                // After the last question a new round begins.
+                if (round === 0 || answered.current >= story.questions.length) {
+                  answered.current = 0
+                  setRound(round + 1)
+                }
                 setAsking(true)
                 window.scrollTo({ top: 0 })
               }}
@@ -110,9 +115,16 @@ export function StoryPage({
               <QuestionRun
                 key={round}
                 questions={story.questions}
-                answer={(id, attempt, given) =>
-                  createStoriesApi(request).answer(param, id, attempt, given)
-                }
+                answer={async (id, attempt, given) => {
+                  const feedback = await createStoriesApi(request).answer(
+                    param,
+                    id,
+                    attempt,
+                    given,
+                  )
+                  answered.current++
+                  return feedback
+                }}
                 language={languageOf(locale)}
                 c={learningCopy(locale)}
               >

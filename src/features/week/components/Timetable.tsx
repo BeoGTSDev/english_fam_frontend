@@ -3,6 +3,7 @@ import { shortDate } from '../../../shared/i18n/week'
 import { Icon } from '../../../shared/ui/Icon'
 import { List, Row } from '../../../shared/ui/List'
 import {
+  Alert,
   Badge,
   Button,
   EmptyState,
@@ -47,6 +48,8 @@ export function Timetable({
     ),
   )
   const [open, setOpen] = useState<SlotInput & { id?: string }>()
+  /** Its time is over this week, so what was saved is not to be seen yet. */
+  const [later, setLater] = useState(false)
   const day = week.days[chosen]!
   const add = (weekday: number) =>
     setOpen({
@@ -75,8 +78,16 @@ export function Timetable({
         <SlotDialog
           api={api}
           slot={open}
-          onDone={() => {
+          onDone={(saved) => {
             setOpen(undefined)
+            setLater(
+              Boolean(
+                saved?.days.every(
+                  (item) =>
+                    `${week.days[item - 1]!.date}T${saved.ends_at}` <= week.now,
+                ),
+              ),
+            )
             onChanged()
           }}
           onClose={() => setOpen(undefined)}
@@ -84,6 +95,7 @@ export function Timetable({
           c={c}
         />
       )}
+      {later && <Alert tone="success">{c.fromNextWeek}</Alert>}
       {slots.length === 0 && (
         <EmptyState icon="calendar" title={c.emptyWeek}>
           {editable && c.emptyWeekText}

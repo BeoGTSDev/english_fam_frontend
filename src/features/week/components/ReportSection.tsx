@@ -212,7 +212,7 @@ export function ReportSection({
   )
 }
 
-/** A draft saves itself; a report that is handed in changes only by hand. */
+/** What is written saves itself, also after the report was handed in. */
 function Writing({
   week,
   api,
@@ -260,17 +260,17 @@ function Writing({
     else setRefused(answers)
     return done
   }
-  const draft = changed && !handedIn && answers !== refused
+  const draft = changed && answers !== refused
   const latest = useRef({ save: () => {}, leave: () => {} })
   useEffect(() => {
     latest.current = {
-      save: () => void save(false),
+      save: () => void save(handedIn),
       // After a save that still runs, so the newest text stays.
       leave: () => {
         if (draft)
           void running.current.then(() =>
             api
-              .saveReport(startsOn, { answers, submit: false })
+              .saveReport(startsOn, { answers, submit: handedIn })
               .catch(() => {}),
           )
       },
@@ -289,8 +289,11 @@ function Writing({
     if (!/\.docx$/i.test(file.name) || file.size > largestFile)
       return setProblem(c.wrongFile)
     const name = file.name.slice(-120)
+    const content = await base64(file)
+    // Every Word file begins with these letters.
+    if (!content.startsWith('UEsDB')) return setProblem(c.wrongFile)
     await running.current
-    if (await save(handedIn, { name, content: await base64(file) })) onChanged()
+    if (await save(handedIn, { name, content })) onChanged()
   }
   const required = sections.find(
     (section) => section.kind === 'long' && section.required,
@@ -393,16 +396,14 @@ function Writing({
         <Alert tone="danger">{problem || command.error}</Alert>
       )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Button
-          disabled={
-            command.busy ||
-            report.handingIn === 'NOT_YET' ||
-            (handedIn && !changed)
-          }
-          onClick={() => void handIn()}
-        >
-          {handedIn ? c.handInAgain : c.handIn}
-        </Button>
+        {(!handedIn || answers === refused) && (
+          <Button
+            disabled={command.busy || report.handingIn === 'NOT_YET'}
+            onClick={() => void handIn()}
+          >
+            {handedIn ? c.handInAgain : c.handIn}
+          </Button>
+        )}
         <p role="status" className="text-sm text-ink-soft">
           {command.busy
             ? c.saving

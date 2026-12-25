@@ -86,6 +86,12 @@ export function WeekPage({
             onChange={(next) => {
               setPart(next)
               if (next === 'report' && start > current) setStart(current)
+              // Loading the page again opens the same part.
+              window.history.replaceState(
+                null,
+                '',
+                `#/week/${studentId ? `${encodeURIComponent(studentId)}/` : ''}${next}`,
+              )
             }}
           />
         </div>
