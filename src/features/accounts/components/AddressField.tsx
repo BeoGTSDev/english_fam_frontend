@@ -5,9 +5,12 @@ import type { FoundAddress } from '../accounts.types'
 import type { AccountsApi } from '../api/accounts-api'
 import type { FieldProps } from './PersonFields'
 
-/** The free searches are limited, so it waits for a short pause and a few letters. */
-const pauseMs = 250
-const fewestLetters = 5
+/**
+ * The free searches are limited: a pause longer than the time between two
+ * letters, and enough letters after the house number, which finds nothing alone.
+ */
+const pauseMs = 400
+const fewestLetters = 4
 
 const whole = ({ name, area }: FoundAddress) =>
   area.startsWith(name) ? area : `${name}, ${area}`
@@ -35,7 +38,7 @@ export function AddressField({
   /** The text whose places are shown. */
   const [answered, setAnswered] = useState('')
   const text = typed.trim().replace(/\s+/g, ' ')
-  const wanted = text.length >= fewestLetters
+  const wanted = text.replace(/\P{L}/gu, '').length >= fewestLetters
   const searching = wanted && answered !== text
   const known = useRef(new Map<string, FoundAddress[]>())
   const list = useRef<HTMLUListElement>(null)
