@@ -170,7 +170,7 @@ function Lines({
               <Row
                 key={index}
                 title={isOpen ? text || c.write : name}
-                note={isOpen ? undefined : text || c.write}
+                note={isOpen ? undefined : text}
                 label={`${section.title}, ${name}`}
                 expanded={open === index}
                 onClick={() => setOpen(open === index ? -1 : index)}

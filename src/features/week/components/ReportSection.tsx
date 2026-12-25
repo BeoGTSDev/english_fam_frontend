@@ -276,8 +276,7 @@ function Writing({
       <List>
         <Row
           lead={<Icon name="clipboard" className="size-5 text-action" />}
-          title={report.fileName ?? c.template}
-          note={report.fileName ? undefined : c.fileText}
+          title={report.fileName ?? c.useWord}
         >
           <div className="flex flex-wrap gap-2">
             {report.fileName ? (

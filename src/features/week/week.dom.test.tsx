@@ -215,7 +215,7 @@ it('writes the Word form with what is known', async () => {
   expect(file.startsWith('PK\u0003\u0004')).toBe(true)
   for (const part of [
     'word/document.xml',
-    'Tuần 52',
+    'Báo cáo tuần 52',
     'Synthetic Student',
     'Tuần &lt;này&gt; &amp; vui<',
     'Learn 20 words · Friday',

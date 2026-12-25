@@ -407,7 +407,7 @@ const vi: AccountsCopy = {
   cancel: 'Hủy',
   statusChanged: 'Đã cập nhật tài khoản:',
   household: 'Hộ gia đình',
-  households: 'Hộ gia đình',
+  households: 'Theo hộ',
   noHousehold: 'Chưa có hộ',
   createHousehold: 'Tạo hộ gia đình',
   editHousehold: 'Sửa hộ',

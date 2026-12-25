@@ -49,7 +49,7 @@ const width = 11906 - 2 * 1134
 const table = ({ widths, head, rows, lines = 1 }: WordTable) => {
   const sizes = widths.map((share) => Math.round((width * share) / 100))
   const row = (cells: readonly string[], isHead: boolean) =>
-    `<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${isHead ? 380 : 100 + 300 * lines}" w:hRule="atLeast"/>${isHead ? '<w:tblHeader/>' : ''}</w:trPr>${cells
+    `<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${isHead ? 380 : 60 + 280 * lines}" w:hRule="atLeast"/>${isHead ? '<w:tblHeader/>' : ''}</w:trPr>${cells
       .map(
         (cell, index) =>
           `<w:tc><w:tcPr><w:tcW w:w="${sizes[index]}" w:type="dxa"/>${isHead ? `<w:shd w:val="clear" w:color="auto" w:fill="${colors.tint}"/>` : ''}</w:tcPr>${paragraph(cell, isHead ? 'head' : 'text')}</w:tc>`,

@@ -165,11 +165,11 @@ export function Timetable({
               className="flex min-h-14 items-center justify-between gap-1 border-b border-l border-line-soft py-1 pr-1 pl-3"
             >
               <h3
-                className={
+                className={`text-sm whitespace-nowrap xl:text-base ${
                   item.date === today
                     ? 'font-semibold text-action-hover'
                     : 'font-medium'
-                }
+                }`}
               >
                 {name(item.date, 'short')} {Number(item.date.slice(8))}
                 {item.date === today && (

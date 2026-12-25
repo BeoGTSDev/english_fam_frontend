@@ -27,10 +27,12 @@ export const reportWord = (
   locale: string,
   c: WeekCopy,
 ): Uint8Array => {
+  // The short form fits on one page.
+  const lines = week.report.form === 'YOUNG' ? 2 : 3
   const parts: WordPart[] = [
     {
       kind: 'title',
-      text: `${c.report} · ${c.week(weekNumber(week.startsOn))}`,
+      text: `${c.weeklyReport} ${weekNumber(week.startsOn)}`,
     },
     {
       widths: [18, 32, 18, 32],
@@ -60,15 +62,15 @@ export const reportWord = (
     parts.push({ kind: 'heading', text: `${index + 1}. ${section.title}` })
     const value = answers[section.key]
     if (section.kind === 'long')
-      parts.push({ widths: [100], rows: [[String(value ?? '')]], lines: 3 })
+      parts.push({ widths: [100], rows: [[String(value ?? '')]], lines })
     else if (section.kind === 'words')
       parts.push({
         widths: Array.from({ length: section.most }, () => 100 / section.most),
         rows: [value as string[]],
       })
     else {
-      const lines = value as Line[]
-      const empty = section.rows === 'open' ? Math.max(0, 3 - lines.length) : 0
+      const filled = value as Line[]
+      const empty = section.rows === 'open' ? Math.max(0, 3 - filled.length) : 0
       parts.push({
         widths: [
           section.rows === 'days' ? 18 : 0,
@@ -78,7 +80,7 @@ export const reportWord = (
           ...(section.rows === 'days' ? [''] : []),
           ...section.fields.map((field) => field.label),
         ],
-        rows: [...lines, ...Array<Line>(empty).fill({})].map((line, row) => [
+        rows: [...filled, ...Array<Line>(empty).fill({})].map((line, row) => [
           ...(section.rows === 'days'
             ? [rowName(section, row, week.startsOn, locale)]
             : []),
@@ -94,7 +96,7 @@ export const reportWord = (
   })
   parts.push(
     { kind: 'heading', text: c.parent },
-    { widths: [100], rows: [['']], lines: 3 },
+    { widths: [100], rows: [['']], lines },
   )
   return buildWord(parts)
 }
