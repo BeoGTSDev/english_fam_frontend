@@ -211,7 +211,7 @@ export function PageHeader({
   return (
     <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2 [a+&]:min-h-0">
       <div className="max-w-2xl">
-        <h2 className="text-xl font-bold tracking-tight sm:text-3xl">
+        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
           {title}
         </h2>
         {intro && <p className="mt-2 text-ink-soft">{intro}</p>}

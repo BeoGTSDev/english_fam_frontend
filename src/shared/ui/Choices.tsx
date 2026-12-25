@@ -47,7 +47,7 @@ export function Choices({
                 checked={chosen === option.key}
                 onChange={() => onChoose(option.key)}
                 // The colors and marks say it all once it is answered.
-                className={correct ? 'sr-only' : 'size-5 accent-action'}
+                className={correct ? 'sr-only' : 'tick'}
               />
               {right && (
                 <Icon

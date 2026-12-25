@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import type { useLoad } from '../hooks/useLoad'
 import type { AppLanguage } from '../i18n/language'
 import { Dialog } from '../ui/Dialog'
-import { Groups, Row } from '../ui/List'
+import { Groups, List, Row } from '../ui/List'
 import { Meter } from '../ui/Meter'
 import { Select } from '../ui/Select'
 import { Alert, Badge, Button, LoadFailed, Loading } from '../ui/ui'
@@ -94,12 +94,39 @@ export function ApprovalList<T extends Item>({
       (!waitingOnly || isWaiting(item)),
   )
   const drafts = shown.filter(isWaiting)
+  const levels = new Set(shown.map(levelOf)).size
+  /** A heading for each single line would only repeat itself. */
+  const flat = levels > 1 && levels === shown.length
   const approve = (items: T[], quiet: boolean) =>
     approvals.approve(
       items.map((item) => item.id),
       send,
       { size: groupSize, quiet },
     )
+  const row = (item: T) => (
+    <Row
+      key={item.id}
+      title={item.title[language]}
+      note={
+        <>
+          {flat && `${c.level(levelOf(item))} · `}
+          {note(item)}
+        </>
+      }
+      end={
+        !waitingOnly && (
+          <Badge tone={isApproved(item) ? 'success' : 'warning'}>
+            {c.status[isApproved(item) ? 'APPROVED' : item.status]}
+          </Badge>
+        )
+      }
+      label={`${c.read}: ${item.title[language]}`}
+      onClick={() => {
+        setNotice('')
+        setOpen(item)
+      }}
+    />
+  )
   return (
     <section aria-label={label} className="space-y-4">
       {open && (
@@ -172,27 +199,13 @@ export function ApprovalList<T extends Item>({
         />
       )}
       {shown.length ? (
-        <Groups items={shown} by={(item) => c.level(levelOf(item))}>
-          {(item) => (
-            <Row
-              key={item.id}
-              title={item.title[language]}
-              note={note(item)}
-              end={
-                !waitingOnly && (
-                  <Badge tone={isApproved(item) ? 'success' : 'warning'}>
-                    {c.status[isApproved(item) ? 'APPROVED' : item.status]}
-                  </Badge>
-                )
-              }
-              label={`${c.read}: ${item.title[language]}`}
-              onClick={() => {
-                setNotice('')
-                setOpen(item)
-              }}
-            />
-          )}
-        </Groups>
+        flat ? (
+          <List>{shown.map(row)}</List>
+        ) : (
+          <Groups items={shown} by={(item) => c.level(levelOf(item))}>
+            {row}
+          </Groups>
+        )
       ) : (
         <NothingWaiting
           title={c.none}

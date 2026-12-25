@@ -166,12 +166,11 @@ const en = {
     week: 'Timetable and weekly report',
     readReport: (name: string) => `Weekly report from ${name}`,
     readReportText: 'Waiting for your comment',
-    alertCount: (count: number) =>
-      count === 1 ? '1 thing to notice' : `${count} things to notice`,
+    hasAlerts: 'Something to look at',
     alerts: 'Worth noticing',
     noAlerts: 'No lesson needs your help right now.',
-    failedTest: (title: string, name: string) =>
-      `The quiz “${title}” was not passed yet. Remind ${name} to read the lesson and try again.`,
+    failedTests: (titles: string[]) =>
+      `${titles.length === 1 ? '1 quiz' : `${titles.length} quizzes`} not passed yet: ${titles.join(', ')}`,
     results: 'Latest results',
     noResults: 'No quiz or test yet.',
     placement: 'Placement test',
@@ -385,11 +384,11 @@ const vi: typeof en = {
     week: 'Thời gian biểu và báo cáo tuần',
     readReport: (name: string) => `Báo cáo tuần của ${name}`,
     readReportText: 'Đang chờ bạn nhận xét',
-    alertCount: (count: number) => `${count} điều cần để ý`,
+    hasAlerts: 'Có điều cần để ý',
     alerts: 'Điều cần để ý',
     noAlerts: 'Chưa có bài học nào cần bạn giúp.',
-    failedTest: (title: string, name: string) =>
-      `Bài kiểm tra “${title}” chưa đạt. Nhắc ${name} đọc lại bài rồi làm lại nhé.`,
+    failedTests: (titles: string[]) =>
+      `${titles.length} bài kiểm tra chưa đạt: ${titles.join(', ')}`,
     results: 'Kết quả gần đây',
     noResults: 'Chưa có bài kiểm tra nào.',
     placement: 'Bài đầu vào',

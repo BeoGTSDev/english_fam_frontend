@@ -33,7 +33,7 @@ export function DayStrip({
   })
   const today = dayOf(Date.now())
   return (
-    <ol className={`flex max-w-lg ${days.length === 7 ? 'gap-2' : 'gap-1'}`}>
+    <ol className={`flex ${days.length === 7 ? 'gap-2' : 'gap-1'}`}>
       {days.map((day, index) => {
         const label = c.dayLabel(
           format.format(new Date(`${day.date}T00:00:00Z`)),

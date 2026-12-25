@@ -32,7 +32,7 @@ export function WeekPicker({
     </button>
   )
   return (
-    <div className="flex items-center justify-between gap-1 rounded-2xl border border-line-soft bg-surface p-1 sm:w-80">
+    <div className="flex w-full items-center justify-between gap-1 rounded-2xl border border-line-soft bg-surface p-1 sm:w-80">
       {step(c.before, -7, start <= first)}
       <p aria-live="polite" className="text-center">
         <span className="font-semibold">{c.week(weekNumber(start))}</span>{' '}

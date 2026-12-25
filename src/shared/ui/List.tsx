@@ -36,16 +36,18 @@ export function FirstFew<T>({
   more: (left: number) => string
   children: (shown: readonly T[]) => ReactNode
 }) {
-  const [all, setAll] = useState(false)
+  const [open, setOpen] = useState(false)
+  // A button that shows one more line takes the room of that line.
+  const all = open || items.length <= few + 1
   return (
     <div>
       {children(all ? items : items.slice(0, few))}
-      {!all && items.length > few && (
+      {!all && (
         <Button
           kind="soft"
           icon="down"
           className="mt-3"
-          onClick={() => setAll(true)}
+          onClick={() => setOpen(true)}
         >
           {more(items.length - few)}
         </Button>
@@ -197,7 +199,7 @@ export function CheckRow({
       <label className="flex min-h-14 cursor-pointer items-center gap-3 px-[var(--row-x,1rem)] py-2.5">
         <input
           type="checkbox"
-          className="size-5 shrink-0 accent-action"
+          className="tick"
           checked={checked}
           disabled={disabled}
           onChange={(event) => onChange(event.target.checked)}

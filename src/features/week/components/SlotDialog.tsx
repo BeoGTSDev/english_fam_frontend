@@ -74,6 +74,7 @@ export function SlotDialog({
       title={slot.id ? c.editTitle : c.addTitle}
       closeLabel={c.close}
       onClose={onClose}
+      short
       footer={
         removing ? (
           <Confirm

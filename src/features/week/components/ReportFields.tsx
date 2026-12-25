@@ -100,9 +100,9 @@ export function ReportFields({
           </Field>
         ) : (
           <>
-            <h4 className="text-sm font-semibold">{section.title}</h4>
+            <h4 className="text-lg font-semibold">{section.title}</h4>
             {section.kind === 'words' ? (
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+              <div className="grid grid-cols-2 gap-2 max-sm:*:last:col-span-2 sm:grid-cols-5">
                 {(value as string[]).map((word, index) => (
                   <Field
                     key={index}

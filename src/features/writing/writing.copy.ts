@@ -57,7 +57,6 @@ const en = {
     waiting: (n: number) =>
       n === 1 ? '1 text is waiting for you' : `${n} texts are waiting for you`,
     none: 'Nothing to mark now',
-    noneText: 'When a child hands in a text, it appears here.',
     toMark: 'Waiting for marks',
     marked: 'Already marked',
     good: (good: number, all: number) => `${good} of ${all} well done`,
@@ -159,7 +158,6 @@ const vi: WritingCopy = {
     title: 'Chấm bài viết',
     waiting: (n) => `Có ${n} bài viết đang chờ bạn chấm`,
     none: 'Chưa có bài nào cần chấm',
-    noneText: 'Khi con nộp bài viết, bài sẽ hiện ở đây.',
     toMark: 'Chờ chấm',
     marked: 'Đã chấm',
     good: (good, all) => `${good}/${all} ý tốt`,

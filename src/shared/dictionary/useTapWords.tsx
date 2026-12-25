@@ -58,42 +58,46 @@ export function useTapWords(request: AuthorizedApiRequest, locale: string) {
     [request],
   )
   const state = chosen?.state
+  // Put it at the end of a page: its space keeps what is above in reach.
   const panel: ReactNode = (
-    <section
-      aria-label={c.region}
-      aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-md p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
-    >
-      {chosen && (
-        <div className="pointer-events-auto flex items-center rounded-2xl border border-line bg-surface pr-1 shadow-panel">
-          <ul className="min-w-0 grow">
-            {typeof state === 'object' ? (
-              <WordLine word={state} example listen={c.listen} />
-            ) : (
-              <li className="flex min-h-16 items-center gap-3 px-4 py-2.5">
-                <span className="min-w-0 grow">
-                  <span lang="en" className="block text-xl font-bold">
-                    {chosen.text}
+    <>
+      {chosen && <div aria-hidden="true" className="h-28" />}
+      <section
+        aria-label={c.region}
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto lg:left-68 w-full max-w-md p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      >
+        {chosen && (
+          <div className="pointer-events-auto flex items-center rounded-2xl border border-line bg-surface pr-1 shadow-panel">
+            <ul className="min-w-0 grow">
+              {typeof state === 'object' ? (
+                <WordLine word={state} example listen={c.listen} />
+              ) : (
+                <li className="flex min-h-16 items-center gap-3 px-4 py-2.5">
+                  <span className="min-w-0 grow">
+                    <span lang="en" className="block text-xl font-bold">
+                      {chosen.text}
+                    </span>
+                    <span className="block text-ink-soft">
+                      {c[state ?? 'loading']}
+                    </span>
                   </span>
-                  <span className="block text-ink-soft">
-                    {c[state ?? 'loading']}
-                  </span>
-                </span>
-                <Speak text={chosen.text} label={c.listen} />
-              </li>
-            )}
-          </ul>
-          <button
-            type="button"
-            aria-label={c.close}
-            className={`grid size-11 shrink-0 place-items-center rounded-xl text-ink-soft hover:bg-hover ${focusRing}`}
-            onClick={() => setChosen(null)}
-          >
-            <Icon name="close" />
-          </button>
-        </div>
-      )}
-    </section>
+                  <Speak text={chosen.text} label={c.listen} />
+                </li>
+              )}
+            </ul>
+            <button
+              type="button"
+              aria-label={c.close}
+              className={`grid size-11 shrink-0 place-items-center rounded-xl text-ink-soft hover:bg-hover ${focusRing}`}
+              onClick={() => setChosen(null)}
+            >
+              <Icon name="close" />
+            </button>
+          </div>
+        )}
+      </section>
+    </>
   )
   return {
     english: (text: string) => <TapWords text={text} onWord={onWord} />,

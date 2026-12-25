@@ -48,7 +48,7 @@ export function GuideDialog({
         <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-line-soft p-3">
           <input
             type="checkbox"
-            className="mt-0.5 size-5 shrink-0 accent-action"
+            className="tick mt-0.5"
             checked={included}
             disabled={busy}
             onChange={(event) => setIncluded(event.target.checked)}

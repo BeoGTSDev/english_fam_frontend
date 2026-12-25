@@ -10,6 +10,7 @@ export function Dialog({
   side = false,
   wide = false,
   footer,
+  short = false,
   children,
 }: {
   title: string
@@ -21,10 +22,13 @@ export function Dialog({
   wide?: boolean
   /** For something long to read: it fills a phone, and this stays in reach. */
   footer?: ReactNode
+  /** With little in it, so it stays a card on a phone. */
+  short?: boolean
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const heading = useId()
+  const fills = footer !== undefined && !short
   useEffect(() => {
     const dialog = ref.current!
     const opener = document.activeElement
@@ -54,18 +58,18 @@ export function Dialog({
       className={
         side
           ? 'drawer inset-0 m-0 ml-auto h-auto max-h-none w-[72vw] max-w-80 overflow-visible bg-surface shadow-panel'
-          : `m-auto w-[calc(100vw-2rem)] max-w-xl ${wide ? 'lg:max-w-5xl' : ''} overflow-hidden rounded-3xl bg-surface shadow-panel ${footer === undefined ? 'max-h-[92dvh]' : 'max-h-[92dvh] max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none'}`
+          : `m-auto w-[calc(100vw-2rem)] max-w-xl ${wide ? 'lg:max-w-5xl' : ''} overflow-hidden rounded-3xl border border-line-soft bg-surface shadow-panel max-h-[92dvh] ${fills ? 'max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0' : ''}`
       }
     >
       <div
         className={
           side
             ? 'flex h-dvh flex-col overflow-y-auto px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]'
-            : `flex flex-col ${footer === undefined ? 'max-h-[92dvh]' : 'max-h-[92dvh] max-sm:h-dvh max-sm:max-h-none'}`
+            : `flex flex-col max-h-[92dvh] ${fills ? 'max-sm:h-dvh max-sm:max-h-none' : ''}`
         }
       >
         <div
-          className={`flex items-center justify-between gap-4 ${side ? 'mb-2 pl-3' : `px-5 sm:px-7 ${footer === undefined ? 'pt-5 pb-2 sm:pt-6' : 'border-b border-line-soft py-2'}`}`}
+          className={`flex items-center justify-between gap-4 ${side ? 'mb-2 pl-3' : `px-5 sm:px-7 ${fills ? 'border-b border-line-soft py-2' : 'pt-5 pb-2 sm:pt-6'}`}`}
         >
           <h2
             id={heading}

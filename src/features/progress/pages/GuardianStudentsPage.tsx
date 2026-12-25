@@ -105,15 +105,15 @@ export function GuardianStudentsPage({
                       {[
                         studied(student.lastActiveOn),
                         ...(student.streak ? [c.streak(student.streak)] : []),
+                        ...(student.homework > student.overdueHomework
+                          ? [
+                              c.homework.open(
+                                student.homework - student.overdueHomework,
+                              ),
+                            ]
+                          : []),
                       ].join(' · ')}
                     </span>
-                    {student.homework > student.overdueHomework && (
-                      <span className="block">
-                        {c.homework.open(
-                          student.homework - student.overdueHomework,
-                        )}
-                      </span>
-                    )}
                     <span className="flex flex-wrap gap-x-3">
                       {student.overdueHomework > 0 && (
                         <Badge plain tone="warning">
@@ -122,7 +122,7 @@ export function GuardianStudentsPage({
                       )}
                       {student.alertCount > 0 && (
                         <Badge plain tone="warning">
-                          {g.alertCount(student.alertCount)}
+                          {g.hasAlerts}
                         </Badge>
                       )}
                     </span>

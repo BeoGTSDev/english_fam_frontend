@@ -3,7 +3,7 @@ import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import { gradeName } from '../../../shared/i18n/school-grade'
-import { addDays } from '../../../shared/i18n/week'
+import { addDays, shortDate } from '../../../shared/i18n/week'
 import { Icon } from '../../../shared/ui/Icon'
 import { List, Row } from '../../../shared/ui/List'
 import {
@@ -22,13 +22,21 @@ import { weekCopy } from '../week.copy'
 
 const firstWeek = '2026-12-21'
 
-/** Seven dots: studied, planned but missed, still to come, or nothing. */
-const Days = ({ days }: { days: StudentWeek['days'] }) => (
-  <span aria-hidden="true" className="mt-1 flex gap-1.5">
+/** Seven squares: studied, planned but missed, still to come, or nothing. */
+const Days = ({
+  days,
+  locale,
+  className,
+}: {
+  days: StudentWeek['days']
+  locale: string
+  className: string
+}) => (
+  <span aria-hidden="true" className={`gap-1.5 ${className}`}>
     {days.map((day) => (
       <span
         key={day.date}
-        className={`grid size-5 place-items-center rounded-md ${
+        className={`grid size-6 place-items-center rounded-md text-xs ${
           day.studied
             ? 'bg-success-soft text-success'
             : day.states.includes('MISSED')
@@ -39,11 +47,11 @@ const Days = ({ days }: { days: StudentWeek['days'] }) => (
         }`}
       >
         {day.studied ? (
-          <Icon name="check" className="size-3" />
+          <Icon name="check" className="size-3.5" />
+        ) : day.states.includes('MISSED') ? (
+          <span className="h-0.5 w-2 rounded-full bg-current" />
         ) : (
-          day.states.includes('MISSED') && (
-            <span className="h-0.5 w-2 rounded-full bg-current" />
-          )
+          shortDate(locale, day.date, 'narrow').split(',')[0]
         )}
       </span>
     ))}
@@ -75,7 +83,6 @@ export function WeeksPage({
     <div className="space-y-5">
       <PageHeader
         title={c.allTitle}
-        intro={c.allIntro}
         action={
           shown && (
             <WeekPicker
@@ -111,21 +118,36 @@ export function WeeksPage({
                       ...(student.grade
                         ? [gradeName(student.grade, languageOf(locale))]
                         : []),
-                      times[1]
-                        ? c.sessions(...times)
-                        : c.studyDaysShort(student.studyDays),
+                      ...(times[1]
+                        ? [c.sessions(...times)]
+                        : student.studyDays
+                          ? [c.studyDaysShort(student.studyDays)]
+                          : []),
                     ].join(' · ')}
-                    <Days days={student.days} />
+                    <Days
+                      days={student.days}
+                      locale={locale}
+                      className="mt-1 flex lg:hidden"
+                    />
                   </>
                 }
                 end={
-                  student.reportStatus && (
-                    <Badge plain tone={statusTone[student.reportStatus]}>
-                      <span className="text-sm">
-                        {c.status[student.reportStatus]}
-                      </span>
-                    </Badge>
-                  )
+                  <>
+                    <Days
+                      days={student.days}
+                      locale={locale}
+                      className="hidden lg:flex"
+                    />
+                    <span className="flex justify-end lg:w-36">
+                      {student.reportStatus && (
+                        <Badge plain tone={statusTone[student.reportStatus]}>
+                          <span className="text-sm">
+                            {c.status[student.reportStatus]}
+                          </span>
+                        </Badge>
+                      )}
+                    </span>
+                  </>
                 }
               />
             )

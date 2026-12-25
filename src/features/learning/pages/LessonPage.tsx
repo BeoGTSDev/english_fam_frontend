@@ -215,7 +215,6 @@ export function LessonPage({
             listen={c.listen}
             english={words.english}
           />
-          {words.panel}
           {error && <Alert tone="danger">{error}</Alert>}
           <Button
             className="w-full sm:w-auto"
@@ -224,6 +223,7 @@ export function LessonPage({
           >
             {done ? c.lesson.goPractice : c.lesson.finish}
           </Button>
+          {words.panel}
         </>
       ) : !done ? (
         <EmptyState icon="lock" title={c.lesson.readFirst}>

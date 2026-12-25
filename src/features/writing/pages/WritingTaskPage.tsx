@@ -77,7 +77,6 @@ export function WritingTaskPage({
               english={words.english}
               c={c}
             />
-            {words.panel}
           </Card>
           {!detail.hasMarker && latest?.status !== 'MARKED' && (
             <p className="rounded-2xl bg-warning-soft px-4 py-3">
@@ -135,6 +134,7 @@ export function WritingTaskPage({
               )}
             </Card>
           )}
+          {words.panel}
         </>
       )}
     </div>

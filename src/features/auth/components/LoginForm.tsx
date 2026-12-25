@@ -162,6 +162,7 @@ export function LoginForm({
       <label className="auth-keep">
         <input
           type="checkbox"
+          className="tick"
           checked={keep}
           onChange={(event) => setKeep(event.target.checked)}
           disabled={isSubmitting}

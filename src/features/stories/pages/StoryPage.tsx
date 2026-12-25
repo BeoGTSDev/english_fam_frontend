@@ -60,13 +60,13 @@ export function StoryPage({
       ) : (
         <>
           {/* Both stay in place, so looking back never loses an answer. */}
-          <div hidden={asking} className="space-y-5">
+          <div hidden={asking} className="max-w-3xl space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <p className="text-ink-soft">{c.hint}</p>
               <label className="flex min-h-11 cursor-pointer items-center gap-2 font-medium">
                 <input
                   type="checkbox"
-                  className="size-5 accent-action"
+                  className="tick"
                   checked={translated}
                   onChange={(event) => setTranslated(event.target.checked)}
                 />
@@ -93,7 +93,6 @@ export function StoryPage({
                 </div>
               ))}
             </Card>
-            {words.panel}
             <Button
               className="w-full sm:w-auto"
               onClick={() => {
@@ -104,6 +103,7 @@ export function StoryPage({
             >
               {c.questions(story.questions.length)}
             </Button>
+            {words.panel}
           </div>
           {round > 0 && (
             <div hidden={!asking} className="space-y-4">

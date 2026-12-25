@@ -21,7 +21,7 @@ export const weekNumber = (monday: string) => {
 export const shortDate = (
   locale: string,
   date: string,
-  weekday?: 'long' | 'short',
+  weekday?: 'long' | 'short' | 'narrow',
 ) =>
   new Intl.DateTimeFormat(locale, {
     weekday,

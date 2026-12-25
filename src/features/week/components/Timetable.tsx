@@ -57,8 +57,15 @@ export function Timetable({
       ends_at: '19:30',
     })
   const slots = week.days.flatMap((item) => item.slots)
-  const from = Math.min(7, ...slots.map((s) => Math.floor(hourOf(s.starts_at))))
-  const to = Math.max(21, ...slots.map((s) => Math.ceil(hourOf(s.ends_at))))
+  /** From an hour before the first entry, and never less than eight hours. */
+  const from = Math.min(
+    slots.length ? 16 : 14,
+    ...slots.map((s) => Math.floor(hourOf(s.starts_at)) - 1),
+  )
+  const to = Math.max(
+    from + 8,
+    ...slots.map((s) => Math.ceil(hourOf(s.ends_at))),
+  )
   const name = (date: string, weekday: 'long' | 'short') =>
     shortDate(locale, date, weekday).split(',')[0]!
   const time = (slot: Slot) => `${slot.starts_at} – ${slot.ends_at}`
@@ -240,11 +247,8 @@ export function Timetable({
                       className={`flex size-full flex-col overflow-hidden rounded-lg border-l-3 px-1.5 py-0.5 text-left text-sm leading-tight ${focusRing} ${slot.kind === 'STUDY' ? 'border-action bg-brand-subtle text-action-hover' : 'border-line bg-hover text-ink-soft'}`}
                     >
                       <span className="flex items-center gap-1 font-semibold">
-                        <span className="truncate">
-                          {length < 0.75 && `${slot.starts_at} `}
-                          {slot.title}
-                        </span>
-                        {slot.state === 'DONE' && (
+                        <span className="truncate">{slot.title}</span>
+                        {length >= 0.75 && slot.state === 'DONE' && (
                           <Icon name="check" className="size-3.5" />
                         )}
                       </span>

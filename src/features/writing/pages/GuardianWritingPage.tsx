@@ -7,6 +7,7 @@ import { List, Row } from '../../../shared/ui/List'
 import {
   Alert,
   Avatar,
+  EmptyState,
   LoadFailed,
   Loading,
   PageHeader,
@@ -109,9 +110,7 @@ export function GuardianWritingPage({
               {rows(waiting, g.open)}
             </section>
           ) : (
-            <p className="text-ink-soft">
-              {g.none}. {g.noneText}
-            </p>
+            <EmptyState icon="pencil" title={g.none} />
           )}
           {marked.length > 0 && (
             <section className="space-y-3">

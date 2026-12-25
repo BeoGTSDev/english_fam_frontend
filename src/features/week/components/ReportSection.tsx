@@ -83,7 +83,13 @@ export function ReportSection({
       '',
     )
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr] lg:gap-8">
+    <div
+      className={
+        week.past.length
+          ? 'grid items-start gap-6 lg:grid-cols-[3fr_2fr] lg:gap-8'
+          : 'max-w-3xl'
+      }
+    >
       <div className="min-w-0 space-y-4">
         <Card className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <p className="font-medium">
@@ -98,9 +104,11 @@ export function ReportSection({
                     CLOSED: c.closed,
                   }[report.handingIn]}
           </p>
-          <Badge tone={statusTone[report.status]}>
-            {c.status[report.status]}
-          </Badge>
+          {report.status !== 'HANDED_IN' && (
+            <Badge tone={statusTone[report.status]}>
+              {c.status[report.status]}
+            </Badge>
+          )}
         </Card>
         <Stats items={weekNumbers(week, c)} />
         {report.note && (
@@ -400,9 +408,7 @@ function Writing({
             ? c.saving
             : changed
               ? c.unsaved
-              : report.handingIn === 'NOT_YET'
-                ? c.opens(shortDate(locale, addDays(startsOn, 6), 'long'))
-                : saved !== undefined && c.draft}
+              : isFilled(saved) && c.draft}
         </p>
       </div>
     </div>
