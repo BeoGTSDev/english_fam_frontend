@@ -1,12 +1,6 @@
+import type { Word } from '../../shared/ui/WordLine'
 import type { Both } from '../learning'
 
-export interface Word {
-  id: string
-  word: string
-  meaning: string
-  example: string
-  picture: string | null
-}
 /** The stage is null until the student has answered the word once. */
 export type LearnedWord = Word & { stage: number | null }
 export interface WordList {
@@ -22,8 +16,10 @@ export interface WordCard extends Word {
 export const games = ['PAIRS', 'LETTERS', 'LISTEN'] as const
 export type Game = (typeof games)[number]
 export type AdminWord = Word & {
-  lessonId: string
-  lesson: Both
+  /** Null for an everyday word that no lesson teaches. */
+  lessonId: string | null
+  lesson: Both | null
   level: number | null
   status: 'DRAFT' | 'APPROVED' | 'RETIRED'
 }
+export type { Word }

@@ -8,6 +8,7 @@ import {
   record,
   text,
 } from '../../../shared/api/parse'
+import { parseWord as word } from '../../../shared/dictionary/dictionary'
 import { AppError } from '../../../shared/errors/app-error'
 import type { GivenAnswer } from '../../../shared/question/answer'
 import {
@@ -21,17 +22,6 @@ import {
 
 const flag = (value: unknown): boolean =>
   typeof value === 'boolean' ? value : invalid()
-const word = (value: unknown): Word => {
-  const row = record(value)
-  return {
-    id: text(row.id),
-    word: text(row.word),
-    meaning: text(row.meaning_vi),
-    example: text(row.example_en),
-    picture: nullable(row.picture, text),
-  }
-}
-
 export function createWordsApi(
   request: AuthorizedApiRequest,
   signal?: AbortSignal,
@@ -108,11 +98,14 @@ export function createWordsApi(
         const row = record(item)
         return {
           ...word(item),
-          lessonId: text(row.lesson_id),
-          lesson: {
-            en: text(row.lesson_title_en),
-            vi: text(row.lesson_title_vi),
-          },
+          lessonId: nullable(row.lesson_id, text),
+          lesson:
+            row.lesson_id === null
+              ? null
+              : {
+                  en: text(row.lesson_title_en),
+                  vi: text(row.lesson_title_vi),
+                },
           level: nullable(row.level, count),
           status: oneOf(row.status, ['DRAFT', 'APPROVED', 'RETIRED']),
         }

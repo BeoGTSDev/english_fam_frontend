@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
+import { useTapWords } from '../../../shared/dictionary/useTapWords'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import { Icon } from '../../../shared/ui/Icon'
@@ -129,6 +130,7 @@ export function LessonPage({
       [api, sessionId],
     ),
   )
+  const words = useTapWords(request, locale)
   const [finished, setFinished] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -211,7 +213,9 @@ export function LessonPage({
             sections={lesson.value.sections}
             language={language}
             listen={c.listen}
+            english={words.english}
           />
+          {words.panel}
           {error && <Alert tone="danger">{error}</Alert>}
           <Button
             className="w-full sm:w-auto"

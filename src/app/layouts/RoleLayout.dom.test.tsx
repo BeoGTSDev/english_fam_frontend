@@ -70,6 +70,7 @@ it.each([
       '#/path',
       '#/review',
       '#/words',
+      '#/stories',
       '#/writing',
       '#/week',
       '#/progress',

@@ -19,6 +19,7 @@ import {
   StudentWritingPage,
   WritingTaskPage,
 } from '../../features/writing'
+import { StoriesPage, StoryPage } from '../../features/stories'
 import { WeekPage } from '../../features/week'
 import { WordGamePage, WordPracticePage, WordsPage } from '../../features/words'
 import type { AppRole, AppRouteDefinition, RouteContext } from './route.types'
@@ -174,6 +175,21 @@ export const routes: readonly AppRouteDefinition[] = [
     icon: 'game',
     label: { en: 'Word game', vi: 'Trò chơi về từ' },
     render: (context) => <WordGamePage key={context.param} {...context} />,
+  },
+  {
+    path: '/stories',
+    role: 'STUDENT',
+    icon: 'story',
+    label: { en: 'Stories', vi: 'Đọc truyện' },
+    render: (context) => <StoriesPage {...context} />,
+  },
+  {
+    path: '/story',
+    parent: '/stories',
+    role: 'STUDENT',
+    icon: 'story',
+    label: { en: 'Story', vi: 'Truyện' },
+    render: (context) => <StoryPage key={context.param} {...context} />,
   },
   {
     path: '/writing',

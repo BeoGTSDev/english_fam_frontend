@@ -28,6 +28,7 @@ const copy = {
       lesson: 'lessons',
       task: 'writing tasks',
       word: 'words',
+      story: 'stories',
     },
     failed: (n: number, name: string) =>
       `Not approved yet: ${n} ${name}. The rest is saved.`,
@@ -43,6 +44,7 @@ const copy = {
       lesson: 'bài học',
       task: 'đề viết',
       word: 'từ vựng',
+      story: 'truyện',
     },
     failed: (n: number, name: string) =>
       `Còn ${n} ${name} chưa duyệt được. Phần còn lại đã lưu.`,

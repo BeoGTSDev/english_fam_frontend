@@ -13,7 +13,7 @@ export function AnswerKey({
     LessonExercise,
     'text' | 'listen' | 'answers' | 'options' | 'correct'
   >
-  c: ContentCopy
+  c: Pick<ContentCopy, 'answer' | 'listen'>
 }) {
   const short = options.every((option) => option.text.length < 16)
   return (

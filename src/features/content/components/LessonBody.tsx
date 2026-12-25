@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { AppLanguage } from '../../../shared/i18n/language'
 import { Speak } from '../../../shared/ui/Speak'
 import type { LessonSection } from '../content.types'
@@ -7,11 +8,14 @@ export function LessonBody({
   sections,
   language,
   listen,
+  english = (text) => text,
 }: {
   sections: LessonSection[]
   language: AppLanguage
   /** For a student: each part is a card, and this button reads an example. */
   listen?: string
+  /** How an English example is drawn. */
+  english?: (text: string) => ReactNode
 }) {
   return (
     <div className="space-y-5">
@@ -36,7 +40,7 @@ export function LessonBody({
               >
                 <div className="min-w-0 grow">
                   <p lang="en" className="font-semibold">
-                    {example.en}
+                    {english(example.en)}
                   </p>
                   <p lang="vi" className="text-ink-soft">
                     {example.vi}

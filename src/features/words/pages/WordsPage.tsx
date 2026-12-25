@@ -12,8 +12,8 @@ import {
   Loading,
   PageHeader,
 } from '../../../shared/ui/ui'
+import { WordLine } from '../../../shared/ui/WordLine'
 import { createWordsApi } from '../api/words-api'
-import { WordLine } from '../components/WordLine'
 import { wordsCopy } from '../words.copy'
 import { games, type LearnedWord } from '../words.types'
 
@@ -128,7 +128,7 @@ export function WordsPage({
             {(shown) => (
               <List>
                 {shown.map((word) => (
-                  <WordLine key={word.id} word={word} c={c} />
+                  <WordLine key={word.id} word={word} listen={c.listen} />
                 ))}
               </List>
             )}

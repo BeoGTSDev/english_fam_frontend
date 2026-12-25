@@ -10,12 +10,15 @@ export function TaskText({
   task,
   language,
   brief = false,
+  english = (text) => text,
   c,
 }: {
   task: WritingTask
   language: AppLanguage
   /** When the text is what matters: one line, and the hints on demand. */
   brief?: boolean
+  /** How the English task is drawn. */
+  english?: (text: string) => ReactNode
   c: WritingCopy
 }) {
   const hints = (
@@ -29,7 +32,7 @@ export function TaskText({
     return (
       <div className="space-y-2">
         <p lang="en" className="text-ink-soft">
-          {task.prompt.en}
+          {english(task.prompt.en)}
         </p>
         <More title={c.hints}>{hints}</More>
       </div>
@@ -38,7 +41,7 @@ export function TaskText({
     <div className="space-y-3">
       <div>
         <p lang="en" className="text-lg font-semibold">
-          {task.prompt.en}
+          {english(task.prompt.en)}
         </p>
         {language === 'vi' && <p className="text-ink-soft">{task.prompt.vi}</p>}
       </div>

@@ -13,11 +13,11 @@ import { Groups, List, Row } from '../../../shared/ui/List'
 import { Meter } from '../../../shared/ui/Meter'
 import { Select } from '../../../shared/ui/Select'
 import { Alert, Button, LoadFailed, Loading } from '../../../shared/ui/ui'
+import { WordLine } from '../../../shared/ui/WordLine'
 import type { Both } from '../../learning'
 import { createWordsApi } from '../api/words-api'
 import { wordsCopy } from '../words.copy'
 import type { AdminWord } from '../words.types'
-import { WordLine } from './WordLine'
 
 type LessonWords = {
   id: string
@@ -69,11 +69,14 @@ export function WordsPanel({
   const lessons: LessonWords[] = []
   for (const word of all) {
     const last = lessons.at(-1)
-    if (last?.id === word.lessonId) last.words.push(word)
+    // Everyday words have no lesson: their first letters keep them together.
+    const start = word.word.slice(0, 1).toUpperCase()
+    const id = word.lessonId ?? start
+    if (last?.id === id) last.words.push(word)
     else
       lessons.push({
-        id: word.lessonId,
-        title: word.lesson,
+        id,
+        title: word.lesson ?? { en: start, vi: start },
         level: word.level,
         words: [word],
       })
@@ -124,7 +127,7 @@ export function WordsPanel({
             <ApprovalProblem kind="word" locale={locale} />
             <List>
               {open.words.map((word) => (
-                <WordLine key={word.id} word={word} example c={c} />
+                <WordLine key={word.id} word={word} example listen={c.listen} />
               ))}
             </List>
           </div>
@@ -175,7 +178,12 @@ export function WordsPanel({
         />
       )}
       {shown.length ? (
-        <Groups items={shown} by={(lesson) => a.level(lesson.level ?? 0)}>
+        <Groups
+          items={shown}
+          by={(lesson) =>
+            lesson.level === null ? a.everyday : a.level(lesson.level)
+          }
+        >
           {(lesson) => (
             <Row
               key={lesson.id}

@@ -1,6 +1,12 @@
 import { AppError } from '../errors/app-error'
 
-export const approvalKinds = ['question', 'lesson', 'task', 'word'] as const
+export const approvalKinds = [
+  'question',
+  'lesson',
+  'task',
+  'word',
+  'story',
+] as const
 export type ApprovalKind = (typeof approvalKinds)[number]
 type Send = (ids: string[], key: string) => Promise<unknown>
 type Group = { ids: string[]; key: string; send: Send; tries: number }

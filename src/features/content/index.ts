@@ -1,6 +1,7 @@
 export { CurriculumPage } from './pages/CurriculumPage'
 export { LessonsPanel } from './pages/LessonsPanel'
 export { PlacementQuestionsPage } from './pages/PlacementQuestionsPage'
+export { AnswerKey } from './components/AnswerKey'
 export { LessonBody } from './components/LessonBody'
 export { lessonSections } from './lesson-content'
 export type { LessonSection } from './content.types'
