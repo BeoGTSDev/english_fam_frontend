@@ -16,7 +16,8 @@ const alreadyShown = () => {
   }
 }
 
-const Water = ({ className }: { className: string }) => (
+/** Fills its box, with a wave on top. */
+export const Water = ({ className }: { className: string }) => (
   <span className={`absolute inset-0 bg-current ${className}`}>
     <svg
       viewBox="0 0 1440 120"

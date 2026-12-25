@@ -238,7 +238,8 @@ dialog.drawer::backdrop {
   --animate-appear: appear 260ms ease-out;
   /* The opening screen; Launch.tsx waits just as long. */
   --animate-launch-fill: launch-fill 500ms ease-in-out both;
-  --animate-launch-sway: launch-sway 750ms ease-in-out both;
+  --animate-launch-sway: launch-sway 750ms ease-in-out infinite alternate;
+  --animate-water-level: launch-fill 1500ms ease-in-out infinite alternate;
   --animate-launch-wave: launch-wave 690ms both;
   --animate-launch-leave: launch-leave 750ms both;
 

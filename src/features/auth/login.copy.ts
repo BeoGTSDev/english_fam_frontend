@@ -10,7 +10,6 @@ export interface LoginCopy {
   hidePassword: string
   submit: string
   submitting: string
-  waking: string
   keep: string
   opening: string
   openingFailed: string
@@ -35,8 +34,6 @@ export const englishLoginCopy: LoginCopy = {
   hidePassword: 'Hide password',
   submit: 'Sign in',
   submitting: 'Signing in…',
-  waking:
-    'The server is waking up. The first time each day can take up to a minute.',
   keep: 'Stay signed in for 30 days (students only)',
   opening: 'Opening…',
   openingFailed: 'EnglishFam could not be opened.',
@@ -61,7 +58,6 @@ export const vietnameseLoginCopy: LoginCopy = {
   hidePassword: 'Ẩn mật khẩu',
   submit: 'Đăng nhập',
   submitting: 'Đang đăng nhập…',
-  waking: 'Máy chủ đang khởi động. Lần đầu trong ngày có thể mất tới một phút.',
   keep: 'Giữ đăng nhập 30 ngày (chỉ học sinh)',
   opening: 'Đang mở…',
   openingFailed: 'Chưa mở được EnglishFam.',

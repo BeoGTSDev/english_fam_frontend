@@ -1,6 +1,7 @@
 import { type CSSProperties, useId, useRef } from 'react'
 
 import englishFamLogo from '../../../shared/assets/englishfam-logo.png'
+import { Water } from '../../../shared/ui/Launch'
 import type { SignInHandler } from '../auth.types'
 import { useLoginController } from '../hooks/useLoginController'
 import { englishLoginCopy, type LoginCopy } from '../login.copy'
@@ -25,7 +26,6 @@ export function LoginForm({
   const {
     fieldErrors,
     formError,
-    isSlow,
     isSubmitting,
     keep,
     password,
@@ -65,7 +65,11 @@ export function LoginForm({
               '--auth-brand-logo-image': `url(${englishFamLogo})`,
             } as CSSProperties
           }
-        />
+        >
+          {isSubmitting && (
+            <Water className="motion-safe:animate-water-level" />
+          )}
+        </span>
         <h1>{copy.title}</h1>
         <p>{copy.subtitle}</p>
       </header>
@@ -177,14 +181,8 @@ export function LoginForm({
       ) : null}
 
       <button className="auth-submit" type="submit" disabled={isSubmitting}>
-        {isSubmitting ? (
-          <span className="auth-spinner" aria-hidden="true" />
-        ) : null}
         {isSubmitting ? copy.submitting : copy.submit}
       </button>
-      <p role="status" className="auth-waiting">
-        {isSlow ? copy.waking : null}
-      </p>
     </form>
   )
 }
