@@ -94,7 +94,7 @@ const en = {
     days: 'Days of study',
     answers: 'Right answers',
     stars: 'Stars',
-    learned: 'Finished',
+    learned: 'Studied',
     texts: (count: number) =>
       count === 1 ? '1 text handed in' : `${count} texts handed in`,
     words: 'Words reviewed',
@@ -212,12 +212,12 @@ const en = {
         `No study for ${value} days. Ten minutes today would help.`,
       LOW_ACCURACY: (value: number) =>
         value === 1
-          ? 'One skill is hard at the moment. Reading its lesson together helps:'
-          : `${value} skills are hard at the moment. Reading their lessons together helps:`,
+          ? 'One lesson is hard at the moment. Reading it together helps:'
+          : `${value} lessons are hard at the moment. Reading them together helps:`,
       SKILLS_NEED_REVIEW: (value: number) =>
         value === 1
-          ? 'One skill has faded and needs review:'
-          : `${value} skills have faded and need review:`,
+          ? 'One lesson has faded and needs review:'
+          : `${value} lessons have faded and need review:`,
       REVIEWS_OVERDUE: (value: number) =>
         `${value} review questions are waiting.`,
     },
@@ -322,7 +322,7 @@ const vi: typeof en = {
     days: 'Ngày có học',
     answers: 'Câu đúng',
     stars: 'Sao',
-    learned: 'Đã học xong',
+    learned: 'Bài đã học',
     texts: (count: number) => `${count} bài viết đã nộp`,
     words: 'Lượt ôn từ',
     strong: 'Làm tốt',
@@ -432,9 +432,9 @@ const vi: typeof en = {
       INACTIVE: (value: number) =>
         `Đã ${value} ngày chưa học. Chỉ cần 10 phút hôm nay là tốt rồi.`,
       LOW_ACCURACY: (value: number) =>
-        `Có ${value} kỹ năng đang thấy khó. Hãy cùng đọc lại bài:`,
+        `Có ${value} bài đang thấy khó. Hãy cùng đọc lại:`,
       SKILLS_NEED_REVIEW: (value: number) =>
-        `Có ${value} kỹ năng bị quên bớt, cần ôn lại:`,
+        `Có ${value} bài bị quên bớt, cần ôn lại:`,
       REVIEWS_OVERDUE: (value: number) => `Có ${value} câu ôn tập đang chờ.`,
     },
   },

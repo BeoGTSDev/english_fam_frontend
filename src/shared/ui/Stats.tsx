@@ -23,7 +23,7 @@ export function Stats({
 }) {
   return (
     <dl
-      className={`grid gap-px overflow-hidden rounded-2xl border border-line-soft bg-line-soft ${items.length === 3 ? 'grid-cols-3' : 'grid-cols-2 lg:grid-cols-4'}`}
+      className={`grid gap-px overflow-hidden rounded-2xl border border-line-soft bg-line-soft ${items.length === 3 ? 'grid-cols-3' : items.length === 6 ? 'grid-cols-2 lg:grid-cols-3' : 'grid-cols-2 lg:grid-cols-4'}`}
     >
       {items.map(([label, value, note]) => (
         <div

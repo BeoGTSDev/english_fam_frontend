@@ -24,8 +24,19 @@ const health = (changes = {}) => ({
   accounts: { students_without_grade: 0 },
   traffic: { requests_today: 1240, sign_ins_today: 5 },
   plan: {
-    used: { traffic_bytes: 6e8, storage_bytes: 4e7 },
-    limits: { traffic_bytes: 5e9, storage_bytes: 5e8 },
+    used: {
+      traffic_bytes: 6e8,
+      storage_bytes: 4e7,
+      map_day: 12,
+      map_total: 340,
+    },
+    map_since: '2026-12-25',
+    limits: {
+      traffic_bytes: 5e9,
+      storage_bytes: 5e8,
+      map_day: 1500,
+      map_total: 60_000,
+    },
   },
   waiting_approval: {
     questions: 0,
@@ -142,6 +153,8 @@ it('shows how the system is, what waits and what was changed', async () => {
   screen.getByText('Khỏe')
   screen.getByText('1.240')
   screen.getByText('Truyền 0,6/5 GB')
+  screen.getByText('trên 1.500')
+  screen.getByText('trên 60.000, từ 25/12')
   screen.getByText('Cơ sở dữ liệu trả lời chậm')
   screen.getByText('Hôm nay, 12:43 – 14:00')
   await screen.findByText('Duyệt 123 câu hỏi đầu vào')

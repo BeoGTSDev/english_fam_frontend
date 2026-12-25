@@ -162,18 +162,27 @@ export function LearningPathPage({
                       <Row
                         key={item.skillId}
                         lead={
-                          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-success-soft text-success">
-                            <Icon name="check" className="size-4" />
+                          <span
+                            className={`grid size-8 shrink-0 place-items-center rounded-full ${item.passed ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning'}`}
+                          >
+                            <Icon
+                              name={item.passed ? 'check' : 'repeat'}
+                              className="size-4"
+                            />
                           </span>
                         }
                         title={item.title[language]}
                         note={facts(item)}
                         end={
-                          item.mastery === 'NEEDS_REVIEW' && (
-                            <Badge tone="warning">{states[item.mastery]}</Badge>
+                          (item.mastery === 'NEEDS_REVIEW' || !item.passed) && (
+                            <Badge tone="warning">
+                              {item.passed
+                                ? states[item.mastery]
+                                : c.path.notPassed}
+                            </Badge>
                           )
                         }
-                        label={`${c.path.again}: ${item.title[language]}, ${states[item.mastery]}`}
+                        label={`${c.path.again}: ${item.title[language]}, ${item.passed ? states[item.mastery] : c.path.notPassed}`}
                         onClick={() =>
                           void lesson.open({
                             sessionId: item.sessionId,

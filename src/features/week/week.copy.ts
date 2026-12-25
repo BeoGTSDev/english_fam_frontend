@@ -48,7 +48,7 @@ const en = {
   PLANNED: 'Planned',
 
   studyDays: 'Days of study',
-  lessons: 'Lessons finished',
+  lessons: 'Lessons studied',
   right: 'Right answers',
   stars: 'Stars',
   opens: (date: string) => `You can hand it in on ${date}.`,
@@ -159,7 +159,7 @@ const vi: WeekCopy = {
   PLANNED: 'Sắp tới',
 
   studyDays: 'Ngày có học',
-  lessons: 'Bài học xong',
+  lessons: 'Bài đã học',
   right: 'Câu đúng',
   stars: 'Sao',
   opens: (date) => `Mở nộp vào ${date}.`,

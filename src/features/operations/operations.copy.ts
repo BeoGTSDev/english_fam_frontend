@@ -79,12 +79,25 @@ const en = {
       ],
       link: 'https://supabase.com/dashboard',
     },
+    MAP_DAY: {
+      title: 'Many address searches today',
+      text: 'After 1,500 in a day, VIETMAP may stop until tomorrow. An address can then be typed by hand.',
+      link: 'https://maps.vietmap.vn/console-v2',
+    },
+    MAP_TOTAL: {
+      title: 'The free address searches are nearly used up',
+      text: 'After 60,000 in total, addresses have to be typed by hand.',
+      steps: [
+        'Open VIETMAP, then Daily Report, to see the exact number.',
+        'Top up there only if you still want suggestions.',
+      ],
+      link: 'https://maps.vietmap.vn/console-v2',
+    },
   } as Record<
     WarningKind | 'SERVER_DOWN',
     { title: string; text: string; steps?: string[]; link?: string }
   >,
-  open: (link: string): string =>
-    link.includes('render') ? 'Open Render' : 'Open Supabase',
+  open: (link: string) => `Open ${siteOf(link)}`,
   response: 'Database response',
   fast: 'Fast',
   oneSlow: 'Slow this once',
@@ -105,6 +118,10 @@ const en = {
   plan: 'Free plan used',
   planTraffic: (used: string, of: string) => `${used} of ${of} GB sent`,
   planStorage: (used: string, of: string) => `${used} of ${of} MB stored`,
+  mapDay: 'VIETMAP today',
+  mapTotal: 'VIETMAP in total',
+  mapSince: (of: string, day: string) => `${of}, since ${day}`,
+  outOf: (limit: string) => `of ${limit}`,
   chart: 'Response time',
   visits: 'Requests',
   slowLine: 'Slow',
@@ -297,9 +314,22 @@ const vi: typeof en = {
       ],
       link: 'https://supabase.com/dashboard',
     },
+    MAP_DAY: {
+      title: 'Hôm nay tìm địa chỉ nhiều',
+      text: 'Quá 1.500 lượt một ngày, VIETMAP có thể ngừng đến hôm sau. Khi đó vẫn gõ địa chỉ bằng tay được.',
+      link: 'https://maps.vietmap.vn/console-v2',
+    },
+    MAP_TOTAL: {
+      title: 'Sắp hết lượt tìm địa chỉ miễn phí',
+      text: 'Hết 60.000 lượt thì phải gõ địa chỉ bằng tay.',
+      steps: [
+        'Mở VIETMAP, vào Daily Report để xem con số chính xác.',
+        'Chỉ nạp thêm nếu vẫn muốn có gợi ý địa chỉ.',
+      ],
+      link: 'https://maps.vietmap.vn/console-v2',
+    },
   },
-  open: (link: string): string =>
-    link.includes('render') ? 'Mở Render' : 'Mở Supabase',
+  open: (link: string) => `Mở ${siteOf(link)}`,
   response: 'Cơ sở dữ liệu trả lời',
   fast: 'Nhanh',
   oneSlow: 'Lần này hơi chậm',
@@ -320,6 +350,10 @@ const vi: typeof en = {
   plan: 'Gói miễn phí đã dùng',
   planTraffic: (used: string, of: string) => `Truyền ${used}/${of} GB`,
   planStorage: (used: string, of: string) => `Lưu ${used}/${of} MB`,
+  mapDay: 'VIETMAP hôm nay',
+  mapTotal: 'VIETMAP tổng cộng',
+  mapSince: (of: string, day: string) => `${of}, từ ${day}`,
+  outOf: (limit: string) => `trên ${limit}`,
   chart: 'Tốc độ trả lời',
   visits: 'Lượt truy cập',
   slowLine: 'Chậm',
@@ -435,6 +469,14 @@ const vi: typeof en = {
     OWN_DETAILS_CHANGED: 'Tự sửa thông tin',
   },
 }
+/** The name of the website where something is set right. */
+const siteOf = (link: string) =>
+  link.includes('render')
+    ? 'Render'
+    : link.includes('vietmap')
+      ? 'VIETMAP'
+      : 'Supabase'
+
 export type OperationsCopy = typeof en
 export const operationsCopy = (locale: string) =>
   languageOf(locale) === 'vi' ? vi : en

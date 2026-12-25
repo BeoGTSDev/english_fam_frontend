@@ -214,7 +214,7 @@ it('shows alerts, results and progress of one student', async () => {
   render(
     <GuardianStudentPage request={server(answers)} locale="en-GB" param="a" />,
   )
-  await screen.findByText(/One skill is hard at the moment.*Articles\./)
+  await screen.findByText(/One lesson is hard at the moment.*Articles\./)
   screen.getByText('1 quiz not passed yet: Colours')
   expect(screen.getAllByText('Quiz: A and the')).toHaveLength(2)
   // 20:00 UTC is already the next day for the family.

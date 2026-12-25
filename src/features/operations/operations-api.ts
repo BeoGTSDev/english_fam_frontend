@@ -18,6 +18,8 @@ export const warningKinds = [
   'BACKGROUND_DELAYED',
   'PLAN_TRAFFIC',
   'PLAN_STORAGE',
+  'MAP_DAY',
+  'MAP_TOTAL',
 ] as const
 export type WarningKind = (typeof warningKinds)[number]
 /** Three slow answers in a row, from here on, and the server warns. */
@@ -38,6 +40,10 @@ export interface Health {
   signInsToday: number
   traffic: { used: number; limit: number }
   storage: { used: number; limit: number }
+  /** Address searches, as the app counts them since the day in `since`. */
+  mapDay: { used: number; limit: number }
+  mapTotal: { used: number; limit: number }
+  mapSince: string | null
   waiting: {
     questions: number
     lessons: number
@@ -140,6 +146,10 @@ export function createOperationsApi(
       const plan = record(row.plan)
       const used = record(plan.used)
       const limits = record(plan.limits)
+      const room = (key: string) => ({
+        used: count(used[key] ?? 0),
+        limit: count(limits[key] ?? 0),
+      })
       const waiting = record(row.waiting_approval)
       const warnings = record(row.warnings)
       return {
@@ -148,14 +158,11 @@ export function createOperationsApi(
         testsInProgress: count(tests.in_progress),
         requestsToday: count(traffic.requests_today),
         signInsToday: count(traffic.sign_ins_today),
-        traffic: {
-          used: count(used.traffic_bytes),
-          limit: count(limits.traffic_bytes),
-        },
-        storage: {
-          used: count(used.storage_bytes),
-          limit: count(limits.storage_bytes),
-        },
+        traffic: room('traffic_bytes'),
+        storage: room('storage_bytes'),
+        mapDay: room('map_day'),
+        mapTotal: room('map_total'),
+        mapSince: nullable(plan.map_since ?? null, text),
         waiting: {
           questions: count(waiting.questions),
           lessons: count(waiting.lessons),
