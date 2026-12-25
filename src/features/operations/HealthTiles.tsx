@@ -32,6 +32,8 @@ export function HealthTiles({
   const good = (text: string): StatNote => ({ text, tone: 'success' })
   const fact = (text: string): StatNote => ({ text, tone: 'neutral' })
 
+  const of = (room: Health['mapDay']) => c.outOf(format.number(room.limit))
+
   const network = (): Tile => {
     const busy = problem({ SERVER_BUSY: c.tooMany })
     if (busy) return [c.network, c.congested, busy]
@@ -83,6 +85,24 @@ export function HealthTiles({
             ),
         ],
         plan(),
+        [
+          c.mapDay,
+          format.number(health.mapDay.used),
+          problem({ MAP_DAY: of(health.mapDay) }) ?? fact(of(health.mapDay)),
+        ],
+        [
+          c.mapTotal,
+          format.number(health.mapTotal.used),
+          problem({ MAP_TOTAL: of(health.mapTotal) }) ??
+            fact(
+              health.mapSince
+                ? c.mapSince(
+                    of(health.mapTotal),
+                    health.mapSince.split('-').reverse().slice(0, 2).join('/'),
+                  )
+                : of(health.mapTotal),
+            ),
+        ],
       ]}
     />
   )
