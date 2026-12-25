@@ -86,9 +86,16 @@ export function GuardianStudentPage({
   const notes = [
     ...alerts.map((alert) => ({
       warning: alert.warning,
-      text: `${g.alert[alert.code](alert.days ?? alert.count ?? 0)}${alert.skills.length ? ` ${alert.skills.map((skill) => skill[language]).join(', ')}.` : ''}`,
+      text: `${g.alert[alert.code](alert.days ?? alert.count ?? 0)}${alert.skills.length ? ` ${g.some(alert.skills.map((skill) => skill[language]))}.` : ''}`,
     })),
-    ...(failed.length ? [{ warning: true, text: g.failedTests(failed) }] : []),
+    ...(failed.length
+      ? [
+          {
+            warning: true,
+            text: `${g.failedTests(failed.length)} ${g.some(failed)}`,
+          },
+        ]
+      : []),
   ]
   return (
     <div className="space-y-6">

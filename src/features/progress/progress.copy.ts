@@ -169,8 +169,13 @@ const en = {
     hasAlerts: 'Something to look at',
     alerts: 'Worth noticing',
     noAlerts: 'No lesson needs your help right now.',
-    failedTests: (titles: string[]) =>
-      `${titles.length === 1 ? '1 quiz' : `${titles.length} quizzes`} not passed yet: ${titles.join(', ')}`,
+    /** A few by name, then how many are left. */
+    some: (names: string[]) =>
+      names.length > 4
+        ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more`
+        : names.join(', '),
+    failedTests: (count: number) =>
+      `${count === 1 ? '1 quiz' : `${count} quizzes`} not passed yet:`,
     results: 'Latest results',
     noResults: 'No quiz or test yet.',
     placement: 'Placement test',
@@ -387,8 +392,11 @@ const vi: typeof en = {
     hasAlerts: 'Có điều cần để ý',
     alerts: 'Điều cần để ý',
     noAlerts: 'Chưa có bài học nào cần bạn giúp.',
-    failedTests: (titles: string[]) =>
-      `${titles.length} bài kiểm tra chưa đạt: ${titles.join(', ')}`,
+    some: (names: string[]) =>
+      names.length > 4
+        ? `${names.slice(0, 3).join(', ')} và ${names.length - 3} bài khác`
+        : names.join(', '),
+    failedTests: (count: number) => `${count} bài kiểm tra chưa đạt:`,
     results: 'Kết quả gần đây',
     noResults: 'Chưa có bài kiểm tra nào.',
     placement: 'Bài đầu vào',

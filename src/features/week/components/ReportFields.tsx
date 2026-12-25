@@ -89,7 +89,7 @@ export function ReportFields({
     return (
       <section key={section.key} className="space-y-3">
         {section.kind === 'long' ? (
-          <Field label={section.title}>
+          <Field label={<span className="text-lg">{section.title}</span>}>
             <textarea
               className={fieldClass}
               rows={3}

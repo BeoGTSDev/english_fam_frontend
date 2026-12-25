@@ -54,10 +54,14 @@ export function GuardianWritingPage({
             day(piece.submittedAt),
             ...(piece.marks
               ? [
-                  g.good(
-                    checks.filter((check) => piece.marks![check] === 2).length,
-                    checks.length,
-                  ),
+                  // In one piece, so that no word stands alone.
+                  g
+                    .good(
+                      checks.filter((check) => piece.marks![check] === 2)
+                        .length,
+                      checks.length,
+                    )
+                    .replaceAll(' ', '\u00a0'),
                 ]
               : []),
           ].join(' · ')}

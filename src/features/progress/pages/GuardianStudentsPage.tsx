@@ -100,18 +100,18 @@ export function GuardianStudentsPage({
                       ...(student.nextStep === 'LEARN'
                         ? []
                         : [g.steps[student.nextStep]]),
+                      ...(student.homework > student.overdueHomework
+                        ? [
+                            c.homework.open(
+                              student.homework - student.overdueHomework,
+                            ),
+                          ]
+                        : []),
                     ].join(' · ')}
                     <span className="block">
                       {[
                         studied(student.lastActiveOn),
                         ...(student.streak ? [c.streak(student.streak)] : []),
-                        ...(student.homework > student.overdueHomework
-                          ? [
-                              c.homework.open(
-                                student.homework - student.overdueHomework,
-                              ),
-                            ]
-                          : []),
                       ].join(' · ')}
                     </span>
                     <span className="flex flex-wrap gap-x-3">

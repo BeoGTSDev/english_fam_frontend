@@ -71,7 +71,9 @@ export function WeekPage({
           title={role === 'STUDENT' ? c.title : (known?.name ?? c.childTitle)}
         />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div
+        className={`flex flex-wrap items-center justify-between gap-3 ${part === 'report' && !known?.past.length ? 'max-w-3xl' : ''}`}
+      >
         <div className="grow sm:max-w-sm">
           <Segmented
             hideLabel

@@ -154,7 +154,7 @@ export function SlotDialog({
                     })
                   }
                 >
-                  {shortDate(locale, date, 'short').split(',')[0]}
+                  {shortDate(locale, date, 'narrow').split(',')[0]}
                 </button>
               )
             })}
