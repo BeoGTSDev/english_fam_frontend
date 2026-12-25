@@ -16,7 +16,6 @@ const copy = {
     heard: 'The browser heard:',
     unable: 'I can’t say this',
     unknown: 'I don’t know',
-    given: 'No answer. You will see a good answer after you check.',
     none: 'No answer.',
     label: 'Your answer in English',
     exact: 'Remember capital letters and the mark at the end.',
@@ -43,7 +42,6 @@ const copy = {
     heard: 'Trình duyệt nghe được:',
     unable: 'Mình không nói được câu này',
     unknown: 'Mình không biết',
-    given: 'Chưa trả lời. Đáp án mẫu sẽ hiện sau khi kiểm tra.',
     none: 'Chưa trả lời.',
     label: 'Câu trả lời bằng tiếng Anh',
     exact: 'Nhớ viết hoa đúng chỗ và có dấu ở cuối câu.',
@@ -153,7 +151,7 @@ function Spoken({
             <strong lang="en">{heard}</strong>
           </p>
         ) : heard === '' ? (
-          <p className="text-ink-soft">{disabled ? c.none : c.given}</p>
+          <p className="text-ink-soft">{c.none}</p>
         ) : null}
       </div>
       {(state === 'blocked' || state === 'silent' || state === 'failed') && (
@@ -213,9 +211,7 @@ function Typed({
         </p>
       )}
       <div role="status" className="empty:-mt-3">
-        {typed === '' && (
-          <p className="text-ink-soft">{disabled ? c.none : c.given}</p>
-        )}
+        {typed === '' && <p className="text-ink-soft">{c.none}</p>}
       </div>
       {typed === null && !disabled && (
         <button
