@@ -203,7 +203,7 @@ const vi: WeekCopy = {
   grade: 'Lớp',
   weekLine: 'Tuần',
   sessions: (done, all) => `${done}/${all} buổi`,
-  studyDaysShort: (count) => `${count} ngày có học`,
+  studyDaysShort: (count) => `Học ${count} ngày`,
   wordHint: 'Viết dài bao nhiêu cũng được, ô sẽ tự giãn ra.',
   parent: 'Nhận xét của phụ huynh',
   fileName: 'Bao-cao-tuan',

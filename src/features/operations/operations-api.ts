@@ -43,6 +43,7 @@ export interface Health {
     lessons: number
     tasks: number
     words: number
+    stories: number
     results: number
     grades: number
   }
@@ -160,6 +161,7 @@ export function createOperationsApi(
           lessons: count(waiting.lessons),
           tasks: count(waiting.writing_tasks),
           words: count(waiting.words),
+          stories: count(waiting.stories ?? 0),
           results: count(tests.waiting_review),
           grades: count(record(row.accounts).students_without_grade),
         },

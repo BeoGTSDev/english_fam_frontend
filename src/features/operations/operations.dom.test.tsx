@@ -27,7 +27,13 @@ const health = (changes = {}) => ({
     used: { traffic_bytes: 6e8, storage_bytes: 4e7 },
     limits: { traffic_bytes: 5e9, storage_bytes: 5e8 },
   },
-  waiting_approval: { questions: 0, lessons: 0, writing_tasks: 0, words: 0 },
+  waiting_approval: {
+    questions: 0,
+    lessons: 0,
+    writing_tasks: 0,
+    words: 0,
+    stories: 0,
+  },
   warnings: { active: [], past: [] },
   ...changes,
 })

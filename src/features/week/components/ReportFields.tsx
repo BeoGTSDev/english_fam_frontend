@@ -68,8 +68,11 @@ export function ReportFields({
             texts.some(Boolean) && (
               <div key={key}>
                 <dt className="text-sm text-ink-soft">{title}</dt>
-                {texts.filter(Boolean).map((text) => (
-                  <dd key={text} className="font-medium whitespace-pre-wrap">
+                {texts.filter(Boolean).map((text, index) => (
+                  <dd
+                    key={index}
+                    className="font-medium whitespace-pre-wrap [dd+&]:mt-2"
+                  >
                     {text}
                   </dd>
                 ))}
