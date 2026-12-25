@@ -496,6 +496,21 @@ it('puts people into a household and asks before somebody leaves', async () => {
   })
 })
 
+it('does not count a household whose people are all deleted', async () => {
+  const gone = {
+    ...person('student', 'STUDENT', 'DISABLED'),
+    household_id: 'home',
+    household_name: 'Synthetic home',
+  }
+  const { request } = server(() => ({ ...listed, data: [people[0], gone] }))
+  render(<AccountsPage request={request} locale="en" />)
+  await userEvent.click(
+    await screen.findByRole('radio', { name: /Households · 0/ }),
+  )
+  expect(screen.getByText('No household yet')).toBeTruthy()
+  expect(screen.queryByText('No account matches.')).toBeNull()
+})
+
 it('fills in an address found on the map, or typed by hand', async () => {
   const place = {
     name: '1 Đường Mẫu',

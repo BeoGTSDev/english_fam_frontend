@@ -132,7 +132,11 @@ export function AccountsPage({
     (kind) => shown?.filter((item) => item.role === kind) ?? [],
   )
   const homes = [
-    ...new Set(accounts.value?.flatMap((item) => item.household?.name ?? [])),
+    ...new Set(
+      accounts.value?.flatMap((item) =>
+        isDeleted(item) ? [] : (item.household?.name ?? []),
+      ),
+    ),
   ].sort((a, b) => a.localeCompare(b, 'vi'))
   const sameName = (account: Account) =>
     shown!.filter((item) => item.display_name === account.display_name).length >
@@ -295,6 +299,8 @@ export function AccountsPage({
             </section>
           ) : showDeleted && !deletedCount ? (
             <EmptyState icon="users" title={c.noDeleted} />
+          ) : view === 'households' && !homes.length && !search.trim() ? (
+            <EmptyState icon="users" title={c.noHousehold} />
           ) : (
             <EmptyState icon="search" title={c.noMatch}>
               {c.noMatchHint}
