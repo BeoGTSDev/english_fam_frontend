@@ -347,3 +347,55 @@ it('tells an excused Student that no placement test is needed', async () => {
   await screen.findByText(/You do not need this test/)
   expect(screen.queryByRole('button', { name: 'Start placement' })).toBeNull()
 })
+it('keeps the answered question on the screen until the next one is here', async () => {
+  let asked = 0
+  let deliver = (_next: unknown) => {}
+  const request = vi.fn().mockImplementation(async (path: string) => {
+    if (path === 'assessment/current')
+      return envelope({ session_id: id, status: 'ACTIVE' })
+    if (path.startsWith('assessment/next-question'))
+      return ++asked === 1
+        ? envelope(question())
+        : new Promise((resolve) => (deliver = resolve))
+    if (path === 'assessment/answer')
+      return envelope({
+        session_id: id,
+        exam_question_id: itemId,
+        accepted: true,
+        answer_revision_no: 1,
+        session_status: 'ACTIVE',
+      })
+    return envelope({ session_id: id, recorded: true })
+  })
+  const user = userEvent.setup()
+  render(<StudentAssessmentPage request={request} locale="en" />)
+  await waitFor(() =>
+    expect(
+      screen
+        .getByRole('button', { name: 'Resume assessment' })
+        .hasAttribute('disabled'),
+    ).toBe(false),
+  )
+  await user.click(screen.getByRole('button', { name: 'Resume assessment' }))
+  await user.click(await screen.findByRole('radio', { name: 'Two' }))
+  await user.click(screen.getByRole('button', { name: 'Answer' }))
+  await waitFor(() => expect(asked).toBe(2))
+  expect(screen.getByText('Choose the suitable word.')).toBeDefined()
+  expect(screen.queryByRole('button', { name: 'Resume assessment' })).toBeNull()
+  await act(async () =>
+    deliver(
+      envelope({
+        ...question(),
+        exam_question_id: '33333333-3333-4333-8333-333333333333',
+        sequence_no: 2,
+        prompt: { text: 'The second question.' },
+      }),
+    ),
+  )
+  expect(await screen.findByText('The second question.')).toBeDefined()
+  expect(
+    screen
+      .getAllByRole('radio')
+      .some((box) => (box as HTMLInputElement).checked),
+  ).toBe(false)
+})
