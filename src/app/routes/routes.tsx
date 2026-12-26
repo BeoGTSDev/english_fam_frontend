@@ -250,12 +250,8 @@ export const routes: readonly AppRouteDefinition[] = [
     label: profile,
     render: (context: RouteContext) => (
       <MyAccountPage {...context} role={role}>
-        {role === 'STUDENT' && (
-          <>
-            <GoalRow {...context} />
-            <ReminderRow {...context} />
-          </>
-        )}
+        {role === 'STUDENT' && <GoalRow {...context} />}
+        {role !== 'ADMIN' && <ReminderRow {...context} />}
       </MyAccountPage>
     ),
   })),

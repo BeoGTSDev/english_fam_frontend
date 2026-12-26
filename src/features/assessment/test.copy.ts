@@ -20,6 +20,8 @@ const copy = {
     notice:
       'Your camera and screen are recorded for the administrator, and deleted when the results are out. Please close everything private first.',
     second: 'You have a second screen. Please switch it off for the test.',
+    parents:
+      'On a computer with a camera. Camera and screen are recorded for the administrator and deleted once the result is out.',
     enter: 'Start the test',
     back: 'Back to the test',
     opens: (time: string) => `Opens at ${time}`,
@@ -102,6 +104,8 @@ const copy = {
     notice:
       'Camera và màn hình được quay lại cho quản trị viên xem, và xóa khi có kết quả. Bạn nhớ đóng những gì riêng tư trước nhé.',
     second: 'Máy đang có màn hình thứ hai. Bạn tắt đi trong lúc thi nhé.',
+    parents:
+      'Cần máy tính có camera. Camera và màn hình được quay lại cho quản trị viên xem, và xóa khi có kết quả.',
     enter: 'Vào thi',
     back: 'Vào thi tiếp',
     opens: (time: string) => `Mở lúc ${time}`,

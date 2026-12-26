@@ -14,6 +14,7 @@ import {
   Loading,
 } from '../../../shared/ui/ui'
 import { Welcome } from '../../../shared/ui/Welcome'
+import { PlannedTests } from '../../assessment'
 import { WaitingToMark } from '../../writing'
 import { assignedStudents } from '../api/progress-api'
 import { progressCopy } from '../progress.copy'
@@ -50,6 +51,7 @@ export function GuardianStudentsPage({
   return (
     <div className="space-y-5">
       <Welcome hello={g.hello} name={displayName} locale={locale} />
+      <PlannedTests forParents request={request} locale={locale} />
       <WaitingToMark request={request} locale={locale} />
       {students.value?.some((student) => student.reportToRead) && (
         <List>

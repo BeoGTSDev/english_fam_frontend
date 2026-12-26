@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
+import { PlannedTests } from '../../assessment'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import { addDays, shortDate } from '../../../shared/i18n/week'
@@ -24,7 +25,7 @@ const en = {
   start: [
     'Take the placement test',
     'It helps us find the right start.',
-    'Start',
+    'Open',
   ],
   resume: [
     'Continue the placement test',
@@ -73,7 +74,7 @@ const vi: typeof en = {
   today: 'Hôm nay của bạn',
   begin: 'Bắt đầu',
   next: 'Bước tiếp theo của bạn',
-  start: ['Làm bài đầu vào', 'Để tìm chỗ bắt đầu hợp với bạn.', 'Bắt đầu'],
+  start: ['Làm bài đầu vào', 'Để tìm chỗ bắt đầu hợp với bạn.', 'Xem'],
   resume: [
     'Làm tiếp bài đầu vào',
     'Các câu trả lời của bạn vẫn còn.',
@@ -211,6 +212,7 @@ export function StudentHomePage({
   return (
     <div className="space-y-6">
       <Welcome hello={c.hello} name={displayName} locale={locale} />
+      <PlannedTests request={request} locale={locale} />
       {!value ? (
         home.failed ? (
           <LoadFailed
