@@ -58,7 +58,7 @@ export function DateField({
         {label}
       </legend>
       <div
-        className={`mt-1.5 grid gap-2 ${children ? 'grid-cols-[1fr_1fr_1.35fr_1.35fr]' : 'grid-cols-[1fr_1.1fr_1fr]'}`}
+        className={`mt-1.5 grid gap-2 ${children ? 'grid-cols-[1fr_1fr_1.35fr] sm:grid-cols-[1fr_1fr_1.35fr_1.35fr]' : 'grid-cols-[1fr_1.1fr_1fr]'}`}
       >
         {(
           [

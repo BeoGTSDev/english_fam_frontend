@@ -21,8 +21,8 @@ export function useRecording(
           videoBitsPerSecond: bitsPerSecond,
         })
         recorder.ondataavailable = ({ data }) => {
-          // A lost piece must never disturb the test.
-          if (data.size) void send(data).catch(() => {})
+          // A file with only a header cannot be played; a lost one is no matter.
+          if (data.size > 1000) void send(data).catch(() => {})
         }
         recorder.start()
       } catch {

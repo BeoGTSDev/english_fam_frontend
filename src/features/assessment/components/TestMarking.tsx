@@ -1,3 +1,4 @@
+import { Icon } from '../../../shared/ui/Icon'
 import { useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { AppError } from '../../../shared/errors/app-error'
@@ -126,9 +127,13 @@ function StudentWork({
   const form = session.forms.find((item) => item.id === student.form_id)
   const given = new Map(student.answers.map((a) => [a.version_id, a]))
   return (
-    <details>
-      <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">
+    <details className="group/fold">
+      <summary className="flex min-h-11 list-none items-center gap-2 cursor-pointer [&::-webkit-details-marker]:hidden font-semibold">
         {m.answers}
+        <Icon
+          name="down"
+          className="size-5 shrink-0 text-ink-soft transition-transform group-open/fold:rotate-180"
+        />
       </summary>
       <ol className="space-y-4">
         {form?.questions.map((question, index) => {

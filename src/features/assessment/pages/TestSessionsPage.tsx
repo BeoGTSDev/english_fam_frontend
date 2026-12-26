@@ -1,3 +1,4 @@
+import { Icon } from '../../../shared/ui/Icon'
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { AppError } from '../../../shared/errors/app-error'
@@ -279,9 +280,13 @@ function Session({
         </Part>
       )}
       {stage !== 'draft' && session.forms.length > 0 && (
-        <details>
-          <summary className="min-h-11 cursor-pointer py-2 text-xl font-bold">
+        <details className="group/fold">
+          <summary className="flex min-h-11 list-none items-center gap-2 cursor-pointer [&::-webkit-details-marker]:hidden text-xl font-bold">
             {c.form.title}
+            <Icon
+              name="down"
+              className="size-5 shrink-0 text-ink-soft transition-transform group-open/fold:rotate-180"
+            />
           </summary>
           {form}
         </details>
