@@ -18,6 +18,7 @@ import { LessonBody } from '../../content'
 import { createLearningApi, type LearningApi } from '../api/learning-api'
 import { LessonRun } from '../components/LessonRun'
 import { QuestionRun } from '../components/QuestionRun'
+import { wordScreens } from '../word-screens'
 import { QuizPanel } from '../components/QuizPanel'
 import {
   learningCopy,
@@ -215,6 +216,7 @@ export function LessonPage({
               key={sessionId}
               id={sessionId}
               screens={lesson.value.screens}
+              words={wordScreens(lesson.value.words, c.steps.word)}
               language={language}
               english={words.english}
               c={c}

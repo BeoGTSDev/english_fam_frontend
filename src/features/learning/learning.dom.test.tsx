@@ -104,6 +104,16 @@ it('leads through a six-step lesson, simpler after two mistakes, and keeps the p
         ...value,
         lesson: {
           ...value.lesson,
+          words: [
+            ['cat', 'con mèo', '🐱'],
+            ['dog', 'con chó', '🐶'],
+          ].map(([word, meaning_vi, picture]) => ({
+            id: word,
+            word,
+            meaning_vi,
+            example_en: `A ${word}.`,
+            picture,
+          })),
           content_payload: {
             steps: [
               { type: 'warmup', goal_vi: 'Mục tiêu', questions: [] },
@@ -164,6 +174,21 @@ it('leads through a six-step lesson, simpler after two mistakes, and keeps the p
   await press('Continue')
   await user.type(screen.getByRole('textbox'), 'Has.')
   await press('Answer')
+  await press('Continue')
+  const say = async (meaning: string, word: string) => {
+    expect(
+      screen.getByText(`How do you say “${meaning}” in English?`),
+    ).toBeDefined()
+    await user.click(screen.getByRole('radio', { name: word }))
+    await press('Answer')
+  }
+  await say('con mèo', 'dog')
+  await say('con mèo', 'dog')
+  await press('Continue')
+  await say('con chó', 'dog')
+  await press('Continue')
+  // The missed word comes back once.
+  await say('con mèo', 'cat')
   await press('Continue')
   expect(screen.getByText('Ý một')).toBeDefined()
   await press('Go to practice')

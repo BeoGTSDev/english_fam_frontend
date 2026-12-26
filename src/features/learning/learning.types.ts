@@ -1,4 +1,5 @@
 import type { GivenAnswer, OpenPrompt } from '../../shared/question/answer'
+import type { Word } from '../../shared/ui/WordLine'
 import type { LessonScreen, LessonSection } from '../content'
 import type { MasteryState } from '../progress'
 
@@ -31,6 +32,8 @@ export interface LessonSession {
   sections: LessonSection[]
   /** Empty for a lesson in the older, short form. */
   screens: LessonScreen[]
+  /** Its words with a picture, to say at the end. */
+  words: Word[]
 }
 export interface Choice {
   /** The activity in a lesson, or the review item in the review queue. */

@@ -14,6 +14,7 @@ import {
   openPrompt,
   type GivenAnswer,
 } from '../../../shared/question/answer'
+import { parseWord } from '../../../shared/dictionary/dictionary'
 import { AppError } from '../../../shared/errors/app-error'
 import { lessonScreens, lessonSections } from '../../content'
 import type {
@@ -147,6 +148,8 @@ const lessonSession = (value: unknown): LessonSession => {
     summary: both(lesson, 'summary'),
     sections: lessonSections(lesson.content_payload),
     screens: lessonScreens(lesson.content_payload),
+    // Missing while an older server answers.
+    words: list(lesson.words ?? []).map(parseWord),
   }
 }
 

@@ -12,7 +12,8 @@ import type { LearningCopy } from '../learning.copy'
 import type { Choice, Feedback } from '../learning.types'
 import { ChoiceQuestion } from './ChoiceQuestion'
 
-type Place = { index: number; weak: string[] }
+/** `later` holds the missed words, which come back once at the very end. */
+type Place = { index: number; weak: string[]; later: number[] }
 
 const plain = (text: string) =>
   text
@@ -75,11 +76,12 @@ const choice = (id: string, question: StepQuestion): Choice => ({
 const saved = (key: string): Place => {
   try {
     const place = JSON.parse(window.localStorage.getItem(key) ?? '') as Place
-    if (Number.isInteger(place.index) && Array.isArray(place.weak)) return place
+    if (Number.isInteger(place.index) && Array.isArray(place.weak))
+      return { ...place, later: place.later ?? [] }
   } catch {
     // Nothing kept, or this browser keeps nothing: start at the beginning.
   }
-  return { index: 0, weak: [] }
+  return { index: 0, weak: [], later: [] }
 }
 const keep = (key: string, place: Place | null) => {
   try {
@@ -93,7 +95,8 @@ const keep = (key: string, place: Place | null) => {
 /** A lesson in six steps: one small thing on each screen. */
 export function LessonRun({
   id,
-  screens,
+  screens: lesson,
+  words,
   language,
   english,
   c,
@@ -101,6 +104,8 @@ export function LessonRun({
 }: {
   id: string
   screens: LessonScreen[]
+  /** Asked after the lesson; a missed one is asked again. */
+  words: LessonScreen[]
   language: AppLanguage
   english: (text: string) => ReactNode
   c: LearningCopy
@@ -108,7 +113,8 @@ export function LessonRun({
   children: (forget: () => void) => ReactNode
 }) {
   const key = `efa.lesson.${id}`
-  const [{ index, weak }, setPlace] = useState(() => saved(key))
+  const screens = [...lesson, ...words]
+  const [{ index, weak, later }, setPlace] = useState(() => saved(key))
   const [again, setAgain] = useState(false)
   const [given, setGiven] = useState<GivenAnswer | null>(null)
   const [misses, setMisses] = useState<string[]>([])
@@ -133,14 +139,16 @@ export function LessonRun({
     setMisses([])
     setFeedback(null)
   }
-  const go = (to: number, unsure = weak) => {
-    const place = { index: to, weak: unsure }
+  const move = (place: Place) => {
     keep(key, place)
     setPlace(place)
+  }
+  const go = (to: number) => {
+    move({ index: to, weak, later })
     setAgain(false)
     clear()
   }
-  const planned = screens[index]
+  const planned = screens[index] ?? screens[later[index - screens.length]!]
   if (!planned)
     return (
       <Card className="space-y-4">
@@ -160,7 +168,11 @@ export function LessonRun({
         )}
         <div className="flex flex-wrap gap-3">
           {children(() => keep(key, null))}
-          <Button kind="secondary" icon="repeat" onClick={() => go(0, [])}>
+          <Button
+            kind="secondary"
+            icon="repeat"
+            onClick={() => move({ index: 0, weak: [], later: [] })}
+          >
             {c.steps.restart}
           </Button>
         </div>
@@ -185,12 +197,12 @@ export function LessonRun({
     }
     if (!correct && planned.again && !again && question.kind !== 'say') {
       const title = planned.again.title!
-      const place = { index, weak: [...new Set([...weak, title])] }
-      keep(key, place)
-      setPlace(place)
+      move({ index, weak: [...new Set([...weak, title])], later })
       setAgain(true)
       return clear()
     }
+    if (!correct && index >= lesson.length && index < screens.length)
+      move({ index, weak, later: [...new Set([...later, index])] })
     setFeedback({
       correct,
       correctKey: question.options.find((item) => item.right)?.key ?? '',
