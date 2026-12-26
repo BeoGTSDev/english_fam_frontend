@@ -34,7 +34,8 @@ const copy = {
       TEST_SESSION_PAST: 'Choose an opening time that is still to come.',
       TEST_STUDENT_UNAVAILABLE:
         'One of these students is in another session already.',
-      TEST_FORM_INCOMPLETE: 'The form is still missing questions.',
+      TEST_FORM_INCOMPLETE:
+        'Make the form again: a question or a grade changed.',
       TEST_SESSION_LOCKED: 'The form is locked.',
       TEST_SESSION_STARTED: 'The test has started already.',
       TEST_SESSION_NOT_OVER: 'Somebody can still take the test.',
@@ -89,7 +90,8 @@ const copy = {
         `${questions} questions, about ${minutes} minutes`,
       level: (n: number) => (n ? `Form for level ${n}` : 'Form for everybody'),
       short: (n: number, skill: string, level: number) =>
-        `${n} missing: ${skill}, level ${level}`,
+        `${skill} level ${level} (${n})`,
+      near: 'Too few approved questions, so the nearest levels were used for:',
       made: 'The form is ready.',
       locked: 'Locked. The session opens on time.',
       unlocked: 'Unlocked.',
@@ -218,7 +220,8 @@ const copy = {
     errors: {
       TEST_SESSION_PAST: 'Giờ mở phải muộn hơn bây giờ.',
       TEST_STUDENT_UNAVAILABLE: 'Có học sinh đã nằm trong phiên khác.',
-      TEST_FORM_INCOMPLETE: 'Đề còn thiếu câu.',
+      TEST_FORM_INCOMPLETE:
+        'Bạn tạo lại đề nhé: có câu hỏi hoặc lớp vừa thay đổi.',
       TEST_SESSION_LOCKED: 'Đề đã khóa.',
       TEST_SESSION_STARTED: 'Đã có người vào thi.',
       TEST_SESSION_NOT_OVER: 'Vẫn còn người có thể làm bài.',
@@ -272,7 +275,8 @@ const copy = {
         `${questions} câu, khoảng ${minutes} phút`,
       level: (n: number) => (n ? `Đề cho cấp độ ${n}` : 'Đề chung'),
       short: (n: number, skill: string, level: number) =>
-        `Thiếu ${n} câu: ${skill}, cấp độ ${level}`,
+        `${skill} cấp độ ${level} (${n})`,
+      near: 'Chưa đủ câu đã duyệt nên lấy ở cấp độ gần nhất cho:',
       made: 'Đã tạo đề.',
       locked: 'Đã khóa. Đến giờ phiên sẽ tự mở.',
       unlocked: 'Đã mở khóa.',

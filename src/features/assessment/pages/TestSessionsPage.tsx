@@ -133,7 +133,7 @@ function Session({
   ).length
   const isComplete =
     session.forms.length > 0 &&
-    session.forms.every((form) => !form.shortages.length)
+    session.forms.every((form) => form.questions.length)
   const actions: MoreAction[] = [
     ...(stage === 'draft'
       ? [{ icon: 'pencil' as const, text: c.edit, onSelect: onEdit }]
@@ -171,16 +171,14 @@ function Session({
   const nameOf = (id: string | null) =>
     session.students.find((student) => student.student_id === id)?.student_name
   const form = (
-    <Part title={c.form.title}>
-      <TestFormReview
-        session={session}
-        editable={stage === 'draft'}
-        busy={busy}
-        c={c}
-        skills={skills}
-        onStep={(name, body, done) => void step(name, body, done)}
-      />
-    </Part>
+    <TestFormReview
+      session={session}
+      editable={stage === 'draft'}
+      busy={busy}
+      c={c}
+      skills={skills}
+      onStep={(name, body, done) => void step(name, body, done)}
+    />
   )
   return (
     <>
@@ -255,8 +253,13 @@ function Session({
           />
         </Part>
       )}
-      {stage === 'draft' && form}
-      {(stage === 'open' || stage === 'marking' || stage === 'published') && (
+      {stage === 'draft' && <Part title={c.form.title}>{form}</Part>}
+      {(stage === 'marking' ||
+        stage === 'published' ||
+        (stage === 'open' &&
+          session.students.some(
+            (student) => student.status !== null && student.status !== 'ACTIVE',
+          ))) && (
         <Part title={c.mark.title}>
           <TestMarking
             session={session}
@@ -269,7 +272,14 @@ function Session({
           />
         </Part>
       )}
-      {stage !== 'draft' && session.forms.length > 0 && form}
+      {stage !== 'draft' && session.forms.length > 0 && (
+        <details>
+          <summary className="min-h-11 cursor-pointer py-2 text-xl font-bold">
+            {c.form.title}
+          </summary>
+          {form}
+        </details>
+      )}
       {session.log.length > 0 && (
         <Part title={c.history.title}>
           <FirstFew

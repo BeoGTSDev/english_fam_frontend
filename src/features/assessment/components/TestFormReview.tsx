@@ -76,14 +76,15 @@ export function TestFormReview({
               {f.facts(form.questions.length, form.minutes)}
             </p>
           </div>
-          {form.shortages.length > 0 && (
-            <ul className="rounded-xl bg-danger-soft p-4 font-medium text-danger">
-              {form.shortages.map((s) => (
-                <li key={s.domain + s.level}>
-                  {f.short(s.missing, skills[s.domain] ?? s.domain, s.level)}
-                </li>
-              ))}
-            </ul>
+          {editable && form.shortages.length > 0 && (
+            <p className="rounded-xl bg-warning-soft p-4 text-warning">
+              {f.near}{' '}
+              {form.shortages
+                .map((s) =>
+                  f.short(s.missing, skills[s.domain] ?? s.domain, s.level),
+                )
+                .join(', ')}
+            </p>
           )}
           <List>
             {form.questions.map((question, index) => {
