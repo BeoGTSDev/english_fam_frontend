@@ -1,5 +1,8 @@
 export { AccountPage, AccountsPage } from '../../features/accounts'
-export { AssessmentReviewPage } from '../../features/assessment'
+export {
+  AssessmentReviewPage,
+  TestSessionsPage,
+} from '../../features/assessment'
 export { CurriculumPage, PlacementQuestionsPage } from '../../features/content'
 export { AdminHomePage } from '../../features/home'
 export { ChangesPage, OperationsPage } from '../../features/operations'

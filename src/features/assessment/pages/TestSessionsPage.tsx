@@ -272,7 +272,11 @@ function Session({
       {stage !== 'draft' && session.forms.length > 0 && form}
       {session.log.length > 0 && (
         <Part title={c.history.title}>
-          <FirstFew items={session.log.toReversed()} few={6} more={c.moreItems}>
+          <FirstFew
+            items={[...session.log].reverse()}
+            few={6}
+            more={c.moreItems}
+          >
             {(shown) => (
               <List>
                 {shown.map((entry, index) => (
