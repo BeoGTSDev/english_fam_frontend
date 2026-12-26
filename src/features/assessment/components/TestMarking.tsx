@@ -155,7 +155,7 @@ function StudentWork({
                 c={c}
               />
               <p
-                className={`font-medium ${answer?.correct ? 'text-success' : 'text-danger'}`}
+                className={`font-medium ${answer?.correct ? 'text-success' : said ? 'text-danger' : 'text-ink-soft'}`}
               >
                 {m.given}: {said ?? m.empty}
               </p>
@@ -286,17 +286,20 @@ export function TestMarking({
           >
             {isOpen && (
               <div className="space-y-5">
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
-                  {student.domains.map((d) => (
-                    <div key={d.domain}>
-                      <dt className="text-sm text-ink-soft">
-                        {skills[d.domain] ?? d.domain}
-                      </dt>
-                      <dd className="font-semibold">
-                        {d.complete && d.level ? `${m.level} ${d.level}` : '–'}
-                      </dd>
-                    </div>
-                  ))}
+                <dl className="grid grid-cols-2 empty:hidden gap-x-4 gap-y-2 sm:grid-cols-4">
+                  {student.domains.some((d) => d.level) &&
+                    student.domains.map((d) => (
+                      <div key={d.domain}>
+                        <dt className="text-sm text-ink-soft">
+                          {skills[d.domain] ?? d.domain}
+                        </dt>
+                        <dd className="font-semibold">
+                          {d.complete && d.level
+                            ? `${m.level} ${d.level}`
+                            : '–'}
+                        </dd>
+                      </div>
+                    ))}
                 </dl>
                 <StudentWork
                   student={student}

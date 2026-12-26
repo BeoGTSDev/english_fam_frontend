@@ -191,7 +191,7 @@ function LiveStudent({
             : state}
         </p>
         <p className="mt-1.5 flex flex-wrap gap-1.5 empty:hidden">
-          {isBad && student.status === 'ACTIVE' && (
+          {isBad && student.status === 'ACTIVE' && shared?.screen && (
             <Badge tone="danger">{state}</Badge>
           )}
           {shared?.second && <Badge tone="warning">{l.second}</Badge>}
@@ -276,7 +276,7 @@ export function LiveRoom({
               onCancel={() => setEnding(false)}
               onConfirm={() => {
                 setEnding(false)
-                onAct(chosen.student_id, { action: 'end' }, l.done)
+                onAct(chosen.student_id, { action: 'end' }, l.ended)
               }}
             />
           ) : (
@@ -286,7 +286,7 @@ export function LiveRoom({
                   kind="secondary"
                   disabled={busy}
                   onClick={() =>
-                    onAct(chosen.student_id, { action: 'let-in' }, l.done)
+                    onAct(chosen.student_id, { action: 'let-in' }, l.letInDone)
                   }
                 >
                   {l.letIn}
@@ -301,7 +301,7 @@ export function LiveRoom({
                       onAct(
                         chosen.student_id,
                         { action: 'add-time', minutes: 10 },
-                        l.done,
+                        l.timeDone,
                       )
                     }
                   >

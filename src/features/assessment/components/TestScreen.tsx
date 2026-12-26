@@ -340,7 +340,7 @@ export function TestScreen({
         </Button>
         <nav
           inert={barrier !== null}
-          className="flex max-h-32 grow flex-wrap justify-center gap-1 overflow-y-auto p-1"
+          className="flex max-h-32 grow flex-wrap gap-1 overflow-y-auto p-1"
         >
           {numbers(at)}
         </nav>

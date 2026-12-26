@@ -84,10 +84,13 @@ export function TestFormReview({
           {editable && form.shortages.length > 0 && (
             <p className="rounded-xl bg-warning-soft p-4 text-warning">
               {f.near}{' '}
-              {form.shortages
-                .map((s) =>
-                  f.short(s.missing, skills[s.domain] ?? s.domain, s.level),
-                )
+              {[...new Set(form.shortages.map((s) => s.domain))]
+                .map((domain) => {
+                  const missing = form.shortages
+                    .filter((s) => s.domain === domain)
+                    .reduce((sum, s) => sum + s.missing, 0)
+                  return `${skills[domain] ?? domain} ${missing}`
+                })
                 .join(', ')}
             </p>
           )}

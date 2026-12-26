@@ -89,9 +89,7 @@ const copy = {
       facts: (questions: number, minutes: number) =>
         `${questions} questions, about ${minutes} minutes`,
       level: (n: number) => (n ? `Form for level ${n}` : 'Form for everybody'),
-      short: (n: number, skill: string, level: number) =>
-        `${skill} level ${level} (${n})`,
-      near: 'Too few approved questions, so the nearest levels were used for:',
+      near: 'Too few approved questions, so the nearest level was used for:',
       made: 'The form is ready.',
       locked: 'Locked. The session opens on time.',
       unlocked: 'Unlocked.',
@@ -126,7 +124,9 @@ const copy = {
       end: 'End the test',
       endAsk: (name: string) => `End the test of ${name}?`,
       yesEnd: 'Yes, end it',
-      done: 'Done.',
+      ended: 'The test is over.',
+      letInDone: 'The student may come in.',
+      timeDone: 'Added 10 minutes.',
       close: 'Close',
     },
     mark: {
@@ -145,7 +145,7 @@ const copy = {
         invalidate: 'Not counted',
         'authorize-retest': 'Test again',
       } as Record<string, string>,
-      gaps: 'A skill without a level has too few answers, so this result cannot be accepted.',
+      gaps: 'Too few answers to give every skill a level.',
       reason: 'Reason',
       save: 'Save the decision',
       saved: 'Saved.',
@@ -275,9 +275,7 @@ const copy = {
       facts: (questions: number, minutes: number) =>
         `${questions} câu, khoảng ${minutes} phút`,
       level: (n: number) => (n ? `Đề cho cấp độ ${n}` : 'Đề chung'),
-      short: (n: number, skill: string, level: number) =>
-        `${skill} cấp độ ${level} (${n})`,
-      near: 'Chưa đủ câu đã duyệt nên lấy ở cấp độ gần nhất cho:',
+      near: 'Chưa đủ câu đã duyệt nên lấy ở cấp độ gần nhất:',
       made: 'Đã tạo đề.',
       locked: 'Đã khóa. Đến giờ phiên sẽ tự mở.',
       unlocked: 'Đã mở khóa.',
@@ -312,7 +310,9 @@ const copy = {
       end: 'Kết thúc bài',
       endAsk: (name: string) => `Kết thúc bài của ${name}?`,
       yesEnd: 'Kết thúc',
-      done: 'Đã xong.',
+      ended: 'Đã kết thúc bài.',
+      letInDone: 'Học sinh vào được rồi.',
+      timeDone: 'Đã thêm 10 phút.',
       close: 'Đóng',
     },
     mark: {
@@ -331,7 +331,7 @@ const copy = {
         invalidate: 'Không tính',
         'authorize-retest': 'Cho thi lại',
       } as Record<string, string>,
-      gaps: 'Có kỹ năng làm quá ít câu để xếp cấp độ nên chưa công nhận được.',
+      gaps: 'Chưa đủ câu trả lời để xếp cấp độ.',
       reason: 'Lý do',
       save: 'Lưu kết quả',
       saved: 'Đã lưu.',
