@@ -16,6 +16,7 @@ const copy = {
     listen: 'Listen',
     again: 'Listen again',
     playing: 'Playing…',
+    left: (times: number) => (times ? `${times} left` : 'No more plays'),
     words: 'Words read aloud',
     missing:
       'This device cannot read English aloud. Ask an adult to add an English voice in the device settings, or use another phone or computer.',
@@ -25,6 +26,7 @@ const copy = {
     listen: 'Nghe',
     again: 'Nghe lại',
     playing: 'Đang đọc…',
+    left: (times: number) => (times ? `Còn ${times} lần` : 'Hết lượt nghe'),
     words: 'Nội dung được đọc',
     missing:
       'Máy này chưa đọc được tiếng Anh. Hãy nhờ người lớn thêm giọng đọc tiếng Anh trong phần cài đặt của máy, hoặc dùng điện thoại hay máy tính khác.',
@@ -72,10 +74,15 @@ export function Listen({
   script,
   language,
   reveal = false,
+  left,
+  onPlay,
 }: {
   script: Script
   language: AppLanguage
   reveal?: boolean
+  /** How often it may still be played; without it, as often as one likes. */
+  left?: number
+  onPlay?: () => void
 }) {
   const c = copy[language]
   const missing = useNoEnglishVoice()
@@ -95,8 +102,10 @@ export function Listen({
           type="button"
           kind="tinted"
           icon="volume"
+          disabled={left !== undefined && (left < 1 || state === 'playing')}
           onClick={() => {
             setState('playing')
+            onPlay?.()
             speak(script, {
               onEnd: () => setState('played'),
               onError: () => setState('failed'),
@@ -109,6 +118,9 @@ export function Listen({
               ? c.again
               : c.listen}
         </Button>
+      )}
+      {left !== undefined && !missing && (
+        <span className="ml-4 text-ink-soft">{c.left(left)}</span>
       )}
       {state === 'failed' && <Alert tone="danger">{c.failed}</Alert>}
       {reveal && (

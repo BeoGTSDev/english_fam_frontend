@@ -1,5 +1,4 @@
 import type { SchoolGrade } from '../../shared/i18n/school-grade'
-import type { OpenPrompt } from '../../shared/question/answer'
 export type AssessmentStatus =
   | 'CREATED'
   | 'ACTIVE'
@@ -15,20 +14,6 @@ export type CurrentAssessment = {
   status?: AssessmentStatus
   /** An Admin excused this Student from Placement. */
   excused?: boolean
-}
-export type AssessmentItem = {
-  session_id: string
-  exam_question_id: string
-  sequence_no: number
-  question_type: 'MULTIPLE_CHOICE'
-  prompt: {
-    text: string
-    listen: { text: string; rate: number } | null
-    open: OpenPrompt | null
-  }
-  options: { option_key: string; text: string; display_order: number }[]
-  expires_at: string
-  server_time: string
 }
 export type DomainResult = {
   domain: string
@@ -66,29 +51,6 @@ export type AssessmentReview = AssessmentResult & {
   integrity_score: number
   events: { event_type: string; received_at: string; scorable: boolean }[]
 }
-/** A test that is being taken now. */
-export type LiveAssessment = {
-  session_id: string
-  student_name: string
-  school_grade: SchoolGrade | null
-  expires_at: string
-  server_time: string
-  camera_on: boolean
-  screen_on: boolean
-  /** Newest first. */
-  questions: {
-    sequence_no: number
-    domain: string
-    level: number
-    delivered_at: string
-    text: string
-    script: string | null
-    answer: string | null
-    correct: boolean | null
-  }[]
-  events: AssessmentReview['events']
-}
-export type LivePictures = { camera: string | null; screen: string | null }
 export type ReviewQueueItem = {
   student_name: string
   school_grade: SchoolGrade | null

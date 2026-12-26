@@ -1,112 +1,70 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
-import { useRepeat } from '../../../shared/hooks/useRepeat'
-import { createAssessmentApi } from '../api/assessment-api'
 
 /** Phones and tablets cannot share their screen, so the test needs a computer. */
 export const onComputer = () =>
   typeof navigator.mediaDevices?.getDisplayMedia === 'function'
 
-const pause = 3000
-type Shared = { camera: HTMLVideoElement | null; screen: HTMLVideoElement }
+const stopStream = (stream: MediaStream | null) =>
+  stream?.getTracks().forEach((track) => track.stop())
 
-const stopStream = (stream: MediaStream) =>
-  stream.getTracks().forEach((track) => track.stop())
-const stopShared = (shared: Shared | null) => {
-  for (const video of [shared?.camera, shared?.screen])
-    if (video) stopStream(video.srcObject as MediaStream)
-}
-const play = async (stream: MediaStream) => {
-  const video = document.createElement('video')
-  video.muted = true
-  video.srcObject = stream
-  await video.play()
-  return video
-}
-/** One still picture, small enough to send every few seconds. */
-const picture = (video: HTMLVideoElement | null, width: number) => {
-  if (!video?.videoWidth) return null
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.min(width, video.videoWidth)
-  canvas.height = (canvas.width * video.videoHeight) / video.videoWidth
-  canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height)
-  return canvas.toDataURL('image/jpeg', 0.45)
-}
-
-/** Shares camera and whole screen during the test. Pictures leave only while an Admin watches. */
-export function useSharing(
-  request: AuthorizedApiRequest,
-  /** The running test, or null before and after it. */
-  sessionId: string | null,
-) {
-  const [shared, setShared] = useState<Shared | null>(null)
-  const [problem, setProblem] = useState<'blocked' | 'part' | null>(null)
-  const current = useRef<Shared | null>(null)
-  const watched = useRef(false)
+/** The camera and the whole screen of the student, each switched on by a click. */
+export function useSharing() {
+  const [camera, setCamera] = useState<MediaStream | null>(null)
+  const [screen, setScreen] = useState<MediaStream | null>(null)
+  const [problem, setProblem] = useState<'camera' | 'screen' | 'part' | null>(
+    null,
+  )
+  const streams = useRef<MediaStream[]>([])
+  const keep = (
+    stream: MediaStream,
+    set: (stream: MediaStream | null) => void,
+  ) => {
+    streams.current.push(stream)
+    stream
+      .getTracks()
+      .forEach((track) => track.addEventListener('ended', () => set(null)))
+    set(stream)
+  }
   const stop = useCallback(() => {
-    stopShared(current.current)
-    current.current = null
-    setShared(null)
+    streams.current.splice(0).forEach(stopStream)
+    setCamera(null)
+    setScreen(null)
   }, [])
   useEffect(() => stop, [stop])
 
-  const begin = async () => {
+  const openCamera = async () => {
     setProblem(null)
-    let screen: MediaStream | null = null
-    let camera: MediaStream | null = null
     try {
-      // The screen comes first: the browser only allows it right after a click.
-      screen = await navigator.mediaDevices.getDisplayMedia({
-        video: { displaySurface: 'monitor' },
-      })
-      const [track] = screen.getVideoTracks()
-      if ((track?.getSettings().displaySurface ?? 'monitor') !== 'monitor') {
-        stopStream(screen)
-        return setProblem('part')
-      }
-      camera = await navigator.mediaDevices
-        .getUserMedia({ video: { width: 320 } })
-        .catch((error: DOMException) => {
-          // A computer without a camera shares its screen only.
-          if (error.name === 'NotFoundError') return null
-          throw error
-        })
-      const value = {
-        camera: camera && (await play(camera)),
-        screen: await play(screen),
-      }
-      for (const stream of [camera, screen])
-        stream
-          ?.getTracks()
-          .forEach((item) => item.addEventListener('ended', stop))
-      current.current = value
-      setShared(value)
+      keep(
+        await navigator.mediaDevices.getUserMedia({
+          video: { width: 320, height: 240, frameRate: 10 },
+        }),
+        setCamera,
+      )
     } catch {
-      if (screen) stopStream(screen)
-      if (camera) stopStream(camera)
-      setProblem('blocked')
+      setProblem('camera')
     }
   }
-
-  const send = useCallback(
-    async (signal: AbortSignal) => {
-      if (!sessionId) return
-      watched.current = await createAssessmentApi(request, signal).share({
-        session_id: sessionId,
-        camera_on: Boolean(shared?.camera),
-        screen_on: Boolean(shared),
-        camera: watched.current ? picture(shared?.camera ?? null, 320) : null,
-        screen: watched.current ? picture(shared?.screen ?? null, 960) : null,
+  const shareScreen = async () => {
+    setProblem(null)
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({
+        video: {
+          displaySurface: 'monitor',
+          width: { max: 1280 },
+          frameRate: { max: 5 },
+        },
       })
-    },
-    [request, sessionId, shared],
-  )
-  useRepeat(sessionId ? send : null, pause)
-  return {
-    on: shared !== null,
-    camera: Boolean(shared?.camera),
-    problem,
-    begin,
-    stop,
+      const [track] = stream.getVideoTracks()
+      if ((track?.getSettings().displaySurface ?? 'monitor') !== 'monitor') {
+        stopStream(stream)
+        return setProblem('part')
+      }
+      keep(stream, setScreen)
+    } catch {
+      setProblem('screen')
+    }
   }
+  return { camera, screen, problem, openCamera, shareScreen, stop }
 }
+export type SharedDevices = ReturnType<typeof useSharing>
