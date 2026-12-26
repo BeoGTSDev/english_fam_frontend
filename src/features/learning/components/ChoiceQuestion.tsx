@@ -67,7 +67,10 @@ export function ChoiceQuestion({
         {question.text}
       </p>
       {question.about && (
-        <p lang="en" className="mb-4 rounded-xl bg-canvas p-4 text-lg">
+        <p
+          lang="en"
+          className="mb-4 rounded-xl bg-canvas p-4 text-lg whitespace-pre-line"
+        >
           {question.about}
         </p>
       )}
