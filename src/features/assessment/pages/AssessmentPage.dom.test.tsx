@@ -1,28 +1,23 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { AppError } from '../../../shared/errors/app-error'
 import { AssessmentReviewPage } from './AssessmentReviewPage'
 import { StudentAssessmentPage } from './StudentAssessmentPage'
+import { TestSessionsPage } from './TestSessionsPage'
 const id = '11111111-1111-4111-8111-111111111111',
-  itemId = '22222222-2222-4222-8222-222222222222'
+  itemId = '22222222-2222-4222-8222-222222222222',
+  planId = '33333333-3333-4333-8333-333333333333'
 const envelope = (data: unknown) => ({
   data,
   meta: { request_id: 'synthetic', api_version: 'v1' },
-})
-const question = () => ({
-  session_id: id,
-  exam_question_id: itemId,
-  sequence_no: 1,
-  question_type: 'MULTIPLE_CHOICE',
-  prompt: { text: 'Choose the suitable word.' },
-  options: [
-    { option_key: 'A', text: 'One', display_order: 1 },
-    { option_key: 'B', text: 'Two', display_order: 2 },
-  ],
-  expires_at: new Date(Date.now() + 60000).toISOString(),
-  server_time: new Date().toISOString(),
 })
 const result = (status = 'VERIFIED') => ({
   session_id: id,
@@ -47,226 +42,229 @@ const result = (status = 'VERIFIED') => ({
     },
   ],
 })
+const inMinutes = (minutes: number) =>
+  new Date(Date.now() + minutes * 60_000).toISOString()
+const planned = () => ({
+  id: planId,
+  name: 'January test',
+  opens_at: inMinutes(-1),
+  last_entry_at: inMinutes(14),
+  duration_minutes: 75,
+  student_id: itemId,
+  student_name: 'Synthetic Learner',
+  running: false,
+  server_time: inMinutes(0),
+})
+const question = (n: number) => ({
+  id: itemId.slice(0, -1) + n,
+  domain: 'VOCABULARY',
+  prompt: { text: `Question text ${n}` },
+  options: [
+    { option_key: 'A', text: 'One' },
+    { option_key: 'B', text: 'Two' },
+  ],
+})
+const body = (call: unknown[]) =>
+  JSON.parse((call[1] as { body: string }).body) as Record<string, unknown>
+const callsTo = (request: ReturnType<typeof vi.fn>, path: string) =>
+  request.mock.calls.filter((call) => call[0] === path && call[1]?.body)
+
+/** A computer that shares its camera and screen, without real devices. */
+function track() {
+  return Object.assign(new EventTarget(), {
+    stop: vi.fn(),
+    getSettings: () => ({ displaySurface: 'monitor' }),
+  })
+}
+const stream = (own: ReturnType<typeof track>) => ({
+  getTracks: () => [own],
+  getVideoTracks: () => [own],
+})
+let screenTrack: ReturnType<typeof track>
+beforeEach(() => {
+  screenTrack = track()
+  vi.stubGlobal('navigator', {
+    ...navigator,
+    userAgent: 'test',
+    language: 'en',
+    mediaDevices: {
+      getUserMedia: async () => stream(track()),
+      getDisplayMedia: async () => stream(screenTrack),
+    },
+  })
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+  vi.stubGlobal(
+    'SpeechSynthesisUtterance',
+    class {
+      onend?: () => void
+    },
+  )
+  vi.stubGlobal('speechSynthesis', {
+    getVoices: () => [],
+    cancel: () => {},
+    resume: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    speak: (words: { onend?: () => void }) =>
+      window.setTimeout(() => words.onend?.()),
+  })
+  vi.stubGlobal(
+    'webkitSpeechRecognition',
+    class {
+      onresult?: (event: unknown) => void
+      onend?: () => void
+      start() {
+        window.setTimeout(() => {
+          this.onresult?.({ results: [[{ transcript: 'hello' }]] })
+          this.onend?.()
+        })
+      }
+      stop() {}
+      abort() {}
+    },
+  )
+})
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
-it.each(['VERIFIED', 'ACTIVE'])(
-  'recovers failed current-attempt discovery for %s without a new admission',
-  async (status) => {
-    let reads = 0
-    const request = vi.fn().mockImplementation(async (path: string) => {
-      if (path === 'assessment/current') {
-        if (++reads === 1)
-          throw new AppError(
-            'retryable-dependency',
-            'private discovery failure',
-          )
-        return envelope({ session_id: id, status })
-      }
-      if (path.startsWith('assessment/next-question'))
-        return envelope(
-          status === 'ACTIVE'
-            ? question()
-            : { session_id: id, status, complete: true },
-        )
-      if (path === 'assessment/event')
-        return envelope({ session_id: id, recorded: true })
-      if (path.startsWith('assessment/result/')) return envelope(result())
-      throw new Error('Unexpected test request')
-    })
-    const user = userEvent.setup()
-    render(<StudentAssessmentPage request={request} locale="en" />)
-    const recovery = await screen.findByRole('button', {
-      name: 'Reload the test',
-    })
-    expect(
-      (
-        screen.getByRole('button', {
-          name: 'Start placement',
-        }) as HTMLButtonElement
-      ).disabled,
-    ).toBe(true)
-    await user.click(recovery)
-    if (status === 'ACTIVE') {
-      await screen.findByText('Choose the suitable word.')
-      await waitFor(() =>
-        expect(
-          request.mock.calls.filter((call) => call[0] === 'assessment/event'),
-        ).toHaveLength(1),
-      )
-    } else await screen.findByText(/Your lessons follow/)
-    expect(reads).toBe(2)
-    expect(
-      request.mock.calls.some((call) => call[0] === 'assessment/start'),
-    ).toBe(false)
-  },
-)
-it('runs the student flow with server acknowledgments and safe projected content', async () => {
-  const request = vi.fn().mockImplementation(async (path: string) => {
-    if (path === 'assessment/current') return envelope({ session_id: null })
+
+/** The server of one student with one planned test. */
+const server = (own: Record<string, () => unknown> = {}) =>
+  vi.fn().mockImplementation(async (path: string) => {
+    if (own[path]) return envelope(await own[path]())
+    if (path === 'test-sessions') return envelope({ items: [planned()] })
+    if (path === 'assessment/current')
+      return envelope({ session_id: null, placement_state: 'REQUIRED' })
+    if (path === 'test-sessions/share')
+      return envelope({
+        state: 'OK',
+        viewers: [],
+        exam_session_id: null,
+        expires_at: null,
+        server_time: null,
+      })
     if (path === 'assessment/start')
       return envelope({ session_id: id, status: 'ACTIVE' })
-    if (path.startsWith('assessment/next-question'))
-      return envelope({ ...question(), answer_key: { private: 'hidden' } })
-    if (path === 'assessment/answer')
+    if (path === 'test-sessions/paper')
       return envelope({
         session_id: id,
-        exam_question_id: itemId,
-        accepted: true,
-        answer_revision_no: 1,
-        session_status: 'SUBMITTED',
-      })
-    if (path === 'assessment/finish') return envelope(result())
-    throw new Error('Unexpected test request')
-  })
-  const user = userEvent.setup()
-  render(<StudentAssessmentPage request={request} locale="en" />)
-  await waitFor(() =>
-    expect(
-      (
-        screen.getByRole('button', {
-          name: 'Start placement',
-        }) as HTMLButtonElement
-      ).disabled,
-    ).toBe(false),
-  )
-  await user.click(screen.getByRole('button', { name: 'Start placement' }))
-  expect(await screen.findByText('Choose the suitable word.')).toBeDefined()
-  expect(
-    (screen.getByRole('button', { name: 'Answer' }) as HTMLButtonElement)
-      .disabled,
-  ).toBe(true)
-  await user.click(screen.getByRole('radio', { name: 'Two' }))
-  await user.click(screen.getByRole('button', { name: 'Answer' }))
-  expect(await screen.findByText(/Your lessons follow/)).toBeDefined()
-  expect(screen.queryByText('hidden')).toBeNull()
-  const answer = request.mock.calls.find(
-    (call) => call[0] === 'assessment/answer',
-  )!
-  expect(JSON.parse(answer[1].body)).toEqual({
-    session_id: id,
-    exam_question_id: itemId,
-    response: { option_key: 'B' },
-    answer_revision_no: 1,
-  })
-})
-it('freezes an uncertain answer and retries exactly the same command/key', async () => {
-  let answers = 0
-  const request = vi.fn().mockImplementation(async (path: string) => {
-    if (path === 'assessment/current')
-      return envelope({ session_id: id, status: 'ACTIVE' })
-    if (path.startsWith('assessment/next-question')) return envelope(question())
-    if (path === 'assessment/answer') {
-      if (++answers === 1)
-        throw new AppError('retryable-dependency', 'private transport detail')
-      return envelope({
-        session_id: id,
-        exam_question_id: itemId,
-        accepted: true,
-        answer_revision_no: 1,
-        session_status: 'SUBMITTED',
-      })
-    }
-    if (path === 'assessment/finish') return envelope(result())
-    throw new Error('Unexpected test request')
-  })
-  const user = userEvent.setup()
-  render(<StudentAssessmentPage request={request} locale="en" />)
-  await waitFor(() =>
-    expect(
-      (
-        screen.getByRole('button', {
-          name: 'Resume assessment',
-        }) as HTMLButtonElement
-      ).disabled,
-    ).toBe(false),
-  )
-  await user.click(screen.getByRole('button', { name: 'Resume assessment' }))
-  await screen.findByRole('radio', { name: 'Two' })
-  await user.click(screen.getByRole('radio', { name: 'Two' }))
-  await user.click(screen.getByRole('button', { name: 'Answer' }))
-  const retry = await screen.findByRole('button', {
-    name: 'Retry the same answer',
-  })
-  expect(
-    (
-      screen
-        .getByRole('radio', { name: 'One' })
-        .closest('fieldset') as HTMLFieldSetElement
-    ).disabled,
-  ).toBe(true)
-  expect(screen.queryByText('private transport detail')).toBeNull()
-  await user.click(retry)
-  await screen.findByText(/Your lessons follow/)
-  const commands = request.mock.calls.filter(
-    (call) => call[0] === 'assessment/answer',
-  )
-  expect(commands).toHaveLength(2)
-  expect(commands[0][1].body).toBe(commands[1][1].body)
-  expect(new Headers(commands[0][1].headers).get('Idempotency-Key')).toBe(
-    new Headers(commands[1][1].headers).get('Idempotency-Key'),
-  )
-})
-it('aborts outstanding feature requests when the signed-in view unmounts', async () => {
-  let resolve!: (value: unknown) => void
-  const request = vi.fn().mockImplementation(
-    () =>
-      new Promise((done) => {
-        resolve = done
-      }),
-  )
-  const view = render(<StudentAssessmentPage request={request} locale="en" />)
-  const signal = request.mock.calls[0][1].signal as AbortSignal
-  view.unmount()
-  expect(signal.aborted).toBe(true)
-  await act(async () => resolve(envelope({ session_id: null })))
-  expect(request).toHaveBeenCalledOnce()
-})
-it('waits for authoritative timeout disposition instead of inventing completion in the browser', async () => {
-  let resolve!: (value: unknown) => void
-  const request = vi.fn().mockImplementation(async (path: string) => {
-    if (path === 'assessment/current')
-      return envelope({ session_id: id, status: 'ACTIVE' })
-    if (path.startsWith('assessment/next-question'))
-      return envelope({
-        ...question(),
-        expires_at: new Date().toISOString(),
-        server_time: new Date().toISOString(),
+        name: 'January test',
+        expires_at: inMinutes(75),
+        server_time: inMinutes(0),
+        questions: [question(1), question(2)],
+        answers: [],
       })
     if (path === 'assessment/finish')
-      return new Promise((done) => {
-        resolve = done
-      })
-    throw new Error('Unexpected test request')
+      return envelope(result('FLAGGED_FOR_REVIEW'))
+    return envelope({ url: null })
+  })
+const enter = async (user: ReturnType<typeof userEvent.setup>) => {
+  for (const name of [/^Speaker/, /^Microphone/, /^Camera/, /^Screen/])
+    await user.click(await screen.findByRole('button', { name }))
+  const start = screen.getByRole('button', { name: 'Start the test' })
+  await waitFor(() => expect(start).toHaveProperty('disabled', false))
+  await user.click(start)
+  await screen.findByText('Question text 1')
+}
+
+it('starts only with everything shared, saves each answer and hands in', async () => {
+  const request = server()
+  const user = userEvent.setup()
+  render(<StudentAssessmentPage request={request} locale="en" />)
+  expect(
+    await screen.findByRole('button', { name: 'Start the test' }),
+  ).toHaveProperty('disabled', true)
+  await enter(user)
+  await user.click(screen.getByRole('radio', { name: 'Two' }))
+  await waitFor(() =>
+    expect(callsTo(request, 'test-sessions/answers')).toHaveLength(1),
+  )
+  expect(body(callsTo(request, 'test-sessions/answers')[0]!)).toMatchObject({
+    id: question(1).id,
+    response: { option_key: 'B' },
+  })
+  await user.click(screen.getByRole('button', { name: 'Hand in' }))
+  const dialog = within(await screen.findByRole('dialog'))
+  dialog.getByText('1 question without an answer')
+  await user.click(dialog.getByRole('button', { name: 'Hand in' }))
+  await screen.findByText('Handed in')
+  expect(screenTrack.stop).toHaveBeenCalled()
+})
+
+it('hides the questions while the screen is not shared', async () => {
+  const user = userEvent.setup()
+  render(<StudentAssessmentPage request={server()} locale="en" />)
+  await enter(user)
+  screenTrack.dispatchEvent(new Event('ended'))
+  await screen.findByText('You stopped sharing')
+  expect(screen.queryByText('Question text 1')).toBeNull()
+})
+
+it('keeps an answer that could not be sent, and does not hand in without it', async () => {
+  let isOnline = false
+  const request = server({
+    'test-sessions/answers': () => {
+      if (!isOnline) throw new AppError('retryable-dependency', 'offline')
+      return {}
+    },
   })
   const user = userEvent.setup()
   render(<StudentAssessmentPage request={request} locale="en" />)
-  await waitFor(() =>
-    expect(
-      (
-        screen.getByRole('button', {
-          name: 'Resume assessment',
-        }) as HTMLButtonElement
-      ).disabled,
-    ).toBe(false),
-  )
-  await user.click(screen.getByRole('button', { name: 'Resume assessment' }))
-  await waitFor(() =>
-    expect(
-      request.mock.calls.some((call) => call[0] === 'assessment/finish'),
-    ).toBe(true),
-  )
-  expect(screen.queryByText('Placement result', { exact: true })).toBeNull()
-  await act(async () =>
-    resolve(envelope({ ...result('FLAGGED_FOR_REVIEW'), timed_out: true })),
-  )
-  expect(
-    await screen.findByText(/The administrator looks at it first/),
-  ).toBeDefined()
-  expect(screen.queryByText(/Your lessons follow/)).toBeNull()
+  await enter(user)
+  await user.click(screen.getByRole('radio', { name: 'One' }))
+  await screen.findByText(/No network/)
+  await user.click(screen.getByRole('button', { name: 'Hand in' }))
+  const dialog = within(await screen.findByRole('dialog'))
+  await user.click(dialog.getByRole('button', { name: 'Hand in' }))
+  await dialog.findByRole('alert')
+  expect(callsTo(request, 'assessment/finish')).toHaveLength(0)
+  isOnline = true
+  await user.click(dialog.getByRole('button', { name: 'Hand in' }))
+  await screen.findByText('Handed in')
 })
+
+it('asks for a computer on a device that cannot share its screen', async () => {
+  vi.stubGlobal('navigator', { ...navigator, mediaDevices: {} })
+  render(<StudentAssessmentPage request={server()} locale="en" />)
+  await screen.findByText(/on a computer with a camera/)
+  expect(screen.queryByRole('button', { name: 'Start the test' })).toBeNull()
+})
+
+it('shows the published result once no test is planned', async () => {
+  const request = server({
+    'test-sessions': () => ({ items: [] }),
+    'assessment/current': () => ({ session_id: id, status: 'VERIFIED' }),
+    [`assessment/result/${id}`]: () => result(),
+  })
+  render(<StudentAssessmentPage request={request} locale="en" />)
+  await screen.findByText('Level 6')
+})
+
+it('tells an excused Student that no placement test is needed', async () => {
+  const request = server({
+    'test-sessions': () => ({ items: [] }),
+    'assessment/current': () => ({
+      session_id: null,
+      placement_state: 'OVERRIDDEN',
+    }),
+  })
+  render(<StudentAssessmentPage request={request} locale="en" />)
+  expect((await screen.findByRole('link')).getAttribute('href')).toBe('#/path')
+})
+
+it('offers another try when loading fails, without private details', async () => {
+  const request = server({
+    'test-sessions': () => {
+      throw new AppError('retryable-dependency', 'private detail')
+    },
+  })
+  render(<StudentAssessmentPage request={request} locale="en" />)
+  await screen.findByRole('button', { name: 'Try again' })
+  expect(screen.queryByText(/private detail/)).toBeNull()
+})
+
 it('renders an Admin review with bounded evidence and an audited decision', async () => {
   const flagged = result('FLAGGED_FOR_REVIEW')
   const request = vi.fn().mockImplementation(async (path: string) => {
@@ -324,78 +322,73 @@ it('renders an Admin review with bounded evidence and an audited decision', asyn
   })
   expect(new Headers(command[1].headers).get('Idempotency-Key')).toBeTruthy()
 })
-it('shows unavailable configuration safely and offers retry without mock success', async () => {
-  const request = vi
-    .fn()
-    .mockRejectedValue(
-      new AppError('retryable-dependency', 'private configuration payload'),
-    )
-  render(<StudentAssessmentPage request={request} locale="vi-VN" />)
-  // The microphone notice of a browser without speech recognition is separate.
-  await screen.findByRole('button', { name: 'Tải lại bài' })
-  expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
-  expect(screen.queryByText('private configuration payload')).toBeNull()
-  expect(screen.queryByText('Đã xác minh', { exact: true })).toBeNull()
-})
-it('tells an excused Student that no placement test is needed', async () => {
-  const request = vi
-    .fn()
-    .mockResolvedValue(
-      envelope({ session_id: null, placement_state: 'OVERRIDDEN' }),
-    )
-  render(<StudentAssessmentPage request={request} locale="en" />)
-  await screen.findByText(/You do not need this test/)
-  expect(screen.queryByRole('button', { name: 'Start placement' })).toBeNull()
-})
-it('keeps the answered question on the screen until the next one is here', async () => {
-  let asked = 0
-  let deliver = (_next: unknown) => {}
+
+it('locks a form only after asking, and sends the step once', async () => {
+  let isLocked = false
+  const times = {
+    id: planId,
+    name: 'January test',
+    opens_at: inMinutes(60),
+    last_entry_at: inMinutes(75),
+    duration_minutes: 75,
+    rejoin_minutes: 10,
+    cancelled_at: null,
+    published_at: null,
+  }
   const request = vi.fn().mockImplementation(async (path: string) => {
-    if (path === 'assessment/current')
-      return envelope({ session_id: id, status: 'ACTIVE' })
-    if (path.startsWith('assessment/next-question'))
-      return ++asked === 1
-        ? envelope(question())
-        : new Promise((resolve) => (deliver = resolve))
-    if (path === 'assessment/answer')
+    const locked_at = isLocked ? inMinutes(0) : null
+    if (path === 'admin/test-sessions')
       return envelope({
-        session_id: id,
-        exam_question_id: itemId,
-        accepted: true,
-        answer_revision_no: 1,
-        session_status: 'ACTIVE',
+        items: [{ ...times, locked_at, students: 1, begun: 0, running: 0 }],
+        space: { used: 0, all: 1000 },
       })
-    return envelope({ session_id: id, recorded: true })
+    if (path.endsWith('/lock')) {
+      isLocked = true
+      return envelope({})
+    }
+    if (path.endsWith('/live')) return envelope({ students: [] })
+    return envelope({
+      ...times,
+      locked_at,
+      form_rules: {
+        kind: 'GRADE',
+        counts: { VOCABULARY: 1 },
+        easier: 25,
+        harder: 25,
+        per_topic: 2,
+        skip_met: true,
+      },
+      forms: [
+        {
+          id,
+          base_level: 2,
+          minutes: 1,
+          shortages: [],
+          questions: [
+            {
+              version_id: itemId,
+              domain: 'VOCABULARY',
+              level: 2,
+              text: 'Form question',
+              script: null,
+              options: [],
+              right: ['cat'],
+            },
+          ],
+        },
+      ],
+      students: [],
+      log: [],
+    })
   })
   const user = userEvent.setup()
-  render(<StudentAssessmentPage request={request} locale="en" />)
-  await waitFor(() =>
-    expect(
-      screen
-        .getByRole('button', { name: 'Resume assessment' })
-        .hasAttribute('disabled'),
-    ).toBe(false),
-  )
-  await user.click(screen.getByRole('button', { name: 'Resume assessment' }))
-  await user.click(await screen.findByRole('radio', { name: 'Two' }))
-  await user.click(screen.getByRole('button', { name: 'Answer' }))
-  await waitFor(() => expect(asked).toBe(2))
-  expect(screen.getByText('Choose the suitable word.')).toBeDefined()
-  expect(screen.queryByRole('button', { name: 'Resume assessment' })).toBeNull()
-  await act(async () =>
-    deliver(
-      envelope({
-        ...question(),
-        exam_question_id: '33333333-3333-4333-8333-333333333333',
-        sequence_no: 2,
-        prompt: { text: 'The second question.' },
-      }),
-    ),
-  )
-  expect(await screen.findByText('The second question.')).toBeDefined()
-  expect(
-    screen
-      .getAllByRole('radio')
-      .some((box) => (box as HTMLInputElement).checked),
-  ).toBe(false)
+  render(<TestSessionsPage request={request} locale="en" />)
+  await user.click(await screen.findByRole('button', { name: /January test/ }))
+  await user.click(await screen.findByRole('button', { name: 'Lock the form' }))
+  const lock = `admin/test-sessions/${planId}/lock`
+  expect(callsTo(request, lock)).toHaveLength(0)
+  await user.click(screen.getByRole('button', { name: 'Yes, lock it' }))
+  await screen.findByText('Ready')
+  expect(callsTo(request, lock)).toHaveLength(1)
+  expect(body(callsTo(request, lock)[0]!)).toEqual({ locked: true })
 })

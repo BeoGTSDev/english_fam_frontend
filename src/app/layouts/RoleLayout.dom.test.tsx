@@ -50,6 +50,7 @@ it('moves between Admin pages, marks the current one and moves focus', async () 
     '#/questions',
     '#/lessons',
     '#/curriculum',
+    '#/test-sessions',
     '#/assessment-review',
     '#/operations',
   ])
