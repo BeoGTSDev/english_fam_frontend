@@ -49,7 +49,12 @@ export function StudentAssessmentPage({
         />
       )}
       <ErrorNotice error={state.error} c={c} />
-      {state.busy && <p role="status">{c.working}</p>}
+      {state.busy && (
+        // During the questions it must not push the page down.
+        <p role="status" className={state.item ? 'sr-only' : undefined}>
+          {c.working}
+        </p>
+      )}
       {result ? (
         <>
           <p role="status">
