@@ -33,6 +33,7 @@ const AccountsPage = adminPage('AccountsPage')
 const AdminHomePage = adminPage('AdminHomePage')
 const AdminLessonsPage = adminPage('AdminLessonsPage')
 const AssessmentReviewPage = adminPage('AssessmentReviewPage')
+const TestSessionsPage = adminPage('TestSessionsPage')
 const ChangesPage = adminPage('ChangesPage')
 const CurriculumPage = adminPage('CurriculumPage')
 const OperationsPage = adminPage('OperationsPage')
@@ -99,6 +100,14 @@ export const routes: readonly AppRouteDefinition[] = [
     group: 'content',
     label: { en: 'Curriculum', vi: 'Chương trình học' },
     render: (context) => <CurriculumPage {...context} />,
+  },
+  {
+    path: '/test-sessions',
+    role: 'ADMIN',
+    icon: 'camera',
+    group: 'content',
+    label: { en: 'Test sessions', vi: 'Phiên kiểm tra' },
+    render: (context) => <TestSessionsPage {...context} />,
   },
   {
     path: '/assessment-review',
