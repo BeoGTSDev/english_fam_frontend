@@ -45,8 +45,13 @@ type Times = Pick<
   SessionSummary,
   'locked_at' | 'cancelled_at' | 'published_at' | 'opens_at' | 'last_entry_at'
 >
-/** `running` says whether somebody still works on it after the last entry. */
-const stageOf = (s: Times, running: boolean, now: number): Stage =>
+/** It is open while somebody works on it, or can still begin. */
+const stageOf = (
+  s: Times,
+  running: boolean,
+  everybodyDone: boolean,
+  now: number,
+): Stage =>
   s.published_at
     ? 'published'
     : s.cancelled_at
@@ -55,7 +60,7 @@ const stageOf = (s: Times, running: boolean, now: number): Stage =>
         ? 'draft'
         : now < Date.parse(s.opens_at)
           ? 'ready'
-          : running || now <= Date.parse(s.last_entry_at)
+          : running || (!everybodyDone && now <= Date.parse(s.last_entry_at))
             ? 'open'
             : 'marking'
 
@@ -101,6 +106,7 @@ function Session({
   const stage = stageOf(
     session,
     session.students.some((student) => student.status === 'ACTIVE'),
+    session.students.every((student) => student.exam_session_id !== null),
     now,
   )
   const step = async (name: string, body: unknown, done: string) => {
@@ -446,7 +452,12 @@ export function TestSessionsPage({
               {(shown) => (
                 <List>
                   {shown.map((session) => {
-                    const stage = stageOf(session, session.running > 0, now)
+                    const stage = stageOf(
+                      session,
+                      session.running > 0,
+                      session.begun === session.students,
+                      now,
+                    )
                     return (
                       <Row
                         key={session.id}
