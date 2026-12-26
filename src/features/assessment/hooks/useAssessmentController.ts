@@ -203,14 +203,22 @@ export function useAssessmentController(request: AuthorizedApiRequest) {
         commit(() => {
           answerRef.current = null
           setPending(null)
-          setItem(null)
         })
-        if (accepted.session_status === 'SUBMITTED')
-          showResult(
-            await api.finish(current.session_id, finishKey(current.session_id)),
-            commit,
-          )
-        else await load(api, current.session_id, commit)
+        // The answered question stays on the screen until the next one is here.
+        try {
+          if (accepted.session_status === 'SUBMITTED')
+            showResult(
+              await api.finish(
+                current.session_id,
+                finishKey(current.session_id),
+              ),
+              commit,
+            )
+          else await load(api, current.session_id, commit)
+        } catch (cause) {
+          commit(() => setItem(null))
+          throw cause
+        }
       }),
     [current.session_id, finishKey, item, load, run, showResult],
   )
