@@ -66,6 +66,29 @@ export type AssessmentReview = AssessmentResult & {
   integrity_score: number
   events: { event_type: string; received_at: string; scorable: boolean }[]
 }
+/** A test that is being taken now. */
+export type LiveAssessment = {
+  session_id: string
+  student_name: string
+  school_grade: SchoolGrade | null
+  expires_at: string
+  server_time: string
+  camera_on: boolean
+  screen_on: boolean
+  /** Newest first. */
+  questions: {
+    sequence_no: number
+    domain: string
+    level: number
+    delivered_at: string
+    text: string
+    script: string | null
+    answer: string | null
+    correct: boolean | null
+  }[]
+  events: AssessmentReview['events']
+}
+export type LivePictures = { camera: string | null; screen: string | null }
 export type ReviewQueueItem = {
   student_name: string
   school_grade: SchoolGrade | null

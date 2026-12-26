@@ -10,6 +10,8 @@ import type {
   AssessmentStatus,
   BrowserEventType,
   CurrentAssessment,
+  LiveAssessment,
+  LivePictures,
   ReviewQueueItem,
 } from '../assessment.types'
 const invalid = (): never => {
@@ -50,6 +52,19 @@ const status = (v: unknown): AssessmentStatus =>
   typeof v === 'string' && statuses.includes(v)
     ? (v as AssessmentStatus)
     : invalid()
+const optional = (v: unknown): string | null => (v == null ? null : str(v))
+const events = (v: unknown): AssessmentReview['events'] =>
+  Array.isArray(v) && v.length <= 1000
+    ? v.map((value) => {
+        const e = record(value)
+        return {
+          event_type: str(e.event_type),
+          received_at: date(e.received_at),
+          scorable: bool(e.scorable),
+        }
+      })
+    : invalid()
+const grade = (v: unknown) => schoolGrades.find((name) => name === v) ?? null
 const data = (v: unknown) => record(record(v).data)
 function result(v: unknown): AssessmentResult {
   const r = record(v)
@@ -220,6 +235,68 @@ export function createAssessmentApi(
       )
       if (r.recorded !== true) return invalid()
     },
+    /** True while an Admin is watching and pictures are wanted. */
+    async share(
+      view: {
+        session_id: string
+        camera_on: boolean
+        screen_on: boolean
+      } & LivePictures,
+    ) {
+      return bool(
+        data(
+          await request('assessment/live', {
+            method: 'POST',
+            signal,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(view),
+          }),
+        ).watched,
+      )
+    },
+    async live(): Promise<LiveAssessment[]> {
+      const { items } = data(await get('admin/live-assessments'))
+      if (!Array.isArray(items)) return invalid()
+      return items.map((value) => {
+        const r = record(value)
+        if (!Array.isArray(r.questions)) return invalid()
+        return {
+          session_id: uuid(r.session_id),
+          student_name: str(r.student_name),
+          school_grade: grade(r.school_grade),
+          expires_at: date(r.expires_at),
+          server_time: date(r.server_time),
+          camera_on: bool(r.camera_on),
+          screen_on: bool(r.screen_on),
+          questions: r.questions.map((item) => {
+            const q = record(item)
+            return {
+              sequence_no: num(q.sequence_no),
+              domain: str(q.domain),
+              level: num(q.level),
+              delivered_at: date(q.delivered_at),
+              text: str(q.text),
+              script: optional(q.script),
+              answer: optional(q.answer),
+              correct: q.correct === null ? null : bool(q.correct),
+            }
+          }),
+          events: events(r.events),
+        }
+      })
+    },
+    async watch(id: string): Promise<LivePictures> {
+      const r = data(
+        await get(`admin/live-assessments/${encodeURIComponent(id)}`),
+      )
+      const jpeg = (v: unknown) => {
+        const address = optional(v)
+        return address === null || address.startsWith('data:image/jpeg;base64,')
+          ? address
+          : invalid()
+      }
+      return { camera: jpeg(r.camera), screen: jpeg(r.screen) }
+    },
     async queue(cursor?: string) {
       const envelope = record(
         await get(
@@ -237,8 +314,7 @@ export function createAssessmentApi(
             student_id: uuid(r.student_id),
             student_name:
               r.student_name === undefined ? 'Learner' : str(r.student_name),
-            school_grade:
-              schoolGrades.find((grade) => grade === r.school_grade) ?? null,
+            school_grade: grade(r.school_grade),
             submitted_at: r.submitted_at == null ? null : date(r.submitted_at),
             status: status(r.status),
           }
@@ -250,7 +326,6 @@ export function createAssessmentApi(
       const r = data(
         await get(`admin/assessment-reviews/${encodeURIComponent(id)}`),
       )
-      if (!Array.isArray(r.events) || r.events.length > 1000) return invalid()
       if (
         r.reviews !== undefined &&
         (!Array.isArray(r.reviews) || r.reviews.length > 100)
@@ -262,14 +337,7 @@ export function createAssessmentApi(
         student_name:
           r.student_name === undefined ? 'Learner' : str(r.student_name),
         integrity_score: num(r.integrity_score),
-        events: r.events.map((v) => {
-          const e = record(v)
-          return {
-            event_type: str(e.event_type),
-            received_at: date(e.received_at),
-            scorable: bool(e.scorable),
-          }
-        }),
+        events: events(r.events),
         reviews: ((r.reviews as unknown[] | undefined) ?? []).map((v) => {
           const entry = record(v)
           if (

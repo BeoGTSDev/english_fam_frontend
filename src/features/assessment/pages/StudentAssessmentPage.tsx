@@ -6,12 +6,36 @@ import { optionOf, type GivenAnswer } from '../../../shared/question/answer'
 import { Choices } from '../../../shared/ui/Choices'
 import { OpenAnswer } from '../../../shared/ui/OpenAnswer'
 import { Listen } from '../../../shared/ui/Speak'
-import { Button, buttonClass, Card, PageHeader } from '../../../shared/ui/ui'
+import {
+  Button,
+  buttonClass,
+  Card,
+  EmptyState,
+  PageHeader,
+} from '../../../shared/ui/ui'
 import { assessmentCopy } from '../assessment.copy'
 import { ErrorNotice, SkillLevels } from '../components/AssessmentParts'
+import { SharingStep } from '../components/SharingStep'
 import { useAssessmentController } from '../hooks/useAssessmentController'
+import { onComputer, useSharing } from '../hooks/useSharing'
 
 const soundCheck = { text: 'Hello! Can you hear me?', rate: 0.9 }
+
+const enterFullscreen = () => {
+  if (document.fullscreenEnabled)
+    void document.documentElement.requestFullscreen().catch(() => {})
+}
+const isFull = () =>
+  !document.fullscreenEnabled || document.fullscreenElement !== null
+function useFullscreen() {
+  const [full, setFull] = useState(isFull)
+  useEffect(() => {
+    const update = () => setFull(isFull())
+    document.addEventListener('fullscreenchange', update)
+    return () => document.removeEventListener('fullscreenchange', update)
+  }, [])
+  return full
+}
 
 export function StudentAssessmentPage({
   request,
@@ -32,42 +56,37 @@ export function StudentAssessmentPage({
   const { remaining } = state
   const clock = remaining === null ? '—' : timeLeft(remaining, c.minutes)
   const { result } = state
+  const full = useFullscreen()
+  const sharing = useSharing(
+    request,
+    state.active ? state.current.session_id : null,
+  )
+  const { stop } = sharing
+  useEffect(() => {
+    if (!result) return
+    stop()
+    if (document.fullscreenElement)
+      void document.exitFullscreen().catch(() => {})
+  }, [result, stop])
+  const retest = result?.status === 'RETEST_REQUIRED'
   const started =
     Boolean(state.current.session_id) &&
     state.current.status !== 'RETEST_REQUIRED'
   return (
     <div className="space-y-5" aria-busy={state.busy}>
       {!state.item && (
-        <PageHeader
-          title={
-            result?.status === 'RETEST_REQUIRED'
-              ? c.again
-              : result
-                ? c.result
-                : c.title
-          }
-        />
+        <PageHeader title={retest ? c.again : result ? c.result : c.title} />
       )}
       <ErrorNotice error={state.error} c={c} />
       {state.busy && <p role="status">{c.working}</p>}
-      {result ? (
+      {result && (
         <>
           <p role="status">
             {c.states[result.status] ?? c.states.other}
-            {result.timed_out &&
-              result.status !== 'RETEST_REQUIRED' &&
-              ` ${c.timeout}`}
+            {result.timed_out && !retest && ` ${c.timeout}`}
           </p>
           <SkillLevels result={result} c={c} />
-          {result.status === 'RETEST_REQUIRED' ? (
-            <Button
-              className="w-full sm:w-auto"
-              disabled={state.busy}
-              onClick={() => void state.start()}
-            >
-              {c.startAgain}
-            </Button>
-          ) : result.status === 'VERIFIED' ? (
+          {retest ? null : result.status === 'VERIFIED' ? (
             <a href="#/path" className={`${buttonClass()} w-full sm:w-auto`}>
               {c.toPath}
             </a>
@@ -81,6 +100,18 @@ export function StudentAssessmentPage({
             </Button>
           )}
         </>
+      )}
+      {result && !retest ? null : state.item && !(sharing.on && full) ? (
+        <Card className="space-y-4">
+          <p className="font-semibold">
+            {c.waiting} {c.remaining} {clock}.
+          </p>
+          {sharing.on ? (
+            <Button onClick={enterFullscreen}>{c.fullscreen}</Button>
+          ) : (
+            <SharingStep sharing={sharing} c={c} />
+          )}
+        </Card>
       ) : state.item ? (
         <Card>
           <div className="mb-5 flex items-center justify-between gap-3 text-ink-soft">
@@ -178,6 +209,10 @@ export function StudentAssessmentPage({
             {c.toPath}
           </a>
         </>
+      ) : !onComputer() ? (
+        <EmptyState icon="lock" title={c.computer}>
+          {c.computerText}
+        </EmptyState>
       ) : (
         <Card className="space-y-5">
           <div>
@@ -199,6 +234,9 @@ export function StudentAssessmentPage({
               language={languageOf(locale)}
             />
           </div>
+          <div className="border-b border-line-soft pb-5">
+            <SharingStep sharing={sharing} c={c} />
+          </div>
           {state.error && (
             <Button
               kind="secondary"
@@ -210,8 +248,11 @@ export function StudentAssessmentPage({
           )}
           <Button
             className="w-full sm:w-auto"
-            disabled={state.busy || !state.discovered}
-            onClick={() => void (started ? state.resume() : state.start())}
+            disabled={state.busy || !state.discovered || !sharing.on}
+            onClick={() => {
+              enterFullscreen()
+              void (started ? state.resume() : state.start())
+            }}
           >
             {started
               ? c.resume
@@ -219,19 +260,6 @@ export function StudentAssessmentPage({
                 ? c.startAgain
                 : c.start}
           </Button>
-          {document.fullscreenEnabled && (
-            <Button
-              kind="soft"
-              className="sm:ml-3"
-              onClick={() =>
-                void document.documentElement
-                  .requestFullscreen()
-                  .catch(() => {})
-              }
-            >
-              {c.fullscreen}
-            </Button>
-          )}
           <p className="text-sm text-ink-soft">{c.retention}</p>
         </Card>
       )}

@@ -286,6 +286,7 @@ export function useAssessmentController(request: AuthorizedApiRequest) {
   }, [active, recordEvent])
   return {
     current,
+    active,
     discovered,
     item,
     result,

@@ -21,6 +21,7 @@ import {
   hasLevel,
   SkillLevels,
 } from '../components/AssessmentParts'
+import { LiveTests } from '../components/LiveTests'
 import { useAssessmentReviewController } from '../hooks/useAssessmentController'
 
 type Action = AssessmentReview['reviews'][number]['action']
@@ -79,6 +80,7 @@ export function AssessmentReviewPage({
           </Button>
         }
       />
+      <LiveTests request={request} locale={locale} c={c} />
       <ErrorNotice error={state.error} c={c} />
       {state.busy && <p role="status">{c.working}</p>}
       {!state.items.length && !state.busy && !state.error && (
