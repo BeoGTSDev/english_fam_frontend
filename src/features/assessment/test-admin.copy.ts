@@ -137,7 +137,7 @@ const copy = {
       decide: 'Decision',
       decisions: {
         verify: 'Accept',
-        invalidate: 'Do not count',
+        invalidate: 'Do not count, no retest',
         'authorize-retest': 'Test again',
       },
       decided: {
@@ -323,7 +323,7 @@ const copy = {
       decide: 'Kết quả',
       decisions: {
         verify: 'Công nhận',
-        invalidate: 'Không tính',
+        invalidate: 'Không tính, không thi lại',
         'authorize-retest': 'Cho thi lại',
       },
       decided: {
