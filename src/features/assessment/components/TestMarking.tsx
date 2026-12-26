@@ -264,7 +264,9 @@ export function TestMarking({
                   </Badge>
                 )}
                 {student.decision && (
-                  <Badge tone="success">
+                  <Badge
+                    tone={student.decision === 'verify' ? 'success' : 'neutral'}
+                  >
                     {m.decided[student.decision] ?? student.decision}
                   </Badge>
                 )}
