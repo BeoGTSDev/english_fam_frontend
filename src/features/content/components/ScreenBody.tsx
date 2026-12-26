@@ -36,7 +36,7 @@ function Reading({
       <Speak text={lines.map((line) => line.en).join(' ')} label={listen} />
       <details>
         <summary className={summary}>{words.meaning}</summary>
-        <p lang="vi" className="text-ink-soft">
+        <p lang="vi" className="text-ink-soft whitespace-pre-line">
           {lines.map((line) => line.vi).join(' ')}
         </p>
       </details>
@@ -93,10 +93,10 @@ export function ScreenBody({
                     <s>{line.wrong}</s>
                   </p>
                 )}
-                <p lang="en" className="font-semibold">
+                <p lang="en" className="font-semibold whitespace-pre-line">
                   {english(line.en)}
                 </p>
-                <p lang="vi" className="text-ink-soft">
+                <p lang="vi" className="text-ink-soft whitespace-pre-line">
                   {line.vi}
                 </p>
                 {line.note && <p className="mt-1 text-sm">{line.note}</p>}
@@ -108,13 +108,19 @@ export function ScreenBody({
       )}
       {own && (
         <>
-          <p lang="en" className="rounded-xl bg-canvas p-4 font-medium">
+          <p
+            lang="en"
+            className="rounded-xl bg-canvas p-4 font-medium whitespace-pre-line"
+          >
             {own.frame}
           </p>
           <details>
             <summary className={summary}>{words.sample}</summary>
             <div className="flex items-start gap-3">
-              <p lang="en" className="min-w-0 grow leading-relaxed">
+              <p
+                lang="en"
+                className="min-w-0 grow leading-relaxed whitespace-pre-line"
+              >
                 {own.sample}
               </p>
               <Speak text={own.sample} label={listen} />
