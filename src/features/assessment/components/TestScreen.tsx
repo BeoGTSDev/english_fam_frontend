@@ -58,7 +58,7 @@ function Numbers({
         aria-current={index === current ? 'step' : undefined}
         aria-label={`${c.question(index + 1)}, ${done ? c.done : c.open}${flagged ? `, ${c.flagged}` : ''}`}
         onClick={() => onOpen(index)}
-        className={`grid size-10 place-items-center rounded-lg border font-semibold tabular-nums ${focusRing} ${
+        className={`grid size-9 place-items-center rounded-lg border font-semibold tabular-nums ${focusRing} ${
           flagged
             ? 'border-danger bg-danger text-on-action'
             : done
@@ -340,7 +340,7 @@ export function TestScreen({
         </Button>
         <nav
           inert={barrier !== null}
-          className="flex max-h-26 grow flex-wrap justify-center gap-1.5 overflow-y-auto p-1"
+          className="flex max-h-32 grow flex-wrap justify-center gap-1 overflow-y-auto p-1"
         >
           {numbers(at)}
         </nav>

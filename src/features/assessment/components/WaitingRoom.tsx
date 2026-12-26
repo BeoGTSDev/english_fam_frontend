@@ -30,7 +30,7 @@ export function WaitingRoom({
   c: TestCopy
   locale: string
 }) {
-  const [heard, setHeard] = useState(false)
+  const [sound, setSound] = useState<'idle' | 'ready' | 'failed'>('idle')
   const [mic, setMic] = useState<'idle' | 'listening' | 'ready' | 'failed'>(
     'idle',
   )
@@ -56,8 +56,12 @@ export function WaitingRoom({
     {
       id: 'sound',
       icon: 'volume',
-      ready: heard,
-      onClick: () => speak(soundCheck, { onEnd: () => setHeard(true) }),
+      ready: sound === 'ready',
+      onClick: () =>
+        speak(soundCheck, {
+          onEnd: () => setSound('ready'),
+          onError: () => setSound('failed'),
+        }),
     },
     {
       id: 'mic',
@@ -79,7 +83,9 @@ export function WaitingRoom({
       onClick: () => void devices.shareScreen(),
     },
   ]
-  const problem = devices.problem ?? (mic === 'failed' ? 'mic' : null)
+  const problem =
+    devices.problem ??
+    (mic === 'failed' ? 'mic' : sound === 'failed' ? 'sound' : null)
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
@@ -90,7 +96,7 @@ export function WaitingRoom({
         {checks.map((check) => (
           <li key={check.id}>
             <Card
-              className={`flex min-h-20 items-center gap-4 ${check.ready ? 'border-success!' : ''}`}
+              className={`flex min-h-21 items-center gap-4 ${check.ready ? 'border-success!' : ''}`}
             >
               <Icon
                 name={check.icon}
