@@ -7,9 +7,12 @@ import type { TestAdminCopy } from '../test-admin.copy'
 /** What a question asks, what is heard, and its right answer. */
 export function QuestionText({
   question,
+  answered = false,
   c,
 }: {
   question: FormQuestion
+  /** The right answer was given, so it is not said twice. */
+  answered?: boolean
   c: TestAdminCopy
 }) {
   const right = question.options.length
@@ -28,9 +31,11 @@ export function QuestionText({
           {question.options.map((option) => option.text).join(' / ')}
         </p>
       )}
-      <p className="font-medium text-success">
-        {c.form.right}: {right.join(' / ')}
-      </p>
+      {!answered && (
+        <p className="font-medium text-success">
+          {c.form.right}: {right.join(' / ')}
+        </p>
+      )}
     </div>
   )
 }

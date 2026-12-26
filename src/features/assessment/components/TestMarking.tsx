@@ -144,7 +144,11 @@ function StudentWork({
               <p className="text-sm text-ink-soft">
                 {index + 1}. {skills[question.domain] ?? question.domain}
               </p>
-              <QuestionText question={question} c={c} />
+              <QuestionText
+                question={question}
+                answered={answer?.correct === true}
+                c={c}
+              />
               <p
                 className={`font-medium ${answer?.correct ? 'text-success' : 'text-danger'}`}
               >
@@ -171,6 +175,8 @@ function Decide({
 }) {
   const m = c.mark
   const [decision, setDecision] = useState<Decision | ''>('')
+  const isComplete =
+    student.domains.length > 0 && student.domains.every((d) => d.complete)
   const [reason, setReason] = useState('')
   return (
     <form
@@ -185,16 +191,15 @@ function Decide({
         value={decision}
         options={(
           [
-            // A result with nothing to accept can only be left out or repeated.
-            ...(student.domains.some((d) => d.complete)
-              ? (['verify'] as const)
-              : []),
+            // The server accepts a result only with a level for every skill.
+            ...(isComplete ? (['verify'] as const) : []),
             'invalidate',
             'authorize-retest',
           ] as const
         ).map((value) => ({ value, text: m.decisions[value] }))}
         onChange={setDecision}
       />
+      {!isComplete && <p className="text-sm text-ink-soft">{m.gaps}</p>}
       <Field label={m.reason}>
         <input
           className={fieldClass}
