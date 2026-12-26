@@ -81,7 +81,15 @@ export function useLiveRoom(request: AuthorizedApiRequest, id: string) {
     },
     [id, request, viewer],
   )
+  const lookTwice = useCallback(
+    async (signal: AbortSignal) => {
+      await look(signal)
+      // An answer that is ready does not wait for the next turn.
+      if (answers.current.size && !signal.aborted) await look(signal)
+    },
+    [look],
+  )
   // Without the code there is nothing to ask for until it is given.
-  useRepeat(codeNeeded ? null : look, 3000)
+  useRepeat(codeNeeded ? null : lookTwice, 3000)
   return { students, codeNeeded, direct, retry: () => setCodeNeeded(false) }
 }

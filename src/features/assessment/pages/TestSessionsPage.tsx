@@ -293,9 +293,22 @@ function Session({
                   <Row
                     key={index}
                     detail
-                    title={`${timeOf(entry.at, locale)} · ${c.history.by(entry.actor_name)}`}
+                    title={[
+                      timeOf(entry.at, locale),
+                      entry.actor_name !== nameOf(entry.student_id) &&
+                        c.history.by(entry.actor_name),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                     note={[
-                      c.history.kinds[entry.kind] ?? entry.kind,
+                      c.history.kinds[entry.kind] ??
+                        (
+                          assessmentCopy(locale).events as Record<
+                            string,
+                            string
+                          >
+                        )[entry.kind] ??
+                        entry.kind,
                       entry.minutes && c.plan.minutes(entry.minutes),
                       nameOf(entry.student_id),
                     ]

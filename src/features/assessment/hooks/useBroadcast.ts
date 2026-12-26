@@ -65,19 +65,29 @@ export function useBroadcast({ camera, screen }: Streams) {
     }
   }, [camera, close, screen])
 
-  const receive = useCallback((next: Viewer[]) => {
-    viewers.current = next
-    for (const [id, peer] of peers.current) {
-      const viewer = next.find((item) => item.viewer === id)
-      if (!viewer || peer.connectionState === 'failed') {
-        peer.close()
-        peers.current.delete(id)
-      } else if (viewer.answer && peer.signalingState === 'have-local-offer')
-        void peer
-          .setRemoteDescription({ type: 'answer', sdp: viewer.answer })
-          .catch(() => {})
-    }
-  }, [])
+  /** Says whether somebody new watches, who still needs an offer. */
+  const receive = useCallback(
+    (next: Viewer[]) => {
+      viewers.current = next
+      for (const [id, peer] of peers.current) {
+        const viewer = next.find((item) => item.viewer === id)
+        if (!viewer || peer.connectionState === 'failed') {
+          peer.close()
+          peers.current.delete(id)
+        } else if (viewer.answer && peer.signalingState === 'have-local-offer')
+          void peer
+            .setRemoteDescription({ type: 'answer', sdp: viewer.answer })
+            .catch(() => {})
+      }
+      return (
+        typeof RTCPeerConnection === 'function' &&
+        camera !== null &&
+        screen !== null &&
+        next.some(({ viewer }) => !peers.current.has(viewer))
+      )
+    },
+    [camera, screen],
+  )
   const outgoing = useCallback(async (): Promise<
     Pick<Sharing, 'camera' | 'screen' | 'offers'>
   > => {

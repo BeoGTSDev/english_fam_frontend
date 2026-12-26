@@ -20,14 +20,20 @@ export function useRoom(
   const atQuestion = useRef<number | null>(null)
   const tell = useCallback(
     async (signal?: AbortSignal) => {
-      const next = await createTestApi(request, signal).share({
-        camera_on: camera !== null,
-        screen_on: screen !== null,
-        second_screen: hasSecondScreen(),
-        at_question: atQuestion.current,
-        ...(await outgoing()),
-      })
-      receive(next.viewers)
+      const share = async () =>
+        createTestApi(request, signal).share({
+          camera_on: camera !== null,
+          screen_on: screen !== null,
+          second_screen: hasSecondScreen(),
+          at_question: atQuestion.current,
+          ...(await outgoing()),
+        })
+      let next = await share()
+      // A new viewer gets the offer at once, not some seconds later.
+      if (receive(next.viewers)) {
+        next = await share()
+        receive(next.viewers)
+      }
       setAnswer(next)
       return next
     },
