@@ -13,6 +13,7 @@ import {
   openPrompt,
   type GivenAnswer,
 } from '../../../shared/question/answer'
+import { figureOf } from '../../../shared/ui/Figure'
 
 /** What a browser shares, and still pictures for when no direct video comes about. */
 export type Sharing = {
@@ -54,6 +55,9 @@ const question = (value: unknown) => {
     text: text(prompt.text),
     listen: listeningScript(prompt),
     open: openPrompt(prompt),
+    /** Questions of one group share a screen, and what stands beside them. */
+    group: prompt.group === undefined ? null : text(prompt.group),
+    figure: figureOf(prompt.figure),
     options: list(r.options).map((option) => {
       const o = record(option)
       return { key: text(o.option_key), text: text(o.text) }
