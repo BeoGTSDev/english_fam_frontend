@@ -19,6 +19,12 @@ const copy = {
     none: 'No answer.',
     label: 'Your answer in English',
     exact: 'Remember capital letters and the mark at the end.',
+    more: 'Go on speaking',
+    clear: 'Start again',
+    words: (n: number, least: number) =>
+      least ? `${n} of at least ${least} words` : `${n} words`,
+    talk: (prepare: number, seconds: number) =>
+      `Think for ${prepare} seconds, then talk for about ${seconds} seconds. You can speak sentence by sentence.`,
     noticeTitle: 'Before you speak',
     notice:
       'The company that makes your browser (such as Google, Apple or Microsoft) turns your voice into text. EnglishFam never records or keeps your voice. Children: ask an adult first.',
@@ -45,6 +51,12 @@ const copy = {
     none: 'Chưa trả lời.',
     label: 'Câu trả lời bằng tiếng Anh',
     exact: 'Nhớ viết hoa đúng chỗ và có dấu ở cuối câu.',
+    more: 'Nói tiếp',
+    clear: 'Nói lại từ đầu',
+    words: (n: number, least: number) =>
+      least ? `${n} từ, cần ít nhất ${least} từ` : `${n} từ`,
+    talk: (prepare: number, seconds: number) =>
+      `Nghĩ ${prepare} giây, rồi nói khoảng ${seconds} giây. Bạn có thể nói từng câu một.`,
     noticeTitle: 'Trước khi nói',
     notice:
       'Hãng làm ra trình duyệt (như Google, Apple hoặc Microsoft) sẽ đổi giọng nói thành chữ. EnglishFam không ghi âm và không lưu giọng nói. Nếu còn nhỏ, bạn hỏi người lớn trước nhé.',
@@ -73,27 +85,42 @@ const linkButton = `-ml-2 min-h-11 rounded-lg px-2 font-medium text-action under
 
 function Spoken({
   words,
+  adding = false,
   value,
   onChange,
   disabled,
   language,
-}: Props & { words: string | null }) {
+}: Props & {
+  words: string | null
+  /** Each time adds to a longer talk instead of taking its place. */
+  adding?: boolean
+}) {
   const c = copy[language]
   const [state, setState] = useState<
     'idle' | 'notice' | 'listening' | RecognitionProblem
   >('idle')
   const session = useRef<ReturnType<typeof recognise> | null>(null)
   useEffect(() => () => session.current?.cancel(), [])
-  const heard = value && 'heard' in value ? (value.heard[0] ?? '') : null
+  const heard = !value
+    ? null
+    : 'heard' in value
+      ? (value.heard[0] ?? '')
+      : 'typed' in value
+        ? value.typed
+        : null
 
   const listen = () => {
     stopSpeaking()
-    onChange(null)
+    if (!adding) onChange(null)
     setState('listening')
     session.current = recognise({
       onHeard: (guesses) => {
         setState('idle')
-        onChange({ heard: guesses })
+        onChange(
+          adding
+            ? { typed: `${heard ?? ''} ${guesses[0]}`.trim().slice(0, 5000) }
+            : { heard: guesses },
+        )
       },
       onProblem: setState,
     })
@@ -139,7 +166,7 @@ function Spoken({
           icon="mic"
           onClick={() => (agreed ? listen() : setState('notice'))}
         >
-          {heard ? c.again : c.start}
+          {!heard ? c.start : adding ? c.more : c.again}
         </Button>
       )}
       <div role="status" className="empty:-mt-4">
@@ -163,10 +190,19 @@ function Spoken({
           className={linkButton}
           onClick={() => {
             setState('idle')
-            onChange({ heard: [''] })
+            onChange(adding ? { typed: '' } : { heard: [''] })
           }}
         >
           {c.unable}
+        </button>
+      )}
+      {adding && heard && state !== 'listening' && !disabled && (
+        <button
+          type="button"
+          className={linkButton}
+          onClick={() => onChange(null)}
+        >
+          {c.clear}
         </button>
       )}
     </div>
@@ -226,13 +262,55 @@ function Typed({
   )
 }
 
+function Long({
+  id,
+  open,
+  ...props
+}: Props & { id: string; open: Extract<OpenPrompt, { kind: 'long' }> }) {
+  const c = copy[props.language]
+  const typed = props.value && 'typed' in props.value ? props.value.typed : ''
+  return (
+    <div className="space-y-3">
+      {!open.talk && (
+        <p className="text-sm text-ink-soft">
+          {c.words(typed.match(/\S+/g)?.length ?? 0, open.least)}
+        </p>
+      )}
+      {open.talk ? (
+        <>
+          <p className="text-ink-soft">{c.talk(open.prepare, open.seconds)}</p>
+          <Spoken words={null} adding {...props} />
+        </>
+      ) : (
+        <textarea
+          id={id}
+          lang="en"
+          aria-label={c.label}
+          rows={10}
+          maxLength={5000}
+          spellCheck={false}
+          autoCorrect="off"
+          disabled={props.disabled}
+          value={typed}
+          onChange={({ target }) =>
+            props.onChange(target.value ? { typed: target.value } : null)
+          }
+          className={`w-full rounded-xl border-2 border-line bg-surface p-4 text-lg leading-relaxed ${focusRing}`}
+        />
+      )}
+    </div>
+  )
+}
+
 /** The place to say or type an answer. */
 export function OpenAnswer({
   id,
   open,
   ...props
 }: Props & { id: string; open: OpenPrompt }) {
-  return open.kind === 'speak' ? (
+  return open.kind === 'long' ? (
+    <Long id={`${id}-long`} open={open} {...props} />
+  ) : open.kind === 'speak' ? (
     <Spoken words={open.words} {...props} />
   ) : (
     <Typed id={`${id}-typed`} exact={open.exact} {...props} />

@@ -40,6 +40,7 @@ const copy = {
       TEST_SESSION_STARTED: 'The test has started already.',
       TEST_SESSION_NOT_OVER: 'Somebody can still take the test.',
       TEST_DECISION_MISSING: 'Some students still need a decision.',
+      TEST_MARKS_MISSING: 'Some longer tasks still need marks.',
       TEST_SESSION_PUBLISHED: 'This session is closed for good.',
       TEST_NOT_FINISHED: 'This student is still working.',
       TEST_NOT_RUNNING: 'This is not possible any more.',
@@ -67,6 +68,7 @@ const copy = {
       mix: 'Difficulty',
       mixes: { easy: 'Easier', even: 'Balanced', hard: 'Harder' },
       met: 'Leave out questions they had before',
+      long: 'Add a longer writing and speaking task that I mark',
       students: 'Students',
       find: 'Find by name, grade or household',
       all: 'Choose all shown',
@@ -97,6 +99,7 @@ const copy = {
       noneText: 'It is made from the approved questions.',
       at: (level: number) => `Level ${level}`,
       right: 'Right answer',
+      sample: 'Sample answer',
     },
     live: {
       title: 'Live',
@@ -134,6 +137,7 @@ const copy = {
       absent: 'Did not take the test',
       working: 'Still working',
       score: (right: number, all: number) => `${right} of ${all} right`,
+      toMark: (n: number) => `${n} to mark`,
       decide: 'Decision',
       decisions: {
         verify: 'Accept',
@@ -227,6 +231,7 @@ const copy = {
       TEST_SESSION_STARTED: 'Đã có người vào thi.',
       TEST_SESSION_NOT_OVER: 'Vẫn còn người có thể làm bài.',
       TEST_DECISION_MISSING: 'Còn học sinh chưa được chốt kết quả.',
+      TEST_MARKS_MISSING: 'Còn bài viết hoặc bài nói dài chưa chấm.',
       TEST_SESSION_PUBLISHED: 'Phiên này đã khóa hẳn.',
       TEST_NOT_FINISHED: 'Học sinh này vẫn đang làm bài.',
       TEST_NOT_RUNNING: 'Không làm được việc này nữa.',
@@ -254,6 +259,7 @@ const copy = {
       mix: 'Độ khó',
       mixes: { easy: 'Dễ hơn', even: 'Cân bằng', hard: 'Khó hơn' },
       met: 'Bỏ các câu học sinh đã gặp',
+      long: 'Thêm một bài viết và một bài nói dài do bạn chấm',
       students: 'Học sinh',
       find: 'Tìm theo tên, lớp hoặc hộ',
       all: 'Chọn tất cả đang hiện',
@@ -283,6 +289,7 @@ const copy = {
       noneText: 'Đề được lấy từ các câu hỏi đã duyệt.',
       at: (level: number) => `Cấp độ ${level}`,
       right: 'Đáp án đúng',
+      sample: 'Bài mẫu',
     },
     live: {
       title: 'Trực tiếp',
@@ -320,6 +327,7 @@ const copy = {
       absent: 'Không dự thi',
       working: 'Đang làm bài',
       score: (right: number, all: number) => `Đúng ${right}/${all} câu`,
+      toMark: (n: number) => `${n} bài cần chấm`,
       decide: 'Kết quả',
       decisions: {
         verify: 'Công nhận',

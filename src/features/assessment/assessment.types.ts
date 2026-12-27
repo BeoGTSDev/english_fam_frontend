@@ -1,3 +1,4 @@
+import type { MarkedTask } from './components/LongTasks'
 import type { SchoolGrade } from '../../shared/i18n/school-grade'
 export type AssessmentStatus =
   | 'CREATED'
@@ -36,6 +37,7 @@ export type AssessmentResult = {
   timed_out: boolean
   calculated_at: string
   domains: DomainResult[]
+  marked: MarkedTask[]
 }
 export type AssessmentReview = AssessmentResult & {
   reviews: {
