@@ -63,7 +63,8 @@ export function Speak({
 export function SpokenLines({ text }: { text: string }) {
   return speechLines(text).map((line, index) => (
     <p key={index} lang="en">
-      {text.includes('\n') && (line.second ? '👩 ' : '👦 ')}
+      {text.includes('\n') &&
+        (line.second ? '👩 ' : line.third ? '🧑 ' : '👦 ')}
       {line.text}
     </p>
   ))
@@ -76,6 +77,7 @@ export function Listen({
   reveal = false,
   left,
   onPlay,
+  onEnd,
 }: {
   script: Script
   language: AppLanguage
@@ -83,6 +85,8 @@ export function Listen({
   /** How often it may still be played; without it, as often as one likes. */
   left?: number
   onPlay?: () => void
+  /** Called once it was heard to the end. */
+  onEnd?: () => void
 }) {
   const c = copy[language]
   const missing = useNoEnglishVoice()
@@ -107,7 +111,10 @@ export function Listen({
             setState('playing')
             onPlay?.()
             speak(script, {
-              onEnd: () => setState('played'),
+              onEnd: (finished) => {
+                setState('played')
+                if (finished) onEnd?.()
+              },
               onError: () => setState('failed'),
             })
           }}

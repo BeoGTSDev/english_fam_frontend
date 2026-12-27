@@ -15,7 +15,8 @@ import {
 } from '../../../shared/question/answer'
 
 export type FormRules = {
-  kind: 'GRADE' | 'GENERAL'
+  /** `IELTS` is one whole set in the style of that test. */
+  kind: 'GRADE' | 'GENERAL' | 'IELTS'
   counts: Record<string, number>
   easier: number
   harder: number
@@ -65,7 +66,7 @@ export type SessionSummary = ReturnType<typeof summary>
 const rules = (value: unknown): FormRules => {
   const r = record(value)
   return {
-    kind: oneOf(r.kind, ['GRADE', 'GENERAL']),
+    kind: oneOf(r.kind, ['GRADE', 'GENERAL', 'IELTS']),
     counts: Object.fromEntries(
       Object.entries(record(r.counts)).map(([key, n]) => [key, count(n)]),
     ),

@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { timeLeft } from '../../../shared/hooks/useCountdown'
-import { languageOf } from '../../../shared/i18n/language'
+import { languageOf, type AppLanguage } from '../../../shared/i18n/language'
 import { optionOf } from '../../../shared/question/answer'
 import { Choices } from '../../../shared/ui/Choices'
 import { Dialog } from '../../../shared/ui/Dialog'
 import { Icon, type IconName } from '../../../shared/ui/Icon'
 import { OpenAnswer } from '../../../shared/ui/OpenAnswer'
+import { Figure } from '../../../shared/ui/Figure'
 import { Listen } from '../../../shared/ui/Speak'
 import { Alert, Button, Card, focusRing } from '../../../shared/ui/ui'
 import type { Paper, PaperAnswer, PaperQuestion } from '../api/test-api'
@@ -14,8 +15,8 @@ import type { useAnswers } from '../hooks/useAnswers'
 import type { BrowserEventType } from '../assessment.types'
 import type { TestCopy } from '../test.copy'
 
-/** How often a listening text may be played. */
-const mostPlays = 2
+/** How often a listening text may be played; that of a whole set only once. */
+const mostPlays = (question: PaperQuestion) => (question.group ? 1 : 2)
 const typingPause = 800
 const sizes = ['text-lg', 'text-xl', 'text-2xl']
 
@@ -28,7 +29,9 @@ const isDone = (answer: PaperAnswer | undefined) => {
   )
 }
 /** A long text stands beside its question, which is the last part of it. */
-const parted = (text: string) => {
+const parted = ({ text, group, open }: PaperQuestion) => {
+  // A longer task of a set is read on the left and answered on the right.
+  if (group && open?.kind === 'long') return { passage: text, text: '' }
   const cut = text.lastIndexOf('\n\n')
   return cut > 160
     ? { passage: text.slice(0, cut), text: text.slice(cut + 2) }
@@ -39,16 +42,20 @@ function Numbers({
   questions,
   answers,
   current,
+  part,
   onOpen,
   c,
 }: {
   questions: PaperQuestion[]
   answers: ReadonlyMap<string, PaperAnswer>
   current: number | null
+  /** Only the questions of this part. */
+  part?: string | null
   onOpen: (index: number) => void
   c: TestCopy
 }) {
-  return questions.map(({ id }, index) => {
+  return questions.map(({ id, domain }, index) => {
+    if (part && domain !== part) return null
     const answer = answers.get(id)
     const [done, flagged] = [isDone(answer), answer?.later]
     return (
@@ -106,6 +113,92 @@ function Passage({ text, hint }: { text: string; hint: string }) {
   )
 }
 
+function Item({
+  question,
+  number,
+  before,
+  onUse,
+  state: { answers, unsaved, change },
+  busy,
+  onRecord,
+  language,
+  c,
+  children,
+}: {
+  question: PaperQuestion
+  number: number
+  /** The question above it, whose instruction is not repeated. */
+  before?: PaperQuestion
+  onUse: () => void
+  state: ReturnType<typeof useAnswers>
+  busy: boolean
+  onRecord?: () => void
+  language: AppLanguage
+  c: TestCopy
+  children: ReactNode
+}) {
+  const answer = answers.get(question.id)
+  const { text } = parted(question)
+  const instruction = text.slice(0, text.indexOf('\n') + 1)
+  const isRepeated =
+    instruction && before && parted(before).text.startsWith(instruction)
+  return (
+    <section onFocus={onUse}>
+      <div className="mb-4 flex min-h-11 items-center justify-between gap-4 text-base">
+        <p className="font-semibold text-ink-soft">
+          {c.question(number)}
+          <span role="status" className="ml-3 text-success">
+            {isDone(answer) && !unsaved.has(question.id) && c.saved}
+          </span>
+        </p>
+        <Button
+          kind={answer?.later ? 'dangerFinal' : 'secondary'}
+          icon="flag"
+          aria-pressed={answer?.later ?? false}
+          onClick={() => change(question.id, { later: !answer?.later })}
+        >
+          {c.flag}
+        </Button>
+      </div>
+      <h2
+        id={`question-${question.id}`}
+        tabIndex={-1}
+        aria-label={text ? undefined : c.question(number)}
+        className="mb-6 scroll-mt-20 text-[1.3em] leading-snug font-semibold whitespace-pre-wrap outline-none"
+      >
+        {isRepeated ? text.slice(instruction.length) : text}
+      </h2>
+      {children}
+      {question.open ? (
+        <OpenAnswer
+          id={question.id}
+          open={question.open}
+          value={answer?.response ?? null}
+          onChange={(response) =>
+            change(
+              question.id,
+              { response },
+              response && 'typed' in response ? typingPause : 0,
+            )
+          }
+          disabled={busy}
+          onRecord={onRecord}
+          language={language}
+        />
+      ) : (
+        <Choices
+          name={question.id}
+          options={question.options}
+          chosen={optionOf(answer?.response ?? null)}
+          onChoose={(option_key) =>
+            change(question.id, { response: { option_key } })
+          }
+        />
+      )}
+    </section>
+  )
+}
+
 /** What stands in the way of the questions, with what helps. */
 export type Barrier = {
   icon: IconName
@@ -124,6 +217,7 @@ export function TestScreen({
   barrier,
   onQuestion,
   onEvent,
+  onRecord,
   onHandIn,
   c,
   locale,
@@ -136,6 +230,8 @@ export function TestScreen({
   barrier: Barrier | null
   onQuestion: (number: number) => void
   onEvent: (type: BrowserEventType) => void
+  /** Records the voice, in the speaking part of a whole set only. */
+  onRecord: () => void
   onHandIn: () => void
   c: TestCopy
   locale: string
@@ -152,15 +248,22 @@ export function TestScreen({
   )
   const [size, setSize] = useState(0)
   const [checking, setChecking] = useState(false)
-  const heading = useRef<HTMLHeadingElement>(null)
   const question = questions[at]!
-  const answer = answers.get(question.id)
-  const { passage, text } = parted(question.text)
+  // What a group shares is counted at its first question.
+  const together = question.group
+    ? questions.filter(({ group }) => group === question.group)
+    : [question]
+  const first = together[0]!
+  const plays = answers.get(first.id)?.plays ?? 0
+  const { passage } = parted(first)
   const language = languageOf(locale)
   useEffect(() => {
     onQuestion(at + 1)
-    heading.current?.focus()
-  }, [at, onQuestion])
+    const heading = document.getElementById(`question-${question.id}`)
+    // Somebody who already works on this question stays where they are.
+    if (!heading?.parentElement?.contains(document.activeElement))
+      heading?.focus()
+  }, [at, question.id, onQuestion])
   // Nothing of the app behind can be reached meanwhile.
   useEffect(() => {
     const app = document.getElementById('root')
@@ -178,8 +281,20 @@ export function TestScreen({
       questions={questions}
       answers={answers}
       current={current}
+      part={current !== null && question.group ? question.domain : null}
       onOpen={open}
       c={c}
+    />
+  )
+  const played = () => change(first.id, { plays: plays + 1 })
+  const listen = question.listen && (
+    <Listen
+      script={question.listen}
+      language={language}
+      left={Math.max(0, mostPlays(first) - plays)}
+      // The only play of a set counts when it was heard to the end, so a lost
+      // connection or camera does not cost a whole part.
+      {...(question.group ? { onEnd: played } : { onPlay: played })}
     />
   )
   return createPortal(
@@ -260,71 +375,36 @@ export function TestScreen({
               key={passage}
               className={`overflow-y-auto border-r border-line p-8 lg:p-10 ${focusRing}`}
             >
+              {first.figure && <Figure figure={first.figure} />}
               <Passage text={passage} hint={c.listenHint} />
             </div>
           )}
-          <div key={question.id} className="overflow-y-auto p-8 lg:p-10">
-            <div className="mx-auto max-w-2xl">
-              <div className="mb-4 flex min-h-11 items-center justify-between gap-4 text-base">
-                <p className="font-semibold text-ink-soft">
-                  {c.question(at + 1)}
-                  <span role="status" className="ml-3 text-success">
-                    {isDone(answer) &&
-                      !state.unsaved.has(question.id) &&
-                      c.saved}
-                  </span>
-                </p>
-                <Button
-                  kind={answer?.later ? 'dangerFinal' : 'secondary'}
-                  icon="flag"
-                  aria-pressed={answer?.later ?? false}
-                  onClick={() => change(question.id, { later: !answer?.later })}
+          <div
+            key={question.group ?? question.id}
+            className="overflow-y-auto p-8 lg:p-10"
+          >
+            <div className="mx-auto max-w-2xl space-y-12">
+              {question.group && question.listen && listen}
+              {together.map((item, index) => (
+                <Item
+                  key={item.id}
+                  question={item}
+                  before={together[index - 1]}
+                  onUse={() => setAt(questions.indexOf(item))}
+                  number={questions.indexOf(item) + 1}
+                  state={state}
+                  busy={busy}
+                  onRecord={
+                    item.group && item.domain === 'SPEAKING'
+                      ? onRecord
+                      : undefined
+                  }
+                  language={language}
+                  c={c}
                 >
-                  {c.flag}
-                </Button>
-              </div>
-              <h2
-                ref={heading}
-                tabIndex={-1}
-                className="mb-6 text-[1.3em] leading-snug font-semibold whitespace-pre-wrap outline-none"
-              >
-                {text}
-              </h2>
-              {question.listen && (
-                <Listen
-                  script={question.listen}
-                  language={language}
-                  left={Math.max(0, mostPlays - (answer?.plays ?? 0))}
-                  onPlay={() =>
-                    change(question.id, { plays: (answer?.plays ?? 0) + 1 })
-                  }
-                />
-              )}
-              {question.open ? (
-                <OpenAnswer
-                  id={question.id}
-                  open={question.open}
-                  value={answer?.response ?? null}
-                  onChange={(response) =>
-                    change(
-                      question.id,
-                      { response },
-                      response && 'typed' in response ? typingPause : 0,
-                    )
-                  }
-                  disabled={busy}
-                  language={language}
-                />
-              ) : (
-                <Choices
-                  name={question.id}
-                  options={question.options}
-                  chosen={optionOf(answer?.response ?? null)}
-                  onChoose={(option_key) =>
-                    change(question.id, { response: { option_key } })
-                  }
-                />
-              )}
+                  {!item.group && listen}
+                </Item>
+              ))}
             </div>
           </div>
         </main>
@@ -342,6 +422,26 @@ export function TestScreen({
           inert={barrier !== null}
           className="flex max-h-32 grow flex-wrap gap-1 overflow-y-auto p-1"
         >
+          {question.group && (
+            <ul className="flex w-full gap-1">
+              {[...new Set(questions.map(({ domain }) => domain))].map(
+                (domain) => (
+                  <li key={domain}>
+                    <button
+                      type="button"
+                      aria-current={domain === question.domain || undefined}
+                      onClick={() =>
+                        open(questions.findIndex((q) => q.domain === domain))
+                      }
+                      className={`rounded-lg px-3 py-1.5 text-sm font-semibold capitalize ${focusRing} ${domain === question.domain ? 'bg-brand-subtle text-action-hover' : 'text-ink-soft hover:bg-hover'}`}
+                    >
+                      {domain.toLowerCase()}
+                    </button>
+                  </li>
+                ),
+              )}
+            </ul>
+          )}
           {numbers(at)}
         </nav>
         <Button

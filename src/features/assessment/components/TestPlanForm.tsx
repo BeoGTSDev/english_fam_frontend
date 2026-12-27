@@ -151,7 +151,10 @@ export function TestPlanForm({
     />
   )
   const isComplete =
-    name.trim() && date && students.size > 0 && chosenSkills.size > 0
+    name.trim() &&
+    date &&
+    students.size > 0 &&
+    (kind === 'IELTS' || chosenSkills.size > 0)
   const save = () => {
     const opens = Date.parse(`${date}T${time}:00+07:00`)
     onSave({
@@ -162,7 +165,11 @@ export function TestPlanForm({
       rejoin_minutes: rejoin,
       form_rules: {
         kind,
-        counts: Object.fromEntries([...chosenSkills].map((s) => [s, each])),
+        counts: Object.fromEntries(
+          (kind === 'IELTS' ? Object.keys(skills) : [...chosenSkills]).map(
+            (s) => [s, each],
+          ),
+        ),
         easier: mixes[mix][0],
         harder: mixes[mix][1],
         per_topic: old?.per_topic ?? 2,
@@ -220,57 +227,75 @@ export function TestPlanForm({
         </DateField>
         <div className="grid gap-4 sm:grid-cols-3">
           {pick(p.entry, entry, [15, 30, 60, 120], p.after, setEntry)}
-          {pick(p.length, length, [45, 60, 75, 90, 120], p.minutes, setLength)}
+          {pick(
+            p.length,
+            length,
+            [45, 60, 75, 90, 120, 170],
+            p.minutes,
+            setLength,
+          )}
           {pick(p.rejoin, rejoin, [5, 10, 15, 30], p.within, setRejoin)}
         </div>
         <Segmented
           label={p.kind}
           value={kind}
-          options={(['GRADE', 'GENERAL'] as const).map((value) => ({
+          options={(['GRADE', 'GENERAL', 'IELTS'] as const).map((value) => ({
             value,
             text: p.kinds[value],
           }))}
           onChange={(value) => {
             setKind(value)
-            setEach(value === 'GENERAL' ? 12 : 8)
+            setEach(value === 'GRADE' ? 8 : 12)
+            // A whole set needs almost three hours.
+            setLength(value === 'IELTS' ? 170 : 75)
           }}
         />
-        <div className="grid gap-4 sm:grid-cols-2">
-          {pick(p.each, each, [4, 6, 8, 10, 12], String, setEach)}
-          <Segmented
-            label={p.mix}
-            value={mix}
-            options={(['easy', 'even', 'hard'] as const).map((value) => ({
-              value,
-              text: p.mixes[value],
-            }))}
-            onChange={setMix}
-          />
-        </div>
-        <fieldset>
-          <legend className="mb-1.5 text-sm font-semibold">{p.skills}</legend>
-          <div className="flex flex-wrap gap-x-5 gap-y-1">
-            {Object.entries(skills).map(([key, text]) => (
-              <label
-                key={key}
-                className="flex min-h-11 cursor-pointer items-center gap-2"
-              >
-                <input
-                  type="checkbox"
-                  className="tick"
-                  checked={chosenSkills.has(key)}
-                  onChange={(event) =>
-                    setSkills(toggle(chosenSkills, [key], event.target.checked))
-                  }
-                />
-                {text}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        {kind !== 'IELTS' && (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {pick(p.each, each, [4, 6, 8, 10, 12], String, setEach)}
+              <Segmented
+                label={p.mix}
+                value={mix}
+                options={(['easy', 'even', 'hard'] as const).map((value) => ({
+                  value,
+                  text: p.mixes[value],
+                }))}
+                onChange={setMix}
+              />
+            </div>
+            <fieldset>
+              <legend className="mb-1.5 text-sm font-semibold">
+                {p.skills}
+              </legend>
+              <div className="flex flex-wrap gap-x-5 gap-y-1">
+                {Object.entries(skills).map(([key, text]) => (
+                  <label
+                    key={key}
+                    className="flex min-h-11 cursor-pointer items-center gap-2"
+                  >
+                    <input
+                      type="checkbox"
+                      className="tick"
+                      checked={chosenSkills.has(key)}
+                      onChange={(event) =>
+                        setSkills(
+                          toggle(chosenSkills, [key], event.target.checked),
+                        )
+                      }
+                    />
+                    {text}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </>
+        )}
         <List>
           <CheckRow title={p.met} checked={skipMet} onChange={setSkipMet} />
-          <CheckRow title={p.long} checked={long} onChange={setLong} />
+          {kind !== 'IELTS' && (
+            <CheckRow title={p.long} checked={long} onChange={setLong} />
+          )}
         </List>
         <section className="space-y-3" aria-label={p.students}>
           <h4 className="font-bold">

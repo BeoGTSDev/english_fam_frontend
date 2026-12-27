@@ -5,7 +5,7 @@ import { createAssessmentApi } from '../api/assessment-api'
 import { createTestApi, type Paper } from '../api/test-api'
 import { useAnswers } from '../hooks/useAnswers'
 import { enterFullscreen, useFullscreen } from '../hooks/useFullscreen'
-import { useRecording } from '../hooks/useRecording'
+import { useRecording, useVoice } from '../hooks/useRecording'
 import type { useRoom } from '../hooks/useRoom'
 import type { SharedDevices } from '../hooks/useSharing'
 import { useTestEvents } from '../hooks/useTestEvents'
@@ -51,6 +51,11 @@ export function RunningTest({
   )
   useRecording(devices.camera, cameraBits, sendCamera)
   useRecording(devices.screen, screenBits, sendScreen)
+  const sendVoice = useCallback(
+    (piece: Blob) => api.record('VOICE', piece),
+    [api],
+  )
+  const { start: startVoice, stop: stopVoice } = useVoice(sendVoice)
 
   // An Admin may add time, so the end is told again and again.
   const { answer } = room
@@ -82,6 +87,7 @@ export function RunningTest({
       try {
         // In time, every answer has to arrive first.
         if (!(await flush()) && inTime) throw new Error('Not saved')
+        await stopVoice()
         await createAssessmentApi(request).finish(paper.session_id, key.current)
         onOver()
       } catch {
@@ -91,7 +97,7 @@ export function RunningTest({
         setBusy(false)
       }
     },
-    [c.error, flush, onOver, paper.session_id, request],
+    [c.error, flush, onOver, paper.session_id, request, stopVoice],
   )
   useEffect(() => {
     if (left === 0) void handIn(false)
@@ -104,8 +110,11 @@ export function RunningTest({
 
   const { atQuestion } = room
   const onQuestion = useCallback(
-    (number: number) => void (atQuestion.current = number),
-    [atQuestion],
+    (number: number) => {
+      atQuestion.current = number
+      if (paper.questions[number - 1]?.domain !== 'SPEAKING') void stopVoice()
+    },
+    [atQuestion, paper.questions, stopVoice],
   )
   const barrier: Barrier | null =
     answer?.state === 'OTHER_COMPUTER'
@@ -137,6 +146,10 @@ export function RunningTest({
                 action: { label: c.fullButton, onClick: enterFullscreen },
               }
             : null
+  const isHidden = barrier !== null
+  useEffect(() => {
+    if (isHidden) void stopVoice()
+  }, [isHidden, stopVoice])
   return (
     <TestScreen
       paper={paper}
@@ -147,6 +160,7 @@ export function RunningTest({
       barrier={barrier}
       onQuestion={onQuestion}
       onEvent={note}
+      onRecord={startVoice}
       onHandIn={() => void handIn(true)}
       c={c}
       locale={locale}
