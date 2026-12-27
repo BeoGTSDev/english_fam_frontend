@@ -1,9 +1,10 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { ApprovalProvider } from '../../shared/approvals'
+import { useNewVersion } from '../../shared/hooks/useNewVersion'
 import { languageOf } from '../../shared/i18n/language'
 import { Dialog } from '../../shared/ui/Dialog'
 import { Icon } from '../../shared/ui/Icon'
-import { Brand, focusRing, Loading } from '../../shared/ui/ui'
+import { Brand, Button, focusRing, Loading } from '../../shared/ui/ui'
 import type {
   AppRole,
   AppRouteDefinition,
@@ -21,6 +22,8 @@ const copy = {
     close: 'Close menu',
     skip: 'Skip to content',
     loading: 'Loading…',
+    newVersion: 'A new version is ready.',
+    reload: 'Reload',
     account: 'Account options',
     profile: 'View profile',
     signOut: 'Sign out',
@@ -36,6 +39,8 @@ const copy = {
     close: 'Đóng menu',
     skip: 'Đến nội dung',
     loading: 'Đang tải…',
+    newVersion: 'Đã có phiên bản mới.',
+    reload: 'Tải lại',
     account: 'Tùy chọn tài khoản',
     profile: 'Xem hồ sơ',
     signOut: 'Đăng xuất',
@@ -73,6 +78,8 @@ export function RoleLayout({
   const path = useHashPath()
   const { route, param } = resolveRoute(role, path)
   const [menuOpen, setMenuOpen] = useState(false)
+  // Never during a test, where a reload costs time.
+  const outdated = useNewVersion() && route.path !== '/placement'
   const main = useRef<HTMLElement>(null)
   const place = `${route.path}/${param}`
   const shown = useRef(place)
@@ -176,6 +183,17 @@ export function RoleLayout({
         aria-label={route.label[language]}
         className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 outline-none sm:px-8 sm:py-10"
       >
+        {outdated && (
+          <div
+            role="status"
+            className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl bg-brand-subtle px-4 py-2 font-medium"
+          >
+            {c.newVersion}
+            <Button kind="soft" onClick={() => window.location.reload()}>
+              {c.reload}
+            </Button>
+          </div>
+        )}
         {role === 'ADMIN' ? (
           <ApprovalProvider locale={locale}>{page}</ApprovalProvider>
         ) : (
