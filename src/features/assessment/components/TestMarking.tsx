@@ -139,7 +139,7 @@ function StudentWork({
         {form?.questions.map((question, index) => {
           const answer = given.get(question.version_id)
           const said =
-            answer?.words ??
+            answer?.words ||
             question.options.find((o) => o.key === answer?.option_key)?.text
           return (
             <li
@@ -157,7 +157,7 @@ function StudentWork({
               <p
                 className={`font-medium ${answer?.correct ? 'text-success' : said ? 'text-danger' : 'text-ink-soft'}`}
               >
-                {m.given}: {said ?? m.empty}
+                {m.given}: {said || m.empty}
               </p>
             </li>
           )
