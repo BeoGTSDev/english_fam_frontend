@@ -32,7 +32,7 @@ export async function readAll<T>(
   const items: T[] = []
   const join = path.includes('?') ? '&' : '?'
   let cursor: string | null = null
-  for (let page = 0; page < 20; page++) {
+  for (let page = 0; page < 200; page++) {
     const next: string = cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''
     const body = record(await get(`${path}${join}page_size=100${next}`))
     items.push(...list(body.data).map(parse))

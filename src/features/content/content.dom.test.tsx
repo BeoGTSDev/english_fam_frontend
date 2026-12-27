@@ -136,11 +136,9 @@ test('opens the placement test step by step', async () => {
     </ApprovalProvider>,
   )
   await screen.findByText('6/6')
-  await user.click(
-    screen.getByRole('button', { name: 'Open the placement test' }),
-  )
-  await user.click(screen.getByRole('button', { name: 'Yes, open it' }))
-  await screen.findByText('Open to students')
+  await user.click(screen.getByRole('button', { name: 'Allow test sessions' }))
+  await user.click(screen.getByRole('button', { name: 'Yes, allow it' }))
+  await screen.findByText('Ready for test sessions')
   expect(calls.filter((call) => call.path.startsWith('POST'))).toHaveLength(3)
 })
 
