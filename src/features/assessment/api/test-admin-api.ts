@@ -137,7 +137,8 @@ const marked = (value: unknown) => {
       return {
         version_id: text(a.version_id),
         option_key: nullable(a.option_key, text),
-        words: nullable(a.words, text),
+        // Empty words mean "I don't know".
+        words: nullable(a.words, String),
         correct: a.correct === null ? null : a.correct === true,
       }
     }),
@@ -150,7 +151,10 @@ const detail = (value: unknown) => {
     ...shared(r),
     form_rules: rules(r.form_rules),
     forms: list(r.forms).map(form),
-    students: list(r.students).map(marked),
+    // An erased account leaves an empty place in a published record.
+    students: list(r.students)
+      .filter((item) => record(item).erased !== true)
+      .map(marked),
     log: list(r.log).map((item) => {
       const l = record(item)
       return {
