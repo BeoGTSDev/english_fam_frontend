@@ -39,7 +39,7 @@ export function PlacementQuestionsPage({
   const q = c.questions
   const language = languageOf(locale)
   const api = useMemo(() => createContentApi(request), [request])
-  const [area, setArea] = useState<Area | 'ALL'>('ALL')
+  const [area, setArea] = useState<Area | 'ALL'>(areas[0])
   const [level, setLevel] = useState(0)
   const [waitingOnly, setWaitingOnly] = useState(true)
   const [length, setLength] = useState(screenful)

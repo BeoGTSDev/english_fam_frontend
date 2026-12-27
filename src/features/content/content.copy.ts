@@ -52,14 +52,14 @@ const en = {
   },
   placement: {
     title: 'Placement test',
-    closed: 'Not open yet',
-    open: 'Open to students',
-    hint: 'Every subject must be complete before you can open the test.',
-    action: 'Open the placement test',
+    closed: 'Not ready yet',
+    open: 'Ready for test sessions',
+    hint: 'Every skill needs enough approved questions first.',
+    action: 'Allow test sessions',
     confirm:
-      'Every student who has not taken the placement test can start it from now on. Open it?',
-    yes: 'Yes, open it',
-    done: 'The placement test is open.',
+      'Students then take the test only in a session you plan. Allow it?',
+    yes: 'Yes, allow it',
+    done: 'You can hold test sessions now.',
   },
   lessons: {
     title: 'Lessons',
@@ -150,14 +150,13 @@ const vi: ContentCopy = {
   },
   placement: {
     title: 'Bài đầu vào',
-    closed: 'Chưa mở',
-    open: 'Đang mở cho học sinh',
-    hint: 'Mọi phần phải đủ câu thì bạn mới mở được bài.',
-    action: 'Mở bài đầu vào',
-    confirm:
-      'Từ bây giờ mọi học sinh chưa làm bài đầu vào đều có thể bắt đầu. Bạn muốn mở chứ?',
-    yes: 'Đúng, mở bài',
-    done: 'Bài đầu vào đã mở.',
+    closed: 'Chưa sẵn sàng',
+    open: 'Sẵn sàng cho phiên kiểm tra',
+    hint: 'Mỗi kỹ năng cần đủ câu đã duyệt trước đã.',
+    action: 'Cho phép phiên kiểm tra',
+    confirm: 'Học sinh chỉ thi trong phiên bạn tạo. Cho phép chứ?',
+    yes: 'Đúng, cho phép',
+    done: 'Giờ bạn có thể tổ chức phiên kiểm tra.',
   },
   lessons: {
     title: 'Bài học',
