@@ -1,3 +1,4 @@
+import { languageOf } from '../../../shared/i18n/language'
 import { useCallback, useState } from 'react'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { AppError } from '../../../shared/errors/app-error'
@@ -15,6 +16,7 @@ import { createAssessmentApi } from '../api/assessment-api'
 import { createTestApi, type Paper } from '../api/test-api'
 import { assessmentCopy } from '../assessment.copy'
 import { SkillLevels } from '../components/AssessmentParts'
+import { MarkedTasks } from '../components/LongTasks'
 import { RunningTest } from '../components/RunningTest'
 import { TestWhen } from '../components/TestWhen'
 import { WaitingRoom } from '../components/WaitingRoom'
@@ -161,6 +163,7 @@ export function StudentAssessmentPage({
             {texts.states[result.status] ?? texts.states.other}
           </Alert>
           <SkillLevels result={result} c={texts} />
+          <MarkedTasks tasks={result.marked} language={languageOf(locale)} />
         </>
       ) : current.excused ? (
         <Card>{texts.excused}</Card>

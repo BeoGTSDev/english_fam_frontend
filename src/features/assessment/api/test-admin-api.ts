@@ -8,6 +8,12 @@ import {
   text,
 } from '../../../shared/api/parse'
 
+import {
+  givenMarks,
+  longTask,
+  type Marks,
+} from '../../../shared/question/answer'
+
 export type FormRules = {
   kind: 'GRADE' | 'GENERAL'
   counts: Record<string, number>
@@ -15,6 +21,8 @@ export type FormRules = {
   harder: number
   per_topic: number
   skip_met: boolean
+  /** One longer text and one longer talk, marked by the Admin. */
+  long: boolean
 }
 export type TestPlan = {
   name: string
@@ -29,6 +37,7 @@ export type Decision = 'verify' | 'invalidate' | 'authorize-retest'
 export type StudentAction =
   | { action: 'let-in' | 'end' }
   | { action: 'add-time'; minutes: number }
+  | ({ action: 'mark'; version_id: string } & Marks)
   | { action: 'decide'; decision: Decision; reason: string }
 
 const shared = (r: Record<string, unknown>) => ({
@@ -64,6 +73,7 @@ const rules = (value: unknown): FormRules => {
     harder: count(r.harder),
     per_topic: count(r.per_topic),
     skip_met: r.skip_met === true,
+    long: r.long === true,
   }
 }
 const question = (value: unknown) => {
@@ -79,6 +89,7 @@ const question = (value: unknown) => {
       return { key: text(o.option_key), text: text(o.text) }
     }),
     right: list(r.right).map(text),
+    task: r.task ? longTask(r.task) : null,
   }
 }
 export type FormQuestion = ReturnType<typeof question>
@@ -138,6 +149,7 @@ const marked = (value: unknown) => {
         version_id: text(a.version_id),
         option_key: nullable(a.option_key, text),
         words: nullable(a.words, text),
+        marks: a.marks ? givenMarks(a.marks) : null,
         correct: a.correct === null ? null : a.correct === true,
       }
     }),

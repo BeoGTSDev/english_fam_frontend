@@ -1,3 +1,4 @@
+import { givenMarks, guideOf } from '../../../shared/question/answer'
 import { schoolGrades } from '../../../shared/i18n/school-grade'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { AppError } from '../../../shared/errors/app-error'
@@ -72,6 +73,17 @@ function result(v: unknown): AssessmentResult {
     review_required: bool(r.review_required),
     timed_out: bool(r.timed_out),
     calculated_at: date(r.calculated_at),
+    marked: Array.isArray(r.marked_tasks)
+      ? r.marked_tasks.map((value) => {
+          const task = record(value)
+          return {
+            ...givenMarks(task),
+            text: str(task.text),
+            answer: str(task.answer),
+            guide: guideOf(task.guide),
+          }
+        })
+      : [],
     domains: r.domains.map((value) => {
       const d = record(value)
       if (!['HIGH', 'MEDIUM', 'LOW'].includes(String(d.confidence_status)))

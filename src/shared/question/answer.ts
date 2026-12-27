@@ -1,4 +1,4 @@
-import { invalid, list, record, text } from '../api/parse'
+import { count, invalid, list, record, text } from '../api/parse'
 
 /** A chosen option, what the browser heard, or what was typed. */
 export type GivenAnswer =
@@ -10,6 +10,43 @@ export type GivenAnswer =
 export type OpenPrompt =
   | { kind: 'speak'; words: string | null }
   | { kind: 'write'; exact: boolean }
+  /** A longer text or talk, which a person marks. */
+  | {
+      kind: 'long'
+      talk: boolean
+      prepare: number
+      seconds: number
+      least: number
+    }
+
+const both = (r: Record<string, unknown>, name = '') => ({
+  en: text(r[`${name}en`]),
+  vi: text(r[`${name}vi`]),
+})
+/** What an Admin gives for each part of the guide of a long task. */
+export type Marks = { points: number[]; comment: string }
+export const givenMarks = (value: unknown): Marks => {
+  const { points, comment } = record(value)
+  return { points: list(points).map(count), comment: String(comment ?? '') }
+}
+export const guideOf = (value: unknown) =>
+  list(value).map((item) => {
+    const r = record(item)
+    return {
+      name: both(r, 'criterion_'),
+      max: count(r.max),
+      marks: list(r.marks).map((mark) => {
+        const m = record(mark)
+        return { from: count(m.from), text: both(m) }
+      }),
+    }
+  })
+/** For Admins only: how a long task is marked. */
+export const longTask = (value: unknown) => {
+  const r = record(value)
+  return { guide: guideOf(r.guide), sample: text(r.sample) }
+}
+export type LongTask = ReturnType<typeof longTask>
 
 /** Reads an answer back from the server. */
 export const givenAnswer = (value: unknown): GivenAnswer => {
@@ -33,6 +70,16 @@ export const openPrompt = (
     const { exact } = record(prompt.write)
     return typeof exact === 'boolean' ? { kind: 'write', exact } : invalid()
   }
+  if (prompt.long !== undefined) {
+    const long = record(prompt.long)
+    return {
+      kind: 'long',
+      talk: long.kind === 'TALK',
+      prepare: count(long.prepare_seconds),
+      seconds: count(long.seconds),
+      least: count(long.min_words),
+    }
+  }
   return null
 }
 
@@ -40,6 +87,7 @@ export const openPrompt = (
 export const openAnswers = (
   prompt: Record<string, unknown>,
 ): string[] | null => {
+  if (prompt.long !== undefined) return [longTask(prompt.long).sample]
   const target = prompt.speak ?? prompt.write
   if (target === undefined) return null
   const { text: main, accept } = record(target)

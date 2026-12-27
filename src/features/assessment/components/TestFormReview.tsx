@@ -8,18 +8,23 @@ import type { TestAdminCopy } from '../test-admin.copy'
 export function QuestionText({
   question,
   answered = false,
+  hideSample = false,
   c,
 }: {
   question: FormQuestion
   /** The right answer was given, so it is not said twice. */
   answered?: boolean
+  /** The sample stands beside the marks. */
+  hideSample?: boolean
   c: TestAdminCopy
 }) {
-  const right = question.options.length
-    ? question.options
-        .filter((option) => question.right.includes(option.key))
-        .map((option) => option.text)
-    : question.right
+  const right = question.task
+    ? [question.task.sample]
+    : question.options.length
+      ? question.options
+          .filter((option) => question.right.includes(option.key))
+          .map((option) => option.text)
+      : question.right
   return (
     <div className="space-y-1">
       <p className="whitespace-pre-line">{question.text}</p>
@@ -31,9 +36,9 @@ export function QuestionText({
           {question.options.map((option) => option.text).join(' / ')}
         </p>
       )}
-      {!answered && (
+      {!answered && !hideSample && (
         <p className="font-medium text-success">
-          {c.form.right}: {right.join(' / ')}
+          {question.task ? c.form.sample : c.form.right}: {right.join(' / ')}
         </p>
       )}
     </div>

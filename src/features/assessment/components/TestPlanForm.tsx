@@ -99,6 +99,7 @@ export function TestPlanForm({
   )
   const [mix, setMix] = useState<Mix>(old ? mixOf(old) : 'even')
   const [skipMet, setSkipMet] = useState(old?.skip_met ?? true)
+  const [long, setLong] = useState(old?.long ?? true)
   const [students, setStudents] = useState(
     () => new Set(id && from ? from.students.map((s) => s.student_id) : []),
   )
@@ -166,6 +167,7 @@ export function TestPlanForm({
         harder: mixes[mix][1],
         per_topic: old?.per_topic ?? 2,
         skip_met: skipMet,
+        long,
       },
       student_ids: [...students],
     })
@@ -268,6 +270,7 @@ export function TestPlanForm({
         </fieldset>
         <List>
           <CheckRow title={p.met} checked={skipMet} onChange={setSkipMet} />
+          <CheckRow title={p.long} checked={long} onChange={setLong} />
         </List>
         <section className="space-y-3" aria-label={p.students}>
           <h4 className="font-bold">
