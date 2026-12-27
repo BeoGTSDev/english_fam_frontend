@@ -72,7 +72,7 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification('EnglishFam', {
-      body: 'Chuẩn bị học tiếng Anh nhé!',
+      body: 'Bạn có việc sắp tới, mở ra xem nhé!',
       icon: '/icons/icon-192.png',
       badge: '/icons/favicon-48.png',
       lang: 'vi',

@@ -92,24 +92,15 @@ export const guideSections = (role: Role): GuideSection[] =>
             {
               name: 'student-home',
               mark: [33, 366, 324, 44],
-              text: 'Ở trang chủ, tìm Làm bài đầu vào rồi bấm Bắt đầu.',
-            },
-            {
-              name: 'student-placement',
-              mark: [33, 596, 324, 44],
-              text: 'Thử âm thanh và micro, rồi bấm Bắt đầu làm bài.',
-            },
-            {
-              name: 'student-speak',
-              mark: [33, 227, 86, 44],
-              text: 'Câu cần nói: bấm Nói, rồi nói tiếng Anh.',
+              text: 'Đến giờ hẹn, mở Bài đầu vào ở trang chủ.',
             },
           ],
           steps: [
             'Đây là việc làm trước khi học. Bài giúp tìm điểm bắt đầu phù hợp, không có đậu hay rớt.',
-            'Bài có đủ bảy kỹ năng, nhiều nhất 45 câu trong 75 phút. Có câu cần nghe, nói hoặc gõ chữ.',
-            'Chọn chỗ yên tĩnh và có mạng ổn định. Đồng hồ vẫn chạy khi mất mạng.',
-            'Tự làm một mình, từng câu một. Trả lời thật giúp bài học vừa sức hơn.',
+            'Quản trị viên hẹn giờ. Bài làm trên máy tính có camera và micro.',
+            'Vào trước vài phút để thử loa, micro, camera và chia sẻ màn hình. Đủ cả bốn thì mới vào thi được.',
+            'Camera và màn hình được quay lại cho quản trị viên xem, và xóa khi có kết quả.',
+            'Làm câu nào trước cũng được, sửa được cho tới khi nộp. Rời bài quá lâu thì cần quản trị viên cho vào lại.',
           ],
         },
         {

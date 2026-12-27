@@ -118,8 +118,38 @@ const copy = {
       'Some questions are for speaking. The microphone only turns your voice into words. The app does not keep your voice.',
     sound:
       'Some questions are for listening. Turn the sound on and try it here first.',
-    fullscreen: 'Enter fullscreen',
-    retention: 'The test notes when you leave the page. It never films you.',
+    fullscreen: 'Back to full screen',
+    computer: 'Open this test on a computer',
+    computerText:
+      'The test shares your camera and screen, and a phone or tablet cannot do that. Everything else works here as usual.',
+    waiting: 'The test waits for you, but the clock keeps running.',
+    retention: 'The test also notes when you leave the page.',
+    share: {
+      notice:
+        'During the test the administrator sees your camera and your whole screen. Close everything private first. No sound is sent, and no picture is saved.',
+      begin: 'Share camera and screen',
+      on: 'Camera and screen are shared.',
+      screenOnly: 'The screen is shared. This computer has no camera.',
+      problem: {
+        blocked:
+          'Sharing did not start. Press the button again, choose the whole screen, and allow the camera. Close other apps that use the camera.',
+        part: 'Please choose the whole screen, not one window or tab.',
+      },
+    },
+    live: {
+      title: 'Taking the test now',
+      camera: 'Camera',
+      screen: 'Screen',
+      loading: 'Waiting for the picture…',
+      off: 'Not shared.',
+      since: (count: number) => `on this question for ${count} min`,
+      signs: (count: number) => `${count} warnings`,
+      chose: 'chose:',
+      doing: 'Now',
+      right: 'Right',
+      wrong: 'Wrong',
+      more: (left: number) => `Show ${left} earlier questions`,
+    },
   },
   vi: {
     title: 'Bài đầu vào',
@@ -231,8 +261,38 @@ const copy = {
     microphone:
       'Có một số câu cần nói. Micro chỉ để đổi giọng nói thành chữ, ứng dụng không lưu giọng của bạn.',
     sound: 'Có một số câu cần nghe. Hãy bật âm thanh và nghe thử ở đây trước.',
-    fullscreen: 'Mở toàn màn hình',
-    retention: 'Bài có ghi lại lúc bạn rời trang, nhưng không quay hình.',
+    fullscreen: 'Mở lại toàn màn hình',
+    computer: 'Hãy mở bài này trên máy tính',
+    computerText:
+      'Khi thi cần chia sẻ camera và màn hình, điện thoại và máy tính bảng không làm được. Các phần khác vẫn dùng bình thường ở đây.',
+    waiting: 'Bài đang chờ bạn, nhưng đồng hồ vẫn chạy.',
+    retention: 'Bài cũng ghi lại lúc bạn rời trang.',
+    share: {
+      notice:
+        'Khi thi, quản trị viên xem được camera và toàn bộ màn hình của bạn. Hãy đóng những thứ riêng tư trước. Không gửi âm thanh và không lưu hình.',
+      begin: 'Chia sẻ camera và màn hình',
+      on: 'Đang chia sẻ camera và màn hình.',
+      screenOnly: 'Đang chia sẻ màn hình. Máy này không có camera.',
+      problem: {
+        blocked:
+          'Chưa chia sẻ được. Hãy bấm lại, chọn toàn bộ màn hình rồi cho phép camera. Nhớ tắt ứng dụng khác đang dùng camera.',
+        part: 'Hãy chọn toàn bộ màn hình, không chọn một cửa sổ hay một thẻ.',
+      },
+    },
+    live: {
+      title: 'Đang làm bài',
+      camera: 'Camera',
+      screen: 'Màn hình',
+      loading: 'Đang chờ hình…',
+      off: 'Chưa chia sẻ.',
+      since: (count: number) => `ở câu này ${count} phút`,
+      signs: (count: number) => `${count} cảnh báo`,
+      chose: 'chọn:',
+      doing: 'Đang làm',
+      right: 'Đúng',
+      wrong: 'Sai',
+      more: (left: number) => `Xem ${left} câu trước`,
+    },
   },
 }
 export type AssessmentCopy = typeof copy.en

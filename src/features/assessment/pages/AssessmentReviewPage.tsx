@@ -21,7 +21,7 @@ import {
   hasLevel,
   SkillLevels,
 } from '../components/AssessmentParts'
-import { useAssessmentReviewController } from '../hooks/useAssessmentController'
+import { useAssessmentReviewController } from '../hooks/useReviewController'
 
 type Action = AssessmentReview['reviews'][number]['action']
 const more = `${buttonClass('soft')} cursor-pointer list-none [&::-webkit-details-marker]:hidden`

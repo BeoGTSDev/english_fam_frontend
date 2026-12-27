@@ -1,4 +1,6 @@
+export { PlannedTests } from './components/PlannedTests'
 export { AssessmentReviewPage } from './pages/AssessmentReviewPage'
 export { StudentAssessmentPage } from './pages/StudentAssessmentPage'
 export { createAssessmentApi } from './api/assessment-api'
 export type { CurrentAssessment } from './assessment.types'
+export { TestSessionsPage } from './pages/TestSessionsPage'

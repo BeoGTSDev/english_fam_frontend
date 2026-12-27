@@ -1,5 +1,4 @@
 import type { SchoolGrade } from '../../shared/i18n/school-grade'
-import type { OpenPrompt } from '../../shared/question/answer'
 export type AssessmentStatus =
   | 'CREATED'
   | 'ACTIVE'
@@ -15,20 +14,6 @@ export type CurrentAssessment = {
   status?: AssessmentStatus
   /** An Admin excused this Student from Placement. */
   excused?: boolean
-}
-export type AssessmentItem = {
-  session_id: string
-  exam_question_id: string
-  sequence_no: number
-  question_type: 'MULTIPLE_CHOICE'
-  prompt: {
-    text: string
-    listen: { text: string; rate: number } | null
-    open: OpenPrompt | null
-  }
-  options: { option_key: string; text: string; display_order: number }[]
-  expires_at: string
-  server_time: string
 }
 export type DomainResult = {
   domain: string
