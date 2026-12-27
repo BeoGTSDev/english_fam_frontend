@@ -160,7 +160,7 @@ function StudentWork({
         {questions.map(({ question, index }) => {
           const answer = given.get(question.version_id)
           const said =
-            answer?.words ??
+            answer?.words ||
             question.options.find((o) => o.key === answer?.option_key)?.text
           return (
             <li
@@ -179,7 +179,7 @@ function StudentWork({
               <p
                 className={`font-medium whitespace-pre-line ${answer?.correct ? 'text-success' : said && !question.task ? 'text-danger' : said ? '' : 'text-ink-soft'}`}
               >
-                {m.given}: {said ?? m.empty}
+                {m.given}: {said || m.empty}
               </p>
               {question.task && said && (
                 <MarkTask
