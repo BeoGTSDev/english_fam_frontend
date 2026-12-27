@@ -119,6 +119,7 @@ function Item({
   before,
   state: { answers, unsaved, change },
   busy,
+  onRecord,
   language,
   c,
   children,
@@ -129,6 +130,7 @@ function Item({
   before?: PaperQuestion
   state: ReturnType<typeof useAnswers>
   busy: boolean
+  onRecord?: () => void
   language: AppLanguage
   c: TestCopy
   children: ReactNode
@@ -178,6 +180,7 @@ function Item({
             )
           }
           disabled={busy}
+          onRecord={onRecord}
           language={language}
         />
       ) : (
@@ -212,6 +215,7 @@ export function TestScreen({
   barrier,
   onQuestion,
   onEvent,
+  onRecord,
   onHandIn,
   c,
   locale,
@@ -224,6 +228,8 @@ export function TestScreen({
   barrier: Barrier | null
   onQuestion: (number: number) => void
   onEvent: (type: BrowserEventType) => void
+  /** Records the voice, in the speaking part of a whole set only. */
+  onRecord: () => void
   onHandIn: () => void
   c: TestCopy
   locale: string
@@ -379,6 +385,11 @@ export function TestScreen({
                   number={questions.indexOf(item) + 1}
                   state={state}
                   busy={busy}
+                  onRecord={
+                    item.group && item.domain === 'SPEAKING'
+                      ? onRecord
+                      : undefined
+                  }
                   language={language}
                   c={c}
                 >

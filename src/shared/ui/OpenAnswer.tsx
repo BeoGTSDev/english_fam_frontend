@@ -28,6 +28,8 @@ const copy = {
     noticeTitle: 'Before you speak',
     notice:
       'The company that makes your browser (such as Google, Apple or Microsoft) turns your voice into text. EnglishFam never records or keeps your voice. Children: ask an adult first.',
+    recordNotice:
+      'Your voice is recorded in this part, so that the administrator can mark it. The recording is deleted when the results are out. The company that makes your browser also turns your voice into text. Children: ask an adult first.',
     agree: 'OK, use the microphone',
     missing:
       'This browser cannot check speaking. Open EnglishFam in Chrome or Edge, or in Safari on an iPhone or iPad.',
@@ -60,6 +62,8 @@ const copy = {
     noticeTitle: 'Trước khi nói',
     notice:
       'Hãng làm ra trình duyệt (như Google, Apple hoặc Microsoft) sẽ đổi giọng nói thành chữ. EnglishFam không ghi âm và không lưu giọng nói. Nếu còn nhỏ, bạn hỏi người lớn trước nhé.',
+    recordNotice:
+      'Phần này có ghi âm giọng nói để quản trị viên chấm. Bản ghi âm được xóa khi có kết quả. Hãng làm ra trình duyệt cũng đổi giọng nói thành chữ. Nếu còn nhỏ, bạn hỏi người lớn trước nhé.',
     agree: 'Đồng ý, dùng micro',
     missing:
       'Trình duyệt này chưa kiểm tra được phần nói. Hãy mở EnglishFam bằng Chrome hoặc Edge, hoặc Safari trên iPhone, iPad.',
@@ -76,10 +80,13 @@ type Props = {
   onChange: (value: GivenAnswer | null) => void
   disabled: boolean
   language: AppLanguage
+  /** Starts to record the voice; without it the voice is never kept. */
+  onRecord?: () => void
 }
 
-// Asked once after each page load, before the microphone is used.
-let agreed = false
+// Asked once after each page load, before the microphone is used, and again
+// before the voice is recorded.
+const agreed = { use: false, record: false }
 
 const linkButton = `-ml-2 min-h-11 rounded-lg px-2 font-medium text-action underline-offset-4 hover:underline disabled:text-ink-soft ${focusRing}`
 
@@ -90,12 +97,14 @@ function Spoken({
   onChange,
   disabled,
   language,
+  onRecord,
 }: Props & {
   words: string | null
   /** Each time adds to a longer talk instead of taking its place. */
   adding?: boolean
 }) {
   const c = copy[language]
+  const consent = onRecord ? 'record' : 'use'
   const [state, setState] = useState<
     'idle' | 'notice' | 'listening' | RecognitionProblem
   >('idle')
@@ -111,6 +120,7 @@ function Spoken({
 
   const listen = () => {
     stopSpeaking()
+    onRecord?.()
     if (!adding) onChange(null)
     setState('listening')
     session.current = recognise({
@@ -140,11 +150,13 @@ function Spoken({
       ) : state === 'notice' ? (
         <div className="space-y-3 rounded-xl border border-line p-4">
           <p className="font-semibold">{c.noticeTitle}</p>
-          <p className="text-ink-soft">{c.notice}</p>
+          <p className="text-ink-soft">
+            {onRecord ? c.recordNotice : c.notice}
+          </p>
           <Button
             type="button"
             onClick={() => {
-              agreed = true
+              agreed[consent] = true
               listen()
             }}
           >
@@ -164,7 +176,7 @@ function Spoken({
           type="button"
           kind="tinted"
           icon="mic"
-          onClick={() => (agreed ? listen() : setState('notice'))}
+          onClick={() => (agreed[consent] ? listen() : setState('notice'))}
         >
           {!heard ? c.start : adding ? c.more : c.again}
         </Button>

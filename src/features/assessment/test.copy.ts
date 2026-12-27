@@ -18,10 +18,10 @@ const copy = {
     listening: 'Listening…',
     ready: 'Ready',
     notice:
-      'Your camera and screen are recorded for the administrator, and deleted when the results are out. Please close everything private first.',
+      'Your camera and screen are recorded for the administrator, and deleted when the results are out. In a test of the IELTS kind, your voice in the Speaking part is recorded too. Please close everything private first.',
     second: 'You have a second screen. Please switch it off for the test.',
     parents:
-      'On a computer with a camera. Camera and screen are recorded for the administrator and deleted once the result is out.',
+      'On a computer with a camera. Camera and screen are recorded for the administrator and deleted once the result is out. In a test of the IELTS kind, the voice in the Speaking part is recorded too.',
     enter: 'Start the test',
     back: 'Back to the test',
     opens: (time: string) => `Opens at ${time}`,
@@ -102,10 +102,10 @@ const copy = {
     listening: 'Đang nghe…',
     ready: 'Xong',
     notice:
-      'Camera và màn hình được quay lại cho quản trị viên xem, và xóa khi có kết quả. Bạn nhớ đóng những gì riêng tư trước nhé.',
+      'Camera và màn hình được quay lại cho quản trị viên xem, và xóa khi có kết quả. Bài kiểu IELTS còn ghi âm giọng nói ở phần Speaking. Bạn nhớ đóng những gì riêng tư trước nhé.',
     second: 'Máy đang có màn hình thứ hai. Bạn tắt đi trong lúc thi nhé.',
     parents:
-      'Cần máy tính có camera. Camera và màn hình được quay lại cho quản trị viên xem, và xóa khi có kết quả.',
+      'Cần máy tính có camera. Camera và màn hình được quay lại cho quản trị viên xem, và xóa khi có kết quả. Bài kiểu IELTS còn ghi âm giọng nói ở phần Speaking.',
     enter: 'Vào thi',
     back: 'Vào thi tiếp',
     opens: (time: string) => `Mở lúc ${time}`,

@@ -129,8 +129,8 @@ export function createTestApi(
         }),
       }
     },
-    /** Sends one minute of video straight to the private storage. */
-    record: async (kind: 'CAMERA' | 'SCREEN', piece: Blob) => {
+    /** Sends one minute of video or voice straight to the private storage. */
+    record: async (kind: 'CAMERA' | 'SCREEN' | 'VOICE', piece: Blob) => {
       const type = piece.type.split(';')[0]!
       const { url } = await send('/recordings', {
         kind,

@@ -88,7 +88,7 @@ function StudentVideos({
         className="aspect-video w-full rounded-xl bg-hover"
         controls
         autoPlay
-        muted
+        muted={video.kind !== 'VOICE'}
         onEnded={() => {
           // Goes on with the next minute of the same camera or screen.
           const next = videos.findIndex(
@@ -106,7 +106,11 @@ function StudentVideos({
             className={buttonClass(index === at ? 'primary' : 'soft')}
             onClick={() => setAt(index)}
           >
-            {item.kind === 'CAMERA' ? c.live.camera : c.live.screen}{' '}
+            {item.kind === 'CAMERA'
+              ? c.live.camera
+              : item.kind === 'VOICE'
+                ? m.voice
+                : c.live.screen}{' '}
             {timeOf(item.recorded_at, locale)}
           </button>
         ))}
