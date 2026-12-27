@@ -117,6 +117,7 @@ function Item({
   question,
   number,
   before,
+  onUse,
   state: { answers, unsaved, change },
   busy,
   onRecord,
@@ -128,6 +129,7 @@ function Item({
   number: number
   /** The question above it, whose instruction is not repeated. */
   before?: PaperQuestion
+  onUse: () => void
   state: ReturnType<typeof useAnswers>
   busy: boolean
   onRecord?: () => void
@@ -141,7 +143,7 @@ function Item({
   const isRepeated =
     instruction && before && parted(before).text.startsWith(instruction)
   return (
-    <section>
+    <section onFocus={onUse}>
       <div className="mb-4 flex min-h-11 items-center justify-between gap-4 text-base">
         <p className="font-semibold text-ink-soft">
           {c.question(number)}
@@ -257,7 +259,10 @@ export function TestScreen({
   const language = languageOf(locale)
   useEffect(() => {
     onQuestion(at + 1)
-    document.getElementById(`question-${question.id}`)?.focus()
+    const heading = document.getElementById(`question-${question.id}`)
+    // Somebody who already works on this question stays where they are.
+    if (!heading?.parentElement?.contains(document.activeElement))
+      heading?.focus()
   }, [at, question.id, onQuestion])
   // Nothing of the app behind can be reached meanwhile.
   useEffect(() => {
@@ -281,12 +286,15 @@ export function TestScreen({
       c={c}
     />
   )
+  const played = () => change(first.id, { plays: plays + 1 })
   const listen = question.listen && (
     <Listen
       script={question.listen}
       language={language}
       left={Math.max(0, mostPlays(first) - plays)}
-      onPlay={() => change(first.id, { plays: plays + 1 })}
+      // The only play of a set counts when it was heard to the end, so a lost
+      // connection or camera does not cost a whole part.
+      {...(question.group ? { onEnd: played } : { onPlay: played })}
     />
   )
   return createPortal(
@@ -382,6 +390,7 @@ export function TestScreen({
                   key={item.id}
                   question={item}
                   before={together[index - 1]}
+                  onUse={() => setAt(questions.indexOf(item))}
                   number={questions.indexOf(item) + 1}
                   state={state}
                   busy={busy}

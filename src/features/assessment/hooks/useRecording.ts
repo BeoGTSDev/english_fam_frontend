@@ -57,7 +57,10 @@ export function useRecording(
 /** Records the voice from `start` until `stop`, which waits for the last piece. */
 export function useVoice(send: (piece: Blob) => Promise<void>) {
   const [stream, setStream] = useState<MediaStream | null>(null)
-  const wanted = useRef(false)
+  // Every start and stop takes a new number, so a late answer to an old
+  // request never leaves a microphone open.
+  const turn = useRef(0)
+  const isOn = useRef(false)
   const current = useRef<MediaStream | null>(null)
   const sending = useRef<Promise<void>>(Promise.resolve())
   const keep = useCallback(
@@ -65,33 +68,39 @@ export function useVoice(send: (piece: Blob) => Promise<void>) {
     [send],
   )
   useRecording(stream, voiceBits, keep)
-  const start = useCallback(() => {
-    if (wanted.current) return
-    wanted.current = true
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(
-      (next) => {
-        if (!wanted.current) {
-          for (const track of next.getTracks()) track.stop()
-          return
-        }
-        current.current = next
-        setStream(next)
-      },
-      // The words are still written down; the next press tries again.
-      () => void (wanted.current = false),
-    )
-  }, [])
   const stop = useCallback(async () => {
-    wanted.current = false
+    turn.current += 1
+    isOn.current = false
     const old = current.current
     if (!old) return
     current.current = null
     // The recorder hands over its last piece as soon as the sound ends.
     for (const track of old.getTracks()) track.stop()
     await wait(300)
-    setStream(null)
+    setStream((now) => (now === old ? null : now))
     await Promise.race([sending.current, wait(5000)])
   }, [])
+  const start = useCallback(() => {
+    if (isOn.current) return
+    isOn.current = true
+    const mine = (turn.current += 1)
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(
+      (next) => {
+        if (mine !== turn.current) {
+          for (const track of next.getTracks()) track.stop()
+          return
+        }
+        // Pulled out: the next press opens it again.
+        next.getAudioTracks()[0]?.addEventListener('ended', () => void stop())
+        current.current = next
+        setStream(next)
+      },
+      // The words are still written down; the next press tries again.
+      () => {
+        if (mine === turn.current) isOn.current = false
+      },
+    )
+  }, [stop])
   useEffect(() => () => void stop(), [stop])
   return { start, stop }
 }

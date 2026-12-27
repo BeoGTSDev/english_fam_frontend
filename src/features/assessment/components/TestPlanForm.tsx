@@ -151,7 +151,10 @@ export function TestPlanForm({
     />
   )
   const isComplete =
-    name.trim() && date && students.size > 0 && chosenSkills.size > 0
+    name.trim() &&
+    date &&
+    students.size > 0 &&
+    (kind === 'IELTS' || chosenSkills.size > 0)
   const save = () => {
     const opens = Date.parse(`${date}T${time}:00+07:00`)
     onSave({
@@ -162,7 +165,11 @@ export function TestPlanForm({
       rejoin_minutes: rejoin,
       form_rules: {
         kind,
-        counts: Object.fromEntries([...chosenSkills].map((s) => [s, each])),
+        counts: Object.fromEntries(
+          (kind === 'IELTS' ? Object.keys(skills) : [...chosenSkills]).map(
+            (s) => [s, each],
+          ),
+        ),
         easier: mixes[mix][0],
         harder: mixes[mix][1],
         per_topic: old?.per_topic ?? 2,

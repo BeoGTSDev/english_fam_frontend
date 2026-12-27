@@ -11,15 +11,20 @@ const isEnglish = (voice: SpeechSynthesisVoice) => /^en\b/i.test(voice.lang)
 export const canSpeak = () => engine() !== null
 export const stopSpeaking = () => engine()?.cancel()
 
-/** "A:" and "B:" at the start of a line name two speakers and are not read out. */
+/** "A:" to "D:" at the start of a line name the speakers and are not read out. */
 export function speechLines(text: string) {
   return text
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean)
     .map((line) => {
-      const part = /^([AB]):\s*(.+)$/.exec(line)
-      return { second: part?.[1] === 'B', text: part?.[2] ?? line }
+      const part = /^([A-D]):\s*(.+)$/.exec(line)
+      return {
+        second: part?.[1] === 'B',
+        // Rare in a script; a lower pitch tells them from the first speaker.
+        third: part?.[1] === 'C' || part?.[1] === 'D',
+        text: part?.[2] ?? line,
+      }
     })
 }
 
@@ -29,7 +34,7 @@ export function speechLines(text: string) {
  */
 export function speak(
   { text, rate }: Script,
-  events: { onEnd?: () => void; onError?: () => void } = {},
+  events: { onEnd?: (finished: boolean) => void; onError?: () => void } = {},
 ) {
   const synth = engine()
   if (!synth) return events.onError?.()
@@ -49,10 +54,11 @@ export function speak(
     speech.rate = rate
     // With one voice on the device, a different pitch tells the speakers apart.
     if (line.second && !other) speech.pitch = 1.4
-    if (index === lines.length - 1) speech.onend = () => events.onEnd?.()
+    if (line.third) speech.pitch = 0.6
+    if (index === lines.length - 1) speech.onend = () => events.onEnd?.(true)
     speech.onerror = (event) => {
       if (event.error === 'canceled' || event.error === 'interrupted')
-        events.onEnd?.()
+        events.onEnd?.(false)
       else events.onError?.()
     }
     synth.speak(speech)
