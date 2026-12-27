@@ -24,7 +24,7 @@ const copy = {
     words: (n: number, least: number) =>
       least ? `${n} of at least ${least} words` : `${n} words`,
     talk: (prepare: number, seconds: number) =>
-      `Think for ${prepare} seconds, then talk for about ${seconds} seconds. You can speak sentence by sentence.`,
+      `${prepare ? `Think for ${prepare} seconds, then talk` : 'Talk'} for about ${seconds} seconds. You can speak sentence by sentence.`,
     noticeTitle: 'Before you speak',
     notice:
       'The company that makes your browser (such as Google, Apple or Microsoft) turns your voice into text. EnglishFam never records or keeps your voice. Children: ask an adult first.',
@@ -56,7 +56,7 @@ const copy = {
     words: (n: number, least: number) =>
       least ? `${n} từ, cần ít nhất ${least} từ` : `${n} từ`,
     talk: (prepare: number, seconds: number) =>
-      `Nghĩ ${prepare} giây, rồi nói khoảng ${seconds} giây. Bạn có thể nói từng câu một.`,
+      `${prepare ? `Nghĩ ${prepare} giây, rồi nói` : 'Nói'} khoảng ${seconds} giây. Bạn có thể nói từng câu một.`,
     noticeTitle: 'Trước khi nói',
     notice:
       'Hãng làm ra trình duyệt (như Google, Apple hoặc Microsoft) sẽ đổi giọng nói thành chữ. EnglishFam không ghi âm và không lưu giọng nói. Nếu còn nhỏ, bạn hỏi người lớn trước nhé.',

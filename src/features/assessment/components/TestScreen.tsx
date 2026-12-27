@@ -42,16 +42,20 @@ function Numbers({
   questions,
   answers,
   current,
+  part,
   onOpen,
   c,
 }: {
   questions: PaperQuestion[]
   answers: ReadonlyMap<string, PaperAnswer>
   current: number | null
+  /** Only the questions of this part. */
+  part?: string | null
   onOpen: (index: number) => void
   c: TestCopy
 }) {
-  return questions.map(({ id }, index) => {
+  return questions.map(({ id, domain }, index) => {
+    if (part && domain !== part) return null
     const answer = answers.get(id)
     const [done, flagged] = [isDone(answer), answer?.later]
     return (
@@ -112,6 +116,7 @@ function Passage({ text, hint }: { text: string; hint: string }) {
 function Item({
   question,
   number,
+  before,
   state: { answers, unsaved, change },
   busy,
   language,
@@ -120,6 +125,8 @@ function Item({
 }: {
   question: PaperQuestion
   number: number
+  /** The question above it, whose instruction is not repeated. */
+  before?: PaperQuestion
   state: ReturnType<typeof useAnswers>
   busy: boolean
   language: AppLanguage
@@ -127,6 +134,10 @@ function Item({
   children: ReactNode
 }) {
   const answer = answers.get(question.id)
+  const { text } = parted(question)
+  const instruction = text.slice(0, text.indexOf('\n') + 1)
+  const isRepeated =
+    instruction && before && parted(before).text.startsWith(instruction)
   return (
     <section>
       <div className="mb-4 flex min-h-11 items-center justify-between gap-4 text-base">
@@ -148,9 +159,10 @@ function Item({
       <h2
         id={`question-${question.id}`}
         tabIndex={-1}
+        aria-label={text ? undefined : c.question(number)}
         className="mb-6 scroll-mt-20 text-[1.3em] leading-snug font-semibold whitespace-pre-wrap outline-none"
       >
-        {parted(question).text}
+        {isRepeated ? text.slice(instruction.length) : text}
       </h2>
       {children}
       {question.open ? (
@@ -258,6 +270,7 @@ export function TestScreen({
       questions={questions}
       answers={answers}
       current={current}
+      part={current !== null && question.group ? question.domain : null}
       onOpen={open}
       c={c}
     />
@@ -358,10 +371,11 @@ export function TestScreen({
           >
             <div className="mx-auto max-w-2xl space-y-12">
               {question.group && question.listen && listen}
-              {together.map((item) => (
+              {together.map((item, index) => (
                 <Item
                   key={item.id}
                   question={item}
+                  before={together[index - 1]}
                   number={questions.indexOf(item) + 1}
                   state={state}
                   busy={busy}
@@ -388,6 +402,26 @@ export function TestScreen({
           inert={barrier !== null}
           className="flex max-h-32 grow flex-wrap gap-1 overflow-y-auto p-1"
         >
+          {question.group && (
+            <ul className="flex w-full gap-1">
+              {[...new Set(questions.map(({ domain }) => domain))].map(
+                (domain) => (
+                  <li key={domain}>
+                    <button
+                      type="button"
+                      aria-current={domain === question.domain || undefined}
+                      onClick={() =>
+                        open(questions.findIndex((q) => q.domain === domain))
+                      }
+                      className={`rounded-lg px-3 py-1.5 text-sm font-semibold capitalize ${focusRing} ${domain === question.domain ? 'bg-brand-subtle text-action-hover' : 'text-ink-soft hover:bg-hover'}`}
+                    >
+                      {domain.toLowerCase()}
+                    </button>
+                  </li>
+                ),
+              )}
+            </ul>
+          )}
           {numbers(at)}
         </nav>
         <Button

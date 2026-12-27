@@ -43,7 +43,7 @@ export const scaleOf = (values: number[]) => {
   const power = 10 ** Math.floor(Math.log10(rough))
   const step = [1, 2, 5, 10].map((n) => n * power).find((n) => n >= rough)!
   const from = Math.floor(Math.min(...values, 0) / step)
-  const to = Math.ceil(Math.max(...values, 0) / step)
+  const to = Math.max(from + 1, Math.ceil(Math.max(...values, 0) / step))
   return Array.from({ length: to - from + 1 }, (_, i) =>
     Number(((from + i) * step).toPrecision(12)),
   )
@@ -173,7 +173,7 @@ function Pie({ name, values, unit }: Chart['series'][0] & { unit: string }) {
 
 /** Shown in English, like the question it belongs to. */
 export function Figure({ figure }: { figure: FigureData }) {
-  if ('rows' in figure) {
+  if (figure.rows) {
     const [head = [], ...rows] = figure.rows
     return (
       <div className="mb-6 overflow-x-auto text-base" lang="en">
