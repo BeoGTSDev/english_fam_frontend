@@ -43,7 +43,7 @@ const signIn = (role: Role): GuideSection => ({
     'Muốn mở như một ứng dụng: trên iPhone, bấm Chia sẻ rồi chọn Thêm vào MH chính. Trên Android, bấm dấu ba chấm của Chrome rồi chọn Thêm vào màn hình chính.',
     role === 'STUDENT'
       ? 'Trên máy của mình, bạn đánh dấu Giữ đăng nhập 30 ngày để không phải nhập lại mật khẩu mỗi lần mở. Trên máy dùng chung thì đừng đánh dấu.'
-      : 'Mỗi lần mở lại hoặc tải lại trang, bạn cần đăng nhập lại để giữ an toàn cho tài khoản.',
+      : 'Khi đóng trang rồi mở lại, hoặc sau 30 phút, bạn cần đăng nhập lại để giữ an toàn cho tài khoản.',
   ],
 })
 const changePassword = (role: Role): GuideSection => {

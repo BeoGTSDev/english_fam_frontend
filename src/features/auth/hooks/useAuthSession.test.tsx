@@ -22,6 +22,7 @@ const api = () => ({
 afterEach(() => {
   cleanup()
   localStorage.clear()
+  sessionStorage.clear()
   vi.useRealTimers()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
@@ -124,7 +125,8 @@ describe('in-memory backend session lifecycle', () => {
     })
     expect(result.current.profile).toEqual(profile)
     expect(backend.profile).toHaveBeenCalledWith('private-token')
-    expect(storage).not.toHaveBeenCalled()
+    expect(JSON.stringify(storage.mock.calls)).not.toContain('secret')
+    expect(localStorage).toHaveLength(0)
     await act(async () => {
       await result.current.signOut()
     })
@@ -213,7 +215,7 @@ describe('in-memory backend session lifecycle', () => {
   )
 })
 
-describe('a Student who stays signed in', () => {
+describe('a session that is still open', () => {
   const month = 30 * 24 * 60 * 60 * 1000
   const token = 'a'.repeat(64)
   const keeping = (role: 'STUDENT' | 'GUARDIAN' = 'STUDENT') => ({
@@ -250,7 +252,19 @@ describe('a Student who stays signed in', () => {
     expect(localStorage).toHaveLength(0)
     expect((await reopen(backend)).result.current.profile).toBeNull()
   })
-  it('keeps nothing for a parent, or without the wish', async () => {
+  it.each([
+    ['a parent', 'GUARDIAN', true],
+    ['a Student without the wish', 'STUDENT', false],
+  ] as const)('lives through a reload for %s', async (_, role, keep) => {
+    const backend = keeping(role)
+    await signIn(backend, keep)
+    const { result } = await reopen(backend)
+    expect(result.current.profile?.role).toBe(role)
+    expect(backend.login).toHaveBeenCalledOnce()
+    await act(async () => result.current.signOut())
+    expect(sessionStorage).toHaveLength(0)
+  })
+  it('keeps nothing on the device for a parent, or without the wish', async () => {
     await signIn(keeping('GUARDIAN'))
     expect(localStorage).toHaveLength(0)
     await signIn(keeping(), false)

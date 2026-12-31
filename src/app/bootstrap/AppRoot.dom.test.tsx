@@ -8,6 +8,7 @@ beforeEach(() => localStorage.setItem('englishfam.login-language.v1', 'en'))
 afterEach(() => {
   cleanup()
   localStorage.clear()
+  sessionStorage.clear()
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
 })
