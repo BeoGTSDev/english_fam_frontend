@@ -36,8 +36,8 @@
   --color-on-action: #ffffff;
   --color-surface: #ffffff;
   --color-raised: #ffffff;
-  --color-hover: color-mix(in srgb, var(--ink) 5%, var(--color-surface));
-  --color-track: color-mix(in srgb, var(--ink) 13%, var(--color-surface));
+  --color-hover: color-mix(in srgb, var(--ink) 4%, var(--band));
+  --color-track: color-mix(in srgb, var(--ink) 9%, var(--band));
   --color-success-soft: #ecfaf0;
   --color-warning-soft: #fff6df;
   --color-danger-soft: #fef0ee;
@@ -73,6 +73,7 @@
   font-family: var(--font-sans);
   color: var(--color-ink);
   background: var(--color-canvas);
+  text-wrap: pretty;
   scrollbar-color: var(--color-line) transparent;
   font-synthesis: none;
   text-rendering: optimizeLegibility;

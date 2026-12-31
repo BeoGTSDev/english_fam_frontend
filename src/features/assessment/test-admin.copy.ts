@@ -215,7 +215,7 @@ const copy = {
       published: 'Đã công bố',
       cancelled: 'Đã hủy',
     },
-    people: (n: number) => `${n} học sinh`,
+    people: (n: number) => `${n}\u00a0học sinh`,
     more: 'Thao tác khác',
     moreItems: (n: number) => `Xem thêm ${n}`,
     edit: 'Sửa',

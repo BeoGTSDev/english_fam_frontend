@@ -44,7 +44,7 @@ export function Welcome({
   children?: ReactNode
 }) {
   return (
-    <div className="sky rounded-3xl px-5 pt-4 pb-24 sm:px-8 sm:pt-5">
+    <div className="sky rounded-3xl border border-line-soft px-5 pt-4 pb-24 sm:px-8 sm:pt-5">
       <div className="flex items-start justify-between gap-4">
         <h2 className="min-w-0 text-xl font-bold break-words sm:text-3xl">
           {hello}, <span className="inline-block">{name}!</span>

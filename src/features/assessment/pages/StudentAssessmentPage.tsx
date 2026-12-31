@@ -130,7 +130,12 @@ export function StudentAssessmentPage({
       </div>
     )
   if (failed)
-    return <LoadFailed message={c.error} retry={c.retry} onRetry={reload} />
+    return (
+      <div className="space-y-5">
+        <PageHeader title={c.title} />
+        <LoadFailed message={c.error} retry={c.retry} onRetry={reload} />
+      </div>
+    )
   if (!value) return <Loading label={c.working} />
   const { result, current } = value
   if (test && onComputer() && near)
