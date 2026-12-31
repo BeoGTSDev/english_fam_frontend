@@ -13,6 +13,8 @@ export interface MoreAction {
   onSelect?: () => void
 }
 
+const listWidth = 240
+
 /** A three-dot button with a short list of actions. */
 export function MoreMenu({
   label,
@@ -24,7 +26,8 @@ export function MoreMenu({
   above?: boolean
 }) {
   const [open, setOpen] = useState(false)
-  const [toRight, setToRight] = useState(false)
+  /** Negative where the list would leave the screen on the left. */
+  const [end, setEnd] = useState(0)
   const box = useRef<HTMLDivElement>(null)
   const list = useId()
   useEffect(() => {
@@ -57,8 +60,8 @@ export function MoreMenu({
         aria-controls={open ? list : undefined}
         className={`grid size-11 place-items-center rounded-xl text-ink-soft hover:bg-hover hover:text-ink ${focusRing}`}
         onClick={(event) => {
-          // Near the left edge of the screen the list opens to the right.
-          setToRight(event.currentTarget.getBoundingClientRect().right < 256)
+          const { right } = event.currentTarget.getBoundingClientRect()
+          setEnd(Math.min(0, right - listWidth - 8))
           setOpen(!open)
         }}
       >
@@ -67,8 +70,9 @@ export function MoreMenu({
       {open && (
         <ul
           id={list}
+          style={{ right: end, width: listWidth }}
           aria-label={label}
-          className={`absolute ${toRight ? 'left-0' : 'right-0'} z-10 w-60 rounded-xl border border-line-soft bg-surface p-1.5 shadow-panel ${above ? 'bottom-full mb-2' : 'top-full mt-1'}`}
+          className={`absolute z-10 rounded-xl border border-line-soft bg-surface p-1.5 shadow-panel ${above ? 'bottom-full mb-2' : 'top-full mt-1'}`}
         >
           {actions.map((action) => {
             const shared = {

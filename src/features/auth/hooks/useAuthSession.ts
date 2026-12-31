@@ -22,7 +22,7 @@ const refused = (error: unknown) =>
 export function useAuthSession(api = authApi) {
   const [profile, setProfile] = useState<SessionProfile | null>(null)
   const [notice, setNotice] = useState<SessionNoticeCode | null>(null)
-  /** A Student who stays signed in is being let in again. */
+  /** Somebody who is still signed in is being let in again. */
   const [opening, setOpening] = useState<'waiting' | 'failed' | null>(() =>
     keptSession.read() ? 'waiting' : null,
   )
@@ -70,7 +70,7 @@ export function useAuthSession(api = authApi) {
         return { ok: false, reason: 'unavailable' }
       }
       session.current = issued
-      if (keep && verified.role === 'STUDENT') keptSession.write(issued)
+      keptSession.write(issued, Boolean(keep) && verified.role === 'STUDENT')
       setProfile(verified)
       setNotice(null)
       return { ok: true }
