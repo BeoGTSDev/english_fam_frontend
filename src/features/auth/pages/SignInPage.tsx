@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import type { SignInHandler } from '../auth.types'
 import {
   SessionNotice,
@@ -15,6 +16,14 @@ export function SignInPage({
   notice?: SessionNoticeCode | null
 }) {
   const { language, choose } = useLoginLanguage()
+  // Going back from here returns to the public page, which main.ts opens.
+  useEffect(() => {
+    const leave = () => {
+      if (!window.location.hash) window.location.reload()
+    }
+    window.addEventListener('hashchange', leave)
+    return () => window.removeEventListener('hashchange', leave)
+  }, [])
   const other = language === 'vi' ? 'en' : 'vi'
   return (
     <>

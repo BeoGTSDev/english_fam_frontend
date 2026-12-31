@@ -56,9 +56,9 @@ export function LoginForm({
       aria-busy={isSubmitting}
     >
       <header className="auth-heading">
-        <span
+        <a
+          href="/"
           className="auth-brand-logo"
-          role="img"
           aria-label={copy.brandName}
           style={
             {
@@ -69,7 +69,7 @@ export function LoginForm({
           {isSubmitting && (
             <Water className="motion-safe:animate-water-level" />
           )}
-        </span>
+        </a>
         <h1>{copy.title}</h1>
         <p>{copy.subtitle}</p>
       </header>

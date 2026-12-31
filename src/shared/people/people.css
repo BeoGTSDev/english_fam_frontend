@@ -1,0 +1,111 @@
+/* How the people drawn by people.js move. Moods: .ask raises a hand, .joy jumps, .hmm thinks. */
+.j {
+  transform: rotate(var(--ja));
+  transition:
+    --ja 0.3s,
+    --jb 0.3s;
+}
+.hair {
+  fill: #2d1c30;
+  stroke: var(--edge, none);
+  stroke-width: 1;
+}
+.no,
+.hmm .yes {
+  display: none;
+}
+.hmm .no {
+  display: inline;
+}
+.hmm .brow {
+  translate: 0 -1.5px;
+}
+.joy .item,
+.ask .pen,
+.hmm .pen {
+  display: none;
+}
+.ask .aR,
+.joy .aR {
+  --ja: -138deg !important;
+  --jb: -148deg !important;
+  --t: 0.5s;
+}
+.ask .fR {
+  --ja: -26deg !important;
+  --jb: 24deg !important;
+  --t: 0.5s;
+}
+.joy .aL {
+  --ja: 138deg !important;
+  --jb: 148deg !important;
+  --t: 0.4s;
+}
+.joy :is(.fL, .fR) {
+  --ja: -12deg !important;
+  --jb: 12deg !important;
+  --t: 0.4s;
+}
+.hmm .aR {
+  --ja: -34deg !important;
+  --jb: -36deg !important;
+  --t: 1.4s;
+}
+.hmm .fR {
+  --ja: 146deg !important;
+  --jb: 150deg !important;
+  --t: 1.4s;
+}
+.ask .side .aR,
+.joy .side :is(.aL, .aR) {
+  --ja: -108deg !important;
+  --jb: -120deg !important;
+}
+.hmm .side .aR {
+  --ja: -50deg !important;
+  --jb: -52deg !important;
+}
+.hmm .side .fR {
+  --ja: -133deg !important;
+  --jb: -137deg !important;
+}
+.hmm .hd {
+  --ja: 8deg !important;
+  --jb: 3deg !important;
+  --t: 1.4s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .j.mv,
+  .pr {
+    animation: var(--k) var(--t) linear infinite;
+  }
+  :is(.ask, .joy, .hmm) .aR,
+  .ask .fR,
+  .joy :is(.aL, .fL, .fR, .hd),
+  .hmm :is(.fR, .hd) {
+    animation: turn var(--t) ease-in-out infinite alternate;
+  }
+  .still :is(.j.mv, .pr) {
+    animation: none;
+  }
+  .eye {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: wink 4.3s calc(var(--f, 0) * -1.3s) infinite;
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(var(--jb));
+    }
+  }
+  @keyframes wink {
+    0%,
+    95%,
+    100% {
+      transform: none;
+    }
+    97.500% {
+      transform: scaleY(0.1);
+    }
+  }
+}
