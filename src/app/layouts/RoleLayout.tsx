@@ -202,9 +202,12 @@ export function RoleLayout({
           )}
         </main>
         {/* The houses of the public page, far away in the haze. */}
-        <div aria-hidden="true" className="relative isolate h-28 opacity-45">
-          <div className="roofs" />
-          <div className="roofs n" />
+        <div aria-hidden="true" className="relative isolate h-28">
+          <div className="tet-garland" />
+          <div className="absolute inset-0 isolate -z-10 opacity-45">
+            <div className="roofs" />
+            <div className="roofs n" />
+          </div>
         </div>
       </div>
     </div>

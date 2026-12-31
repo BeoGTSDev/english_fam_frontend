@@ -1,6 +1,7 @@
 import { registerServiceWorker } from './app/bootstrap/register-service-worker'
 import { keptSession } from './features/auth'
 import logo from './shared/assets/englishfam-logo.png'
+import { startConcept } from './shared/theme/concept'
 
 // A page left open while a newer version went online asks for files that are gone.
 window.addEventListener('vite:preloadError', () => window.location.reload())
@@ -11,6 +12,7 @@ const opensApp = () =>
   keptSession.read() !== null ||
   window.matchMedia('(display-mode: standalone)').matches
 
+startConcept()
 if (opensApp()) {
   // The opening screen is drawn with the logo, so it is asked for first.
   document.head.append(

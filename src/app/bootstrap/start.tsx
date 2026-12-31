@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client'
 import App from '../../App'
 import { startTheme } from '../../shared/theme/theme-store'
 import '../../index.css'
-import { wakeServer } from './wake-server'
 
 export function startApp() {
   const root = document.getElementById('root')
@@ -14,5 +13,4 @@ export function startApp() {
       <App />
     </StrictMode>,
   )
-  wakeServer()
 }

@@ -1,3 +1,4 @@
+import { currentConcept, onConcept } from '../../shared/theme/concept'
 import { themeAt } from '../../shared/theme/themes'
 import { figure, person } from '../../shared/people/people.js'
 import { elephant } from './elephant.js'
@@ -994,16 +995,7 @@ hero.addEventListener(
   true,
 )
 
-// Tết: comes on by itself from two weeks before the lunar new year to the tenth day after it
-const moon = Object.fromEntries(
-  new Intl.DateTimeFormat('en-u-ca-chinese', {
-    month: 'numeric',
-    day: 'numeric',
-    timeZone: 'Asia/Ho_Chi_Minh',
-  })
-    .formatToParts()
-    .map((p) => [p.type, +p.value]),
-)
+// Tết: the look an administrator gives to the whole site
 let off
 const tet = (on) => {
   clearTimeout(off)
@@ -1013,16 +1005,14 @@ const tet = (on) => {
     d.tet = 'out'
     off = setTimeout(() => delete d.tet, calm ? 0 : 850)
   }
-  $('tet').setAttribute('aria-pressed', on)
   if (on) line(feast)
 }
 $('petals').innerHTML = [...Array(16)]
   .map((_, i) => `<i style="--i:${i};left:${((i * 37 + 11) % 100) + 4}%"></i>`)
   .join('')
-tet(
-  (moon.month === 12 && moon.day >= 16) || (moon.month === 1 && moon.day <= 10),
-)
-$('tet').onclick = () => tet(document.body.dataset.tet !== '1')
+const dress = () => tet(currentConcept() === 'TET')
+dress()
+onConcept(dress)
 
 // Headline words, stars, and scenery that follows the mouse
 let nth = 0

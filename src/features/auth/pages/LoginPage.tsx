@@ -23,6 +23,8 @@ export function LoginPage({ onSignIn, copy, children }: LoginPageProps) {
       <div className="roofs" />
       <div className="roofs n" />
       <div className="auth-ground" />
+      <div className="tet-branch" />
+      <div className="tet-lanterns" />
       <People
         who={[
           ['be', 'cheer'],

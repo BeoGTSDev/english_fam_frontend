@@ -67,6 +67,18 @@
   text-align: center;
 }
 
+.auth-page .tet-lanterns {
+  top: 0;
+  left: calc(50% + 300px);
+  height: clamp(150px, 26svh, 230px);
+}
+
+.auth-page .tet-branch {
+  top: clamp(24px, 8svh, 90px);
+  right: calc(50% + 270px);
+  width: clamp(200px, 22vw, 320px);
+}
+
 /* While signing in, water rises and falls inside the logo. */
 .auth-form[aria-busy='true'] .auth-brand-logo {
   color: var(--auth-primary);
@@ -142,7 +154,7 @@
 
 .auth-heading h1 {
   margin: 0;
-  color: var(--auth-text);
+  color: var(--title, var(--auth-text));
   font-size: 40px;
   font-weight: 800;
   line-height: 1.1;
@@ -331,6 +343,21 @@
 .auth-submit:disabled {
   cursor: wait;
   opacity: 0.72;
+}
+
+@media (max-width: 939px) {
+  .auth-page .tet-lanterns {
+    right: 14px;
+    left: auto;
+    height: 84px;
+  }
+
+  .auth-page .tet-branch {
+    top: -8px;
+    right: auto;
+    left: 0;
+    width: 124px;
+  }
 }
 
 @media (max-width: 639px) {

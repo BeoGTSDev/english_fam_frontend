@@ -55,6 +55,10 @@ export function Welcome({
       <div className="roofs" />
       <div className="roofs n" />
       <div className="absolute inset-x-0 bottom-0 -z-10 h-4 bg-(--yard)" />
+      <div className="tet-branch bottom-3 left-0 w-34 sm:w-44" />
+      <div className="max-sm:hidden">
+        <div className="tet-lanterns top-0 left-1/2 h-28" />
+      </div>
       <People
         who={family}
         className="absolute right-4 bottom-1.5 h-18 sm:right-8"

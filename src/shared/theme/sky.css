@@ -151,3 +151,52 @@
   -webkit-mask-position: -210px 100%;
   mask-position: -210px 100%;
 }
+
+/*
+ * The look an administrator gives to the whole site (concept.ts). Tết hangs
+ * lanterns and blossom in the skies and gives the titles its color.
+ */
+.tet-lanterns,
+.tet-branch,
+.tet-garland {
+  display: none;
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+:root[data-concept='TET'] :is(.tet-lanterns, .tet-branch, .tet-garland) {
+  display: block;
+}
+.tet-lanterns {
+  aspect-ratio: 130 / 190;
+  background: url('../assets/tet-lanterns.svg') center / 100% 100%;
+  transform-origin: 50% 0;
+}
+.tet-branch {
+  aspect-ratio: 244 / 120;
+  background: url('../assets/tet-branch.svg') center / 100% 100%;
+}
+.tet-garland {
+  inset: 0 0 auto;
+  height: 64px;
+  background: url('../assets/tet-garland.svg') 50% 0 repeat-x;
+}
+:root[data-concept='TET'] {
+  --title: #b5152b;
+}
+:root[data-concept='TET'][data-theme='night'] {
+  --title: var(--tet);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tet-lanterns {
+    animation: tet-sway 3.6s ease-in-out infinite alternate;
+  }
+}
+@keyframes tet-sway {
+  from {
+    rotate: -2.5deg;
+  }
+  to {
+    rotate: 2.5deg;
+  }
+}

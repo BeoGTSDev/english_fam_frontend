@@ -287,14 +287,14 @@ legend {
 .looks[hidden] {
   display: none;
 }
-.sky {
+.hours {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   background: #e6edf6;
   border-radius: 14px;
   padding: 4px;
 }
-.sky label {
+.hours label {
   position: relative;
   display: grid;
   place-items: center;
@@ -304,18 +304,18 @@ legend {
   font-size: 16px;
   cursor: pointer;
 }
-.sky input {
+.hours input {
   position: absolute;
   opacity: 0;
   inset: 0;
   margin: 0;
   cursor: pointer;
 }
-.sky label:has(:checked) {
+.hours label:has(:checked) {
   background: #0b1f5c;
   color: #fff;
 }
-.sky label:has(:focus-visible) {
+.hours label:has(:focus-visible) {
   outline: 3px solid #4a9bee;
   outline-offset: 1px;
 }
@@ -1103,37 +1103,6 @@ footer p {
 }
 [data-word] {
   cursor: pointer;
-}
-.sw {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  padding: 0 4px;
-  font-weight: 600;
-}
-.sw i {
-  width: 46px;
-  height: 26px;
-  border-radius: 13px;
-  background: #c6d2e2;
-  padding: 3px;
-  transition: background-color 0.2s;
-}
-.sw i::after {
-  content: '';
-  display: block;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #fff;
-  transition: translate 0.2s;
-}
-.sw[aria-pressed='true'] i {
-  background: #e23b4e;
-}
-.sw[aria-pressed='true'] i::after {
-  translate: 20px;
 }
 .tet {
   display: none;
