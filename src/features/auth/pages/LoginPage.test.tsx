@@ -35,8 +35,8 @@ describe('LoginPage', () => {
     expect(html).toContain('aria-label="Show password"')
     expect(html).toContain('aria-pressed="false"')
 
-    // Brand logo
-    expect(html).toContain('role="img"')
+    // Brand logo, which leads to the public page
+    expect(html).toContain('<a href="/"')
     expect(html).toContain('aria-label="EnglishFam"')
     expect(html).toContain('englishfam-logo.png')
 
@@ -73,7 +73,7 @@ describe('LoginPage', () => {
     expect(html).not.toContain('Google')
     expect(html).not.toContain('Apple')
     // Only the administrator gives a new password: there is nothing to press.
-    expect(html).not.toContain('<a')
+    expect(html.match(/<a /g)).toHaveLength(1)
   })
 
   it('supports explicit English copy configuration', () => {

@@ -44,7 +44,7 @@ src/
 │   └── errors/
 ├── config/
 ├── App.tsx
-└── main.tsx
+└── main.ts        opens the public page or the app
 ```
 
 Each task works mainly in one feature folder; `src/features/README.md` lists them. Shared code is reserved for genuine cross-cutting primitives.

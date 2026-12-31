@@ -5,7 +5,8 @@
   "type": "module",
   "sideEffects": [
     "**/*.css",
-    "src/main.tsx"
+    "src/main.ts",
+    "src/features/landing/scene.js"
   ],
   "engines": {
     "node": ">=24 <25"
@@ -26,6 +27,9 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.0",
+    "@fontsource-variable/phudu": "6.0.2",
+    "@fontsource/be-vietnam-pro": "6.0.2",
+    "@fontsource/patrick-hand": "6.0.2",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
