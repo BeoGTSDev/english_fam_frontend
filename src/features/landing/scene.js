@@ -1,3 +1,5 @@
+import { currentConcept, onConcept } from '../../shared/theme/concept'
+import { themeAt } from '../../shared/theme/themes'
 import { figure, person } from '../../shared/people/people.js'
 import { elephant } from './elephant.js'
 
@@ -32,25 +34,20 @@ for (const e of document.querySelectorAll('[data-who]')) {
 }
 $('ella').innerHTML = elephant()
 
-// Sky: follows Vietnam time until the visitor picks one
+// Sky: follows the clock until the visitor picks one
 const skies = [
-  ['sang', 'Sáng', 5, '#eaf5ff'],
-  ['trua', 'Trưa', 11, '#1546c8'],
-  ['chieu', 'Chiều', 15, '#fff3c4'],
-  ['toi', 'Tối', 18, '#101b3a'],
+  ['sunrise', 'Sáng', '#eaf5ff'],
+  ['ocean', 'Trưa', '#1546c8'],
+  ['sunset', 'Chiều', '#fff3c4'],
+  ['night', 'Tối', '#101b3a'],
 ]
-const h = +new Intl.DateTimeFormat('en', {
-  hour: 'numeric',
-  hourCycle: 'h23',
-  timeZone: 'Asia/Ho_Chi_Minh',
-}).format()
-const now = (skies.findLast((s) => h >= s[2]) || skies[3])[0]
+const now = themeAt(new Date())
 // The strip around the clock on phones takes the colour of the sky
 const paint = (t) => {
-  document.body.dataset.t = t
+  document.documentElement.dataset.theme = t
   document
     .querySelector('meta[name="theme-color"]')
-    .setAttribute('content', skies.find((s) => s[0] === t)[3])
+    .setAttribute('content', skies.find((s) => s[0] === t)[2])
 }
 paint(now)
 $('sky').innerHTML = skies
@@ -525,8 +522,8 @@ const fireworks = async () => {
   }
 }
 const finale = async () => {
-  if (!document.body.matches('[data-t=toi]')) {
-    $('sky-toi').click()
+  if (document.documentElement.dataset.theme !== 'night') {
+    $('sky-night').click()
     await wait(calm ? 0 : 800)
   }
   await leave()
@@ -979,7 +976,7 @@ hero.addEventListener(
     e.preventDefault()
     e.stopPropagation()
     let [en, vi] = t.dataset.word.split('|')
-    if (en === 'sun' && document.body.dataset.t === 'toi')
+    if (en === 'sun' && document.documentElement.dataset.theme === 'night')
       [en, vi] = ['moon', 'mặt trăng']
     const o = hero.getBoundingClientRect(),
       w = document.createElement('span')
@@ -998,16 +995,7 @@ hero.addEventListener(
   true,
 )
 
-// Tết: comes on by itself from two weeks before the lunar new year to the tenth day after it
-const moon = Object.fromEntries(
-  new Intl.DateTimeFormat('en-u-ca-chinese', {
-    month: 'numeric',
-    day: 'numeric',
-    timeZone: 'Asia/Ho_Chi_Minh',
-  })
-    .formatToParts()
-    .map((p) => [p.type, +p.value]),
-)
+// Tết: the look an administrator gives to the whole site
 let off
 const tet = (on) => {
   clearTimeout(off)
@@ -1017,16 +1005,14 @@ const tet = (on) => {
     d.tet = 'out'
     off = setTimeout(() => delete d.tet, calm ? 0 : 850)
   }
-  $('tet').setAttribute('aria-pressed', on)
   if (on) line(feast)
 }
 $('petals').innerHTML = [...Array(16)]
   .map((_, i) => `<i style="--i:${i};left:${((i * 37 + 11) % 100) + 4}%"></i>`)
   .join('')
-tet(
-  (moon.month === 12 && moon.day >= 16) || (moon.month === 1 && moon.day <= 10),
-)
-$('tet').onclick = () => tet(document.body.dataset.tet !== '1')
+const dress = () => tet(currentConcept() === 'TET')
+dress()
+onConcept(dress)
 
 // Headline words, stars, and scenery that follows the mouse
 let nth = 0

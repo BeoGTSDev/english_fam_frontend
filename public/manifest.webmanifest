@@ -1,13 +1,13 @@
 {
-  "name": "EnglishFam",
-  "short_name": "EnglishFam",
+  "name": "The English Family",
+  "short_name": "English Family",
   "description": "Học tiếng Anh cùng gia đình",
   "lang": "vi",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f8fafc",
+  "background_color": "#eaf5ff",
   "theme_color": "#ffffff",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

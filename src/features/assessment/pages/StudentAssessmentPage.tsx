@@ -121,7 +121,7 @@ export function StudentAssessmentPage({
   if (over)
     return (
       <div className="mx-auto max-w-lg space-y-5 text-center">
-        <EmptyState icon="check" title={c.handed}>
+        <EmptyState happy title={c.handed}>
           {c.handedText}
         </EmptyState>
         <a href="#/home" className={buttonClass()}>
@@ -130,7 +130,12 @@ export function StudentAssessmentPage({
       </div>
     )
   if (failed)
-    return <LoadFailed message={c.error} retry={c.retry} onRetry={reload} />
+    return (
+      <div className="space-y-5">
+        <PageHeader title={c.title} />
+        <LoadFailed message={c.error} retry={c.retry} onRetry={reload} />
+      </div>
+    )
   if (!value) return <Loading label={c.working} />
   const { result, current } = value
   if (test && onComputer() && near)
@@ -168,9 +173,7 @@ export function StudentAssessmentPage({
       ) : current.excused ? (
         <Card>{texts.excused}</Card>
       ) : (
-        <EmptyState icon="calendar" title={c.none}>
-          {c.noneText}
-        </EmptyState>
+        <EmptyState title={c.none}>{c.noneText}</EmptyState>
       )}
       {(result?.status === 'VERIFIED' || current.excused) && (
         <a href="#/path" className={`${buttonClass()} w-full sm:w-auto`}>

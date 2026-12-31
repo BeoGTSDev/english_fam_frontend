@@ -61,7 +61,11 @@ export function GuardianStudentsPage({
                 <Row
                   key={student.id}
                   href={`#/week/${student.id}/report/${student.reportToRead}`}
-                  lead={<Icon name="calendar" className="size-5 text-action" />}
+                  lead={
+                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-subtle text-action">
+                      <Icon name="calendar" />
+                    </span>
+                  }
                   title={g.readReport(givenName(student.name))}
                   note={g.readReportText}
                 />
@@ -80,9 +84,7 @@ export function GuardianStudentsPage({
         ) : !students.value ? (
           <Loading label={c.loading} shape="people" />
         ) : students.value.length === 0 ? (
-          <EmptyState icon="users" title={g.none}>
-            {g.noneText}
-          </EmptyState>
+          <EmptyState title={g.none}>{g.noneText}</EmptyState>
         ) : (
           <List>
             {students.value.map((student) => (

@@ -125,7 +125,7 @@ export function CurriculumPage({
           </List>
         </>
       ) : versions.value ? (
-        <EmptyState icon="book" title={t.empty} />
+        <EmptyState title={t.empty} />
       ) : versions.failed ? (
         <LoadFailed
           message={c.failed}

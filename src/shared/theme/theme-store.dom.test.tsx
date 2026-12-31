@@ -12,7 +12,7 @@ afterEach(() => {
 const Shown = () => <p>{useTheme()}</p>
 
 it('changes by itself with the time, also after a theme was picked by hand', () => {
-  vi.setSystemTime(new Date(2026, 11, 24, 15, 58))
+  vi.setSystemTime(new Date(2026, 11, 24, 14, 58))
   startTheme()
   render(<Shown />)
   expect(screen.getByText('ocean')).toBeDefined()

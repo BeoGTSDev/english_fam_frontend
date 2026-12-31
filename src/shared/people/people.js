@@ -1,6 +1,6 @@
 // The joints' angles and movement, registered so that a change of mood turns smoothly
 for (const v of ['--ja', '--jb'])
-  window.CSS?.registerProperty?.({
+  globalThis.CSS?.registerProperty?.({
     name: v,
     syntax: '<angle>',
     inherits: false,
@@ -560,15 +560,18 @@ const skin = '#f3c7a0',
       : side
         ? `<path d="M-16 0Q-18-22 0-22 15-22 15-7L19-4H6Q-2-4-3 1-9 4-16 0z" fill="${c}"/><path d="M-9-15Q-5-19 1-19" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/><path d="M-4 0Q-1 11 5 15" fill="none" stroke="#33203a" stroke-width="1.300"/>`
         : `<path d="M-16-3Q-17-22 0-22T16-3Q8-7 0-7T-16-3z" fill="${c}"/><path d="M-10-14Q-7-18-1-19" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>`,
-  // Turns a list of moments into a named movement; the same list is written only once
-  sheet = document.head.appendChild(document.createElement('style')).sheet,
+  // Turns a list of moments into a named movement; the same list is written only once.
+  // Without a page, as in a test, there is nothing to move.
+  sheet = globalThis.document?.head.appendChild(
+    document.createElement('style'),
+  ).sheet,
   known = new Map(),
   moves = (f, n) => {
     const k = f.join('|')
     if (!known.has(k)) {
       const name = 'k' + known.size
       known.set(k, name)
-      sheet.insertRule(
+      sheet?.insertRule(
         `@keyframes ${name}{${f.map((v, i) => `${+((i / n) * 100).toFixed(2)}%{transform:${v}}`).join('')}}`,
       )
     }

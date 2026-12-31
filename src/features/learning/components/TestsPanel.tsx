@@ -98,11 +98,7 @@ export function TestsPanel({
     )
   if (tests.value === undefined) return <Loading label={c.loading} />
   if (tests.value === null)
-    return (
-      <EmptyState icon="flag" title={c.path.empty}>
-        {c.path.emptyText}
-      </EmptyState>
-    )
+    return <EmptyState title={c.path.empty}>{c.path.emptyText}</EmptyState>
   const { level, kinds, items } = tests.value
   const current = items.find((item) => !item.finishedAt)
   const done = items.filter((item) => item.finishedAt)

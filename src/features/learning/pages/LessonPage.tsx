@@ -67,7 +67,7 @@ function PracticePanel({
   if (!practice.value) return <Loading label={c.loading} />
   if (practice.value.length === 0)
     return (
-      <EmptyState icon="list" title={c.lesson.noPractice}>
+      <EmptyState title={c.lesson.noPractice}>
         <div className="mt-4">{toQuiz}</div>
       </EmptyState>
     )
@@ -254,7 +254,7 @@ export function LessonPage({
           {words.panel}
         </>
       ) : !done ? (
-        <EmptyState icon="lock" title={c.lesson.readFirst}>
+        <EmptyState title={c.lesson.readFirst}>
           <Button className="mt-4" onClick={() => go(0)}>
             {c.lesson.toLesson}
           </Button>

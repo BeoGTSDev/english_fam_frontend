@@ -50,7 +50,7 @@ export function StoriesPage({
       ) : value === undefined ? (
         <Loading label={c.loading} />
       ) : value === null ? (
-        <EmptyState icon="story" title={c.early}>
+        <EmptyState title={c.early}>
           <Button
             className="mt-4"
             onClick={() => {
@@ -61,9 +61,7 @@ export function StoriesPage({
           </Button>
         </EmptyState>
       ) : stories.length === 0 ? (
-        <EmptyState icon="story" title={c.none}>
-          {c.noneText}
-        </EmptyState>
+        <EmptyState title={c.none}>{c.noneText}</EmptyState>
       ) : (
         groups.map(
           ([title, items]) =>

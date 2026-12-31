@@ -49,7 +49,7 @@ export function NothingWaiting({
   onSeeAll?: () => void
 }) {
   return (
-    <EmptyState icon="check" title={title}>
+    <EmptyState happy title={title}>
       {onSeeAll && (
         <Button kind="soft" className="mt-2" onClick={onSeeAll}>
           {seeAll}

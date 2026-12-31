@@ -1,9 +1,18 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
+import { useCommand } from '../../../shared/hooks/useCommand'
 import { useLoad } from '../../../shared/hooks/useLoad'
 import { languageOf } from '../../../shared/i18n/language'
 import type { AuthorizedApiRequest } from '../../../shared/api/api-client'
 import { List, Row } from '../../../shared/ui/List'
-import { LoadFailed, Loading } from '../../../shared/ui/ui'
+import { Segmented } from '../../../shared/ui/Segmented'
+import { Alert, Card, LoadFailed, Loading } from '../../../shared/ui/ui'
+import {
+  concepts,
+  currentConcept,
+  onConcept,
+  showConcept,
+  type Concept,
+} from '../../../shared/theme/concept'
 import { createAccountsApi } from '../../accounts'
 import {
   createOperationsApi,
@@ -23,6 +32,10 @@ const copy = {
     failed: 'The numbers could not be loaded.',
     loading: 'Loading…',
     retry: 'Try again',
+    concept: 'Look of the whole site',
+    conceptText: 'Everybody sees it, also without signing in.',
+    concepts: { TET: 'Tết', NONE: 'Everyday' },
+    conceptFailed: 'The look could not be changed. Please try again.',
   },
   vi: {
     hello: 'Xin chào',
@@ -33,7 +46,56 @@ const copy = {
     failed: 'Không tải được các con số.',
     loading: 'Đang tải…',
     retry: 'Thử lại',
+    concept: 'Concept toàn hệ thống',
+    conceptText: 'Mọi người đều thấy, kể cả khi chưa đăng nhập.',
+    concepts: { TET: 'Tết', NONE: 'Ngày thường' },
+    conceptFailed: 'Chưa đổi được concept. Hãy thử lại.',
   },
+}
+
+/** The look of the whole site, which only an administrator changes. */
+function ConceptChoice({
+  request,
+  c,
+}: {
+  request: AuthorizedApiRequest
+  c: (typeof copy)['en']
+}) {
+  const concept = useSyncExternalStore(onConcept, currentConcept)
+  const command = useCommand(() => c.conceptFailed)
+  const change = (next: Concept) =>
+    command.run(
+      'concept',
+      next,
+      async () => {
+        await request('admin/site', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ concept: next }),
+        })
+        showConcept(next)
+      },
+      '',
+    )
+  return (
+    <section className="space-y-3">
+      <h3 className="text-lg font-semibold">{c.concept}</h3>
+      <Card className="space-y-3">
+        <Segmented
+          label={c.concept}
+          hideLabel
+          options={concepts.map((value) => ({
+            value,
+            text: c.concepts[value],
+          }))}
+          value={concept}
+          onChange={(next) => void change(next)}
+        />
+        <p className="text-sm text-ink-soft">{c.conceptText}</p>
+        {command.error && <Alert tone="danger">{command.error}</Alert>}
+      </Card>
+    </section>
+  )
 }
 
 export function AdminHomePage({
@@ -84,30 +146,35 @@ export function AdminHomePage({
             />
           </section>
         )}
-        <section className="space-y-3">
-          <h3 className="text-lg font-semibold">{c.people}</h3>
-          {numbers ? (
-            <List>
-              {numbers.map(([title, number]) => (
-                <Row
-                  key={title}
-                  title={title}
-                  end={
-                    <span className="font-semibold tabular-nums">{number}</span>
-                  }
-                />
-              ))}
-            </List>
-          ) : accounts.failed ? (
-            <LoadFailed
-              message={c.failed}
-              retry={c.retry}
-              onRetry={accounts.reload}
-            />
-          ) : (
-            <Loading label={c.loading} />
-          )}
-        </section>
+        <div className="space-y-5">
+          <section className="space-y-3">
+            <h3 className="text-lg font-semibold">{c.people}</h3>
+            {numbers ? (
+              <List>
+                {numbers.map(([title, number]) => (
+                  <Row
+                    key={title}
+                    title={title}
+                    end={
+                      <span className="font-semibold tabular-nums">
+                        {number}
+                      </span>
+                    }
+                  />
+                ))}
+              </List>
+            ) : accounts.failed ? (
+              <LoadFailed
+                message={c.failed}
+                retry={c.retry}
+                onRetry={accounts.reload}
+              />
+            ) : (
+              <Loading label={c.loading} />
+            )}
+          </section>
+          <ConceptChoice request={request} c={c} />
+        </div>
       </div>
     </div>
   )

@@ -9,6 +9,7 @@ import {
 } from 'react'
 import logo from '../assets/englishfam-logo.png'
 import { languageOf } from '../i18n/language'
+import { People } from '../people/People'
 import { Icon, type IconName } from './Icon'
 import { motionAllowed } from './motion'
 
@@ -23,7 +24,7 @@ const small =
   'relative min-h-9 rounded-full px-3.5 text-sm whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-1'
 const buttons = {
   // It stays readable while something is still missing.
-  primary: `${large} bg-action text-on-action hover:bg-action-hover disabled:bg-track disabled:text-ink-soft`,
+  primary: `${large} bg-go text-on-go hover:brightness-110 disabled:bg-track disabled:text-ink-soft`,
   secondary: `${large} border border-line bg-surface text-ink hover:bg-hover disabled:opacity-50`,
   /** Where one starts by listening or speaking. */
   tinted: `${large} bg-action/12 text-action-hover hover:bg-action/20 disabled:opacity-50`,
@@ -218,9 +219,7 @@ export function PageHeader({
   return (
     <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2 [a+&]:min-h-0">
       <div className="max-w-2xl">
-        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          {title}
-        </h2>
+        <h2 className="text-3xl font-bold sm:text-4xl">{title}</h2>
         {intro && <p className="mt-2 text-ink-soft">{intro}</p>}
       </div>
       {action}
@@ -254,19 +253,24 @@ export function Alert({
 }
 
 export function EmptyState({
-  icon,
+  happy = false,
   title,
   children,
 }: {
-  icon: IconName
+  /** Nothing is left because everything is done. */
+  happy?: boolean
   title: string
   children?: ReactNode
 }) {
   return (
     <Card className="text-center">
-      <span className="mx-auto grid size-12 place-items-center rounded-full bg-brand-subtle text-action">
-        <Icon name={icon} className="size-6" />
-      </span>
+      <People
+        who={[
+          ['be', happy ? 'cheer' : 'wave'],
+          ['an', happy ? 'cheer' : 'stand'],
+        ]}
+        className="h-24 justify-center"
+      />
       <p className="mt-3 font-semibold">{title}</p>
       {children && <div className="mt-1 text-ink-soft">{children}</div>}
     </Card>
@@ -423,7 +427,9 @@ export function Brand({ href }: { href?: string }) {
       className={`flex w-fit items-center gap-2.5 rounded-lg ${focusRing}`}
     >
       <LogoShape className="size-8 bg-action" />
-      <span className="text-lg font-bold tracking-tight">EnglishFam</span>
+      <span className="display text-xl leading-none font-bold">
+        The English Family
+      </span>
     </Tag>
   )
 }

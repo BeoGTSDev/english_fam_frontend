@@ -1,129 +1,79 @@
 @import 'tailwindcss';
+@import './shared/theme/sky.css';
+@import './shared/people/people.css';
 
-/* Approved EnglishFam tokens (docs/03-design/foundations/design-tokens.json). */
+/*
+ * The colors of the app, made from the sky of the hour (sky.css), so that every
+ * page looks like the public one. Success, warning and danger stay green, amber
+ * and red, away from the main color.
+ */
 @theme {
-  --color-action: #0b5cff;
-  --color-action-hover: #175cd3;
-  --color-brand-subtle: #eff6ff;
-  --color-cyan: #12cfe8;
-  --color-focus: #0b5cff;
-  --color-navy: #07122b;
-  --color-ink: #0f172a;
-  --color-ink-soft: #475569;
-  --color-canvas: #f8fafc;
-  --color-line: #cbd5e1;
-  --color-line-soft: #e2e8f0;
+  --font-sans:
+    'Be Vietnam Pro', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+  --font-display: 'Phudu Variable', var(--font-sans);
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.5rem;
+  --color-action: var(--accent, var(--act));
+  --color-action-hover: color-mix(in srgb, var(--color-action) 82%, var(--ink));
+  /* The one filled button of a page, as on the public page. */
+  --color-go: var(--act);
+  --color-on-go: var(--on-act);
+  --color-brand-subtle: color-mix(
+    in srgb,
+    var(--color-action) 11%,
+    var(--color-surface)
+  );
+  --color-focus: var(--color-action);
+  --color-ink: var(--ink);
+  --color-ink-soft: color-mix(in srgb, var(--ink) 74%, var(--color-surface));
+  --color-canvas: color-mix(in srgb, var(--band) 62%, var(--bg));
+  --color-line: color-mix(in srgb, var(--ink) 24%, var(--color-surface));
+  --color-line-soft: color-mix(in srgb, var(--ink) 11%, var(--color-surface));
   --color-success: #15803d;
-  --color-warning: #b45309;
+  --color-warning: #92500a;
   --color-danger: #b42318;
   --color-on-action: #ffffff;
   --color-surface: #ffffff;
   --color-raised: #ffffff;
-  --color-hover: #f1f5f9;
-  --color-track: #e2e8f0;
-  --color-success-soft: #f0fdf4;
-  --color-warning-soft: #fffbeb;
-  --color-danger-soft: #fef2f2;
-  --color-hero-from: #175cd3;
-  --color-hero-to: #0b5cff;
-  --color-wave-one: #12cfe8;
-  --color-wave-two: #a8dfff;
-  --color-veil: rgb(226 232 240 / 72%);
+  --color-hover: color-mix(in srgb, var(--ink) 4%, var(--band));
+  --color-track: color-mix(in srgb, var(--ink) 9%, var(--band));
+  --color-success-soft: #ecfaf0;
+  --color-warning-soft: #fff6df;
+  --color-danger-soft: #fef0ee;
+  --color-hero-to: var(--deep);
+  --color-wave-one: var(--far);
+  --color-veil: color-mix(in srgb, var(--band) 72%, transparent);
   --color-shine: rgb(255 255 255 / 70%);
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 6%), 0 4px 12px rgb(15 23 42 / 5%);
-  --shadow-panel: 0 12px 32px rgb(15 23 42 / 12%);
+  --shadow-card: 0 1px 2px color-mix(in srgb, var(--ink) 12%, transparent);
+  --shadow-panel: 0 24px 60px -24px
+    color-mix(in srgb, var(--deep) 60%, transparent);
 }
 
-/*
- * The other parts of the day, in the tones of the sign-in page. Success,
- * warning and danger stay green, amber and red, away from the main color.
- */
-:root[data-theme='sunrise'] {
-  --color-action: #be185d;
-  --color-action-hover: #9d174d;
-  --color-brand-subtle: #fdeaf1;
-  --color-focus: #9d174d;
-  --color-ink: #1a0810;
-  --color-ink-soft: #64475a;
-  --color-canvas: #fff7f9;
-  --color-line: #dfc6d1;
-  --color-line-soft: #f2e2ea;
-  --color-hover: #f9edf2;
-  --color-track: #f0dde6;
-  --color-hero-from: #be123c;
-  --color-hero-to: #be185d;
-  --color-wave-one: #fb7185;
-  --color-wave-two: #fecdd3;
-  --color-veil: rgb(242 226 234 / 72%);
-}
-
-:root[data-theme='sunset'] {
-  --color-action: #c2410c;
-  --color-action-hover: #9a3412;
-  --color-brand-subtle: #fff0e3;
-  --color-focus: #9a3412;
-  --color-ink: #1c1105;
-  --color-ink-soft: #6b5c47;
-  --color-canvas: #fffbf5;
-  --color-line: #ddd3c3;
-  --color-line-soft: #f0e8dc;
-  --color-hover: #f8f1e7;
-  --color-track: #eee3d3;
-  --color-warning: #854d0e;
-  --color-warning-soft: #fefce8;
-  --color-danger: #b3123f;
-  --color-danger-soft: #fff1f3;
-  --color-hero-from: #b5390c;
-  --color-hero-to: #c2410c;
-  --color-wave-one: #fb923c;
-  --color-wave-two: #fde68a;
-  --color-veil: rgb(240 232 220 / 72%);
+/* Orange is for buttons only: words and lines in it would be hard to read. */
+:root[data-theme='ocean'] {
+  --accent: var(--near);
 }
 
 :root[data-theme='night'] {
-  color-scheme: dark;
-  --color-action: #38bdf8;
-  --color-action-hover: #7dd3fc;
-  --color-brand-subtle: #102c42;
-  --color-focus: #38bdf8;
-  --color-ink: #e8f4fc;
-  --color-ink-soft: #a3bfd1;
-  --color-canvas: #060e16;
-  --color-line: #2f4f69;
-  --color-line-soft: #1a3042;
-  --color-success: #4ade80;
-  --color-warning: #fbbf24;
-  --color-danger: #f98a80;
-  --color-on-action: #041a2c;
-  --color-surface: #0d1b28;
-  --color-raised: #28455c;
-  --color-hover: #16293a;
-  --color-track: #20394d;
-  --color-success-soft: #0c2a1c;
-  --color-warning-soft: #2c220b;
-  --color-danger-soft: #331816;
-  --color-hero-from: #0c3a5a;
-  --color-hero-to: #0b4f78;
-  --color-wave-one: #38bdf8;
-  --color-wave-two: #0a6a9c;
-  --color-veil: rgb(6 14 22 / 72%);
+  --color-canvas: var(--bg);
+  --color-surface: var(--band);
+  --color-raised: color-mix(in srgb, var(--ink) 22%, var(--band));
+  --color-success: #6ee7a0;
+  --color-warning: #fcd05c;
+  --color-danger: #ffa69c;
+  --color-on-action: var(--on-act);
+  --color-success-soft: #17404a;
+  --color-warning-soft: #40384a;
+  --color-danger-soft: #452a4c;
   --color-shine: rgb(255 255 255 / 8%);
-  --shadow-card: 0 0 0 1px #1a3042;
-  --shadow-panel: 0 12px 32px rgb(0 0 0 / 60%);
 }
 
 :root {
-  font-family:
-    'Inter Variable',
-    Inter,
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+  font-family: var(--font-sans);
   color: var(--color-ink);
   background: var(--color-canvas);
+  text-wrap: pretty;
   scrollbar-color: var(--color-line) transparent;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -186,6 +136,17 @@ body {
 }
 
 @layer base {
+  h1,
+  h2,
+  .display {
+    color: var(--title, inherit);
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  :root[data-concept='TET'] .sky > * > h2 {
+    color: var(--tet);
+  }
+
   button,
   input,
   textarea,
@@ -209,7 +170,7 @@ html:has(dialog.drawer[open]) {
 }
 
 dialog::backdrop {
-  background: rgb(7 18 43 / 45%);
+  background: color-mix(in srgb, var(--deep) 55%, transparent);
 }
 
 /*

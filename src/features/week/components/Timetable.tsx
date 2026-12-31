@@ -97,7 +97,7 @@ export function Timetable({
       )}
       {later && <Alert tone="success">{c.fromNextWeek}</Alert>}
       {slots.length === 0 && (
-        <EmptyState icon="calendar" title={c.emptyWeek}>
+        <EmptyState title={c.emptyWeek}>
           {editable && c.emptyWeekText}
         </EmptyState>
       )}
@@ -184,13 +184,14 @@ export function Timetable({
               className="flex min-h-14 items-center justify-between gap-1 border-b border-l border-line-soft py-1 pr-1 pl-3"
             >
               <h3
-                className={`text-sm whitespace-nowrap xl:text-base ${
-                  item.date === today
-                    ? 'font-semibold text-action-hover'
-                    : 'font-medium'
-                }`}
+                className={`leading-tight whitespace-nowrap ${item.date === today ? 'text-action-hover' : ''}`}
               >
-                {name(item.date, 'short')} {Number(item.date.slice(8))}
+                <span className="block text-sm font-normal">
+                  {name(item.date, 'short')}{' '}
+                </span>
+                <span className="text-lg font-semibold">
+                  {Number(item.date.slice(8))}
+                </span>
                 {item.date === today && (
                   <span className="sr-only">, {c.today}</span>
                 )}

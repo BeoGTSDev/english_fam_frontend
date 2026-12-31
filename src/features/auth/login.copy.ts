@@ -23,7 +23,7 @@ export interface LoginCopy {
 }
 
 export const englishLoginCopy: LoginCopy = {
-  brandName: 'EnglishFam',
+  brandName: 'The English Family',
   title: 'Sign in',
   subtitle: 'Forgot your password? Ask the administrator.',
   usernameLabel: 'Username',
@@ -36,7 +36,7 @@ export const englishLoginCopy: LoginCopy = {
   submitting: 'Signing in…',
   keep: 'Stay signed in for 30 days (students only)',
   opening: 'Opening…',
-  openingFailed: 'EnglishFam could not be opened.',
+  openingFailed: 'The English Family could not be opened.',
   retry: 'Try again',
   signInAgain: 'Sign in with an account',
   usernameRequired: 'Enter your username.',
@@ -47,7 +47,7 @@ export const englishLoginCopy: LoginCopy = {
 }
 
 export const vietnameseLoginCopy: LoginCopy = {
-  brandName: 'EnglishFam',
+  brandName: 'The English Family',
   title: 'Đăng nhập',
   subtitle: 'Quên mật khẩu? Hỏi quản trị viên nhé.',
   usernameLabel: 'Tên đăng nhập',
@@ -60,7 +60,7 @@ export const vietnameseLoginCopy: LoginCopy = {
   submitting: 'Đang đăng nhập…',
   keep: 'Giữ đăng nhập 30 ngày (chỉ học sinh)',
   opening: 'Đang mở…',
-  openingFailed: 'Chưa mở được EnglishFam.',
+  openingFailed: 'Chưa mở được The English Family.',
   retry: 'Thử lại',
   signInAgain: 'Đăng nhập bằng tài khoản',
   usernameRequired: 'Vui lòng nhập tên đăng nhập.',

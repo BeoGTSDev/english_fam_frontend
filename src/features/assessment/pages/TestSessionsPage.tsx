@@ -417,7 +417,7 @@ export function TestSessionsPage({
   }
   if (id)
     return (
-      <section className="max-w-4xl space-y-5" aria-label={c.title}>
+      <section className="space-y-5" aria-label={c.title}>
         <BackLink
           href="#/test-sessions"
           text={c.back}
@@ -452,7 +452,7 @@ export function TestSessionsPage({
     )
   const mb = (bytes: number) => String(Math.round(bytes / 1_048_576))
   return (
-    <section className="max-w-4xl space-y-5" aria-label={c.title}>
+    <section className="space-y-5" aria-label={c.title}>
       <PageHeader
         title={c.title}
         action={
@@ -490,9 +490,7 @@ export function TestSessionsPage({
               )}
             </FirstFew>
           ) : (
-            <EmptyState icon="clipboard" title={c.none}>
-              {c.noneText}
-            </EmptyState>
+            <EmptyState title={c.none}>{c.noneText}</EmptyState>
           )}
           {all.value.space.used > 0 && (
             <p className="text-sm text-ink-soft">

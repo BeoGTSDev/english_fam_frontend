@@ -54,7 +54,7 @@ export function WordsPage({
         ) : value === undefined ? (
           <Loading label={c.loading} shape="start" heading={c.gamesTitle} />
         ) : (
-          <EmptyState icon="letters" title={value ? c.none : c.early}>
+          <EmptyState title={value ? c.none : c.early}>
             {value && c.noneText}
             <div>
               <Button
@@ -86,6 +86,7 @@ export function WordsPage({
           title={c.due(value.due)}
           action={c.start}
           href="#/word-practice"
+          who={['be', 'cheer']}
         />
       ) : (
         <Card>

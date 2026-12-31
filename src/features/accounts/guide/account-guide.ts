@@ -8,10 +8,10 @@ import { buildPdf, type PdfPage } from './pdf'
 const width = 1654
 const height = 2339
 const margin = 140
-const ink = '#0b1636'
-const soft = '#475569'
-const blue = '#0b5cff'
-const orange = '#f59e0b'
+const ink = '#0b1f5c'
+const soft = '#44568a'
+const blue = '#1a57c2'
+const orange = '#ff6b2c'
 // The pictures show a phone screen of 390 by 640.
 const pictureWidth = 292
 const zoom = pictureWidth / 390
@@ -51,7 +51,7 @@ export async function createAccountGuide(
   const pictures = new Map<string, HTMLImageElement>()
   // The font comes in parts, so every letter that is drawn is asked for first.
   const letters = [
-    'Hướng dẫn dùng EnglishFam · trang Dành cho học sinh phụ huynh 0123456789',
+    'Hướng dẫn dùng The English Family · trang Dành cho học sinh phụ huynh 0123456789',
     account.display_name,
     JSON.stringify(sections),
   ].join(' ')
@@ -81,7 +81,11 @@ export async function createAccountGuide(
     pages.push({ canvas, texts: [] })
     font(24)
     pen.fillStyle = soft
-    pen.fillText(`EnglishFam · trang ${pages.length}`, margin, height - 80)
+    pen.fillText(
+      `The English Family · trang ${pages.length}`,
+      margin,
+      height - 80,
+    )
     y = 90
   }
   const lines = (text: string, limit: number) => {
@@ -111,8 +115,8 @@ export async function createAccountGuide(
   shape.fillRect(0, 0, 120, 120)
   pen.drawImage(mark, margin, y)
   pen.fillStyle = ink
-  font(58, 700)
-  pen.fillText('Hướng dẫn dùng EnglishFam', margin + 150, y + 56)
+  font(50, 700)
+  pen.fillText('Hướng dẫn dùng The English Family', margin + 150, y + 56)
   font(32)
   pen.fillStyle = soft
   const person = account.role === 'STUDENT' ? 'học sinh' : 'phụ huynh'
@@ -131,7 +135,7 @@ export async function createAccountGuide(
     ['Email', account.email],
     ['Mật khẩu', account.password],
   ]
-  pen.fillStyle = '#eff6ff'
+  pen.fillStyle = '#eaf5ff'
   pen.beginPath()
   pen.roundRect(margin, y, width - 2 * margin, rows.length * 70 + 44, 28)
   pen.fill()
@@ -293,7 +297,10 @@ export async function createAccountGuide(
       }
     }),
   )
-  const file = buildPdf(drawn, `Hướng dẫn EnglishFam - ${account.display_name}`)
+  const file = buildPdf(
+    drawn,
+    `Hướng dẫn The English Family - ${account.display_name}`,
+  )
   return new Blob([file as Uint8Array<ArrayBuffer>], {
     type: 'application/pdf',
   })
@@ -301,5 +308,5 @@ export async function createAccountGuide(
 
 export async function downloadAccountGuide(account: GuideAccount) {
   const blob = await createAccountGuide(account, window.location.origin)
-  download(blob, `EnglishFam-${account.email.split('@')[0]}.pdf`)
+  download(blob, `TheEnglishFamily-${account.email.split('@')[0]}.pdf`)
 }

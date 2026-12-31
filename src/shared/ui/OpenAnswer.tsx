@@ -27,12 +27,12 @@ const copy = {
       `${prepare ? `Think for ${prepare} seconds, then talk` : 'Talk'} for about ${seconds} seconds. You can speak sentence by sentence.`,
     noticeTitle: 'Before you speak',
     notice:
-      'The company that makes your browser (such as Google, Apple or Microsoft) turns your voice into text. EnglishFam never records or keeps your voice. Children: ask an adult first.',
+      'The company that makes your browser (such as Google, Apple or Microsoft) turns your voice into text. The English Family never records or keeps your voice. Children: ask an adult first.',
     recordNotice:
       'Your voice is recorded in this part, so that the administrator can mark it. The recording is deleted when the results are out. The company that makes your browser also turns your voice into text. Children: ask an adult first.',
     agree: 'OK, use the microphone',
     missing:
-      'This browser cannot check speaking. Open EnglishFam in Chrome or Edge, or in Safari on an iPhone or iPad.',
+      'This browser cannot check speaking. Open The English Family in Chrome or Edge, or in Safari on an iPhone or iPad.',
     problem: {
       blocked:
         'The microphone is turned off for this page. Allow it in the browser settings, then try again.',
@@ -61,12 +61,12 @@ const copy = {
       `${prepare ? `Nghĩ ${prepare} giây, rồi nói` : 'Nói'} khoảng ${seconds} giây. Bạn có thể nói từng câu một.`,
     noticeTitle: 'Trước khi nói',
     notice:
-      'Hãng làm ra trình duyệt (như Google, Apple hoặc Microsoft) sẽ đổi giọng nói thành chữ. EnglishFam không ghi âm và không lưu giọng nói. Nếu còn nhỏ, bạn hỏi người lớn trước nhé.',
+      'Hãng làm ra trình duyệt (như Google, Apple hoặc Microsoft) sẽ đổi giọng nói thành chữ. The English Family không ghi âm và không lưu giọng nói. Nếu còn nhỏ, bạn hỏi người lớn trước nhé.',
     recordNotice:
       'Phần này có ghi âm giọng nói để quản trị viên chấm. Bản ghi âm được xóa khi có kết quả. Hãng làm ra trình duyệt cũng đổi giọng nói thành chữ. Nếu còn nhỏ, bạn hỏi người lớn trước nhé.',
     agree: 'Đồng ý, dùng micro',
     missing:
-      'Trình duyệt này chưa kiểm tra được phần nói. Hãy mở EnglishFam bằng Chrome hoặc Edge, hoặc Safari trên iPhone, iPad.',
+      'Trình duyệt này chưa kiểm tra được phần nói. Hãy mở The English Family bằng Chrome hoặc Edge, hoặc Safari trên iPhone, iPad.',
     problem: {
       blocked:
         'Trang này chưa được dùng micro. Hãy cho phép trong phần cài đặt của trình duyệt rồi thử lại.',
