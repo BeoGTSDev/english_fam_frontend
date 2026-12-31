@@ -1,147 +1,49 @@
 .auth-page {
-  --auth-primary: #0b5cff;
-  --auth-primary-hover: #175cd3;
-  --auth-canvas: #f8fafc;
-  --auth-surface: #ffffff;
-  --auth-input-surface: #f8fafc;
-  --auth-interactive-hover: #eff6ff;
-  --auth-toggle-surface: rgb(255 255 255 / 70%);
-  --auth-text: #0f172a;
-  --auth-text-secondary: #475569;
-  --auth-muted: #64748b;
-  --auth-border: #7c8ba1;
-  --auth-card-border: rgb(203 213 225 / 72%);
-  --auth-focus: #0e7490;
-  --auth-focus-ring: rgb(14 116 144 / 16%);
-  --auth-error: #b42318;
-  --auth-submit-text: #ffffff;
-  --auth-card-shadow: 0 12px 32px rgb(7 18 43 / 12%);
-  --auth-glow-one: rgb(219 243 255 / 75%);
-  --auth-glow-two: rgb(186 230 253 / 60%);
-  --auth-wave-one: #dbf3ff;
-  --auth-wave-two: #a8dfff;
-  --auth-wave-three: #5ab9f5;
-  --auth-wave-four: #0b5cff;
+  --auth-primary: var(--color-action);
+  --auth-input-surface: var(--color-surface);
+  --auth-interactive-hover: var(--color-hover);
+  --auth-text: var(--color-ink);
+  --auth-text-secondary: var(--color-ink-soft);
+  --auth-muted: var(--color-ink-soft);
+  --auth-border: color-mix(in srgb, var(--ink) 45%, var(--color-surface));
+  --auth-focus: var(--color-focus);
+  --auth-error: var(--color-danger);
+  --ground: clamp(56px, 11svh, 104px);
 
-  position: relative;
-  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-height: 100vh;
   min-height: 100svh;
   place-items: center;
-  overflow: hidden;
-  padding: 32px;
-  color: var(--auth-text);
+  padding: 32px 32px calc(var(--ground) + 32px);
   font-weight: 500;
-  background:
-    radial-gradient(circle at 18% 16%, var(--auth-glow-one), transparent 32%),
-    radial-gradient(circle at 82% 28%, var(--auth-glow-two), transparent 34%),
-    var(--auth-canvas);
-  transition:
-    color 300ms ease,
-    background 400ms ease;
 }
 
-.auth-page[data-theme='sunset'] {
-  --auth-primary: #c2410c;
-  --auth-primary-hover: #9a3412;
-  --auth-canvas: #fffbf5;
-  --auth-input-surface: #fdf9f3;
-  --auth-interactive-hover: #f2ebdf;
-  --auth-text: #1c1105;
-  --auth-text-secondary: #6b5c47;
-  --auth-muted: #786b58;
-  --auth-border: #8f8373;
-  --auth-card-border: rgb(221 211 195 / 72%);
-  --auth-focus: #d4500f;
-  --auth-focus-ring: rgb(232 98 42 / 14%);
-  --auth-card-shadow: 0 12px 32px rgb(232 98 42 / 15%);
-  --auth-glow-one: rgb(253 230 138 / 38%);
-  --auth-glow-two: rgb(251 146 60 / 18%);
-  --auth-wave-one: #fde68a;
-  --auth-wave-two: #fdba74;
-  --auth-wave-three: #fb923c;
-  --auth-wave-four: #ea580c;
+/* The street of the public page; whoever is home waves from the pavement. */
+.auth-page .roofs {
+  --size: clamp(120px, 24svh, 204px);
+  bottom: var(--ground);
 }
 
-.auth-page[data-theme='night'] {
-  --auth-primary: #38bdf8;
-  --auth-primary-hover: #0ea5e9;
-  --auth-canvas: #060e16;
-  --auth-surface: #0a1620;
-  --auth-input-surface: #081420;
-  --auth-interactive-hover: #122436;
-  --auth-toggle-surface: rgb(56 189 248 / 8%);
-  --auth-text: #e8f4fc;
-  --auth-text-secondary: #8eafc4;
-  --auth-muted: #6b8ca2;
-  --auth-border: #486e8e;
-  --auth-card-border: #162a3a;
-  --auth-focus: #38bdf8;
-  --auth-focus-ring: rgb(56 189 248 / 14%);
-  --auth-error: #f97066;
-  --auth-submit-text: #041a2c;
-  --auth-card-shadow: 0 12px 38px rgb(0 0 0 / 60%);
-  --auth-glow-one: rgb(56 189 248 / 5%);
-  --auth-glow-two: rgb(14 165 233 / 4%);
-  --auth-wave-one: #0c3a5a;
-  --auth-wave-two: #0a4a6e;
-  --auth-wave-three: #082e48;
-  --auth-wave-four: #041a2c;
-}
-
-.auth-page[data-theme='sunrise'] {
-  --auth-primary: #e11d48;
-  --auth-primary-hover: #be123c;
-  --auth-canvas: #fff5f7;
-  --auth-input-surface: #fdf5f8;
-  --auth-interactive-hover: #f2e2ea;
-  --auth-text: #1a0810;
-  --auth-text-secondary: #64475a;
-  --auth-muted: #7e6374;
-  --auth-border: #94768a;
-  --auth-card-border: rgb(228 206 216 / 72%);
-  --auth-focus: #be123c;
-  --auth-focus-ring: rgb(225 29 72 / 14%);
-  --auth-card-shadow: 0 12px 32px rgb(225 29 72 / 12%);
-  --auth-glow-one: rgb(254 205 211 / 40%);
-  --auth-glow-two: rgb(251 113 133 / 16%);
-  --auth-wave-one: #fecdd3;
-  --auth-wave-two: #fda4af;
-  --auth-wave-three: #fb7185;
-  --auth-wave-four: #e11d48;
-}
-
-.auth-waves {
+.auth-ground {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
   z-index: -1;
-  width: 100%;
-  height: min(47vh, 420px);
+  inset: auto 0 0;
+  height: var(--ground);
+  border-top: 12px solid var(--yard);
+  background: var(--walk);
 }
 
-.auth-wave {
-  transition: fill 400ms ease;
+.auth-page .auth-family {
+  position: absolute;
+  bottom: calc(var(--ground) * 0.4);
+  left: calc(50% + 280px);
+  height: clamp(150px, 27svh, 230px);
 }
 
-.auth-wave--one {
-  fill: var(--auth-wave-one);
-}
-
-.auth-wave--two {
-  fill: var(--auth-wave-two);
-}
-
-.auth-wave--three {
-  fill: var(--auth-wave-three);
-}
-
-.auth-wave--four {
-  fill: var(--auth-wave-four);
-  fill-opacity: 0.82;
+.auth-page .auth-family--left {
+  right: calc(50% + 280px);
+  left: auto;
 }
 
 .auth-card {
@@ -149,14 +51,10 @@
   width: min(100%, 480px);
   justify-self: center;
   padding: clamp(28px, 4vw, 48px);
-  border: 1px solid var(--auth-card-border);
   border-radius: 24px;
-  background: var(--auth-surface);
-  box-shadow: var(--auth-card-shadow);
-  transition:
-    border-color 300ms ease,
-    background 300ms ease,
-    box-shadow 300ms ease;
+  color: var(--auth-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
 }
 
 .auth-form {
@@ -198,9 +96,9 @@
   height: 44px;
   place-items: center;
   border: 1px solid var(--auth-border);
-  border-radius: 12px;
+  border-radius: 14px;
   color: var(--auth-primary);
-  background: var(--auth-toggle-surface);
+  background: transparent;
   cursor: pointer;
   transition:
     color 200ms ease,
@@ -245,10 +143,9 @@
 .auth-heading h1 {
   margin: 0;
   color: var(--auth-text);
-  font-size: clamp(30px, 4vw, 36px);
-  font-weight: 700;
-  line-height: 1.22;
-  letter-spacing: -0.025em;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.1;
 }
 
 .auth-heading p {
@@ -278,7 +175,7 @@
   min-height: 52px;
   overflow: hidden;
   border: 1px solid var(--auth-border);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--auth-input-surface);
   transition:
     border-color 150ms ease,
@@ -288,7 +185,7 @@
 
 .auth-input-shell:focus-within {
   border-color: var(--auth-focus);
-  box-shadow: 0 0 0 3px var(--auth-focus-ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--auth-focus) 20%, transparent);
 }
 
 .auth-input-shell > svg {
@@ -382,9 +279,8 @@
 
 .auth-form-error {
   padding: 12px 16px;
-  border: 1px solid rgb(180 35 24 / 30%);
-  border-radius: 12px;
-  background: rgb(180 35 24 / 6%);
+  border-radius: 14px;
+  background: var(--color-danger-soft);
 }
 
 .auth-keep {
@@ -418,18 +314,18 @@
   margin-top: 4px;
   padding: 12px 20px;
   border: 0;
-  border-radius: 12px;
-  color: var(--auth-submit-text);
-  background: var(--auth-primary);
+  border-radius: 14px;
+  color: var(--color-on-go);
+  background: var(--color-go);
   font-size: 16px;
   font-weight: 700;
   line-height: 24px;
   cursor: pointer;
-  transition: background 150ms ease;
+  transition: filter 150ms ease;
 }
 
 .auth-submit:hover:not(:disabled) {
-  background: var(--auth-primary-hover);
+  filter: brightness(1.08);
 }
 
 .auth-submit:disabled {
@@ -441,7 +337,6 @@
   .auth-page {
     align-items: start;
     padding: 16px;
-    overflow-y: auto;
   }
 
   .auth-card {
@@ -456,15 +351,31 @@
   }
 
   .auth-heading h1 {
-    font-size: 30px;
-    line-height: 38px;
+    font-size: 34px;
+  }
+
+  /* Under the card there is room for everybody in one row. */
+  .auth-page .auth-family {
+    left: 50%;
+    height: clamp(96px, 100svh - 640px, 150px);
+  }
+
+  .auth-page .auth-family--left {
+    right: 50%;
+    left: auto;
+  }
+}
+
+@media (max-width: 639px) and (max-height: 735px),
+  (min-width: 640px) and (max-width: 939px) {
+  .auth-page .auth-family {
+    display: none;
   }
 }
 
 @media (max-height: 680px) {
   .auth-page {
     align-items: start;
-    overflow-y: auto;
   }
 
   .auth-card {
@@ -473,9 +384,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .auth-page,
-  .auth-card,
-  .auth-wave,
   .auth-input-shell,
   .auth-submit,
   .auth-theme-toggle,

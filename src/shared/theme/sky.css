@@ -1,0 +1,153 @@
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+@import '@fontsource-variable/phudu';
+
+/*
+ * The four skies of the site, for the public page and the app alike: sunrise
+ * unless another part of the day is set. Everything else reads these variables.
+ */
+:root {
+  --s1: #eaf5ff;
+  --s2: #c4e0fc;
+  --s3: #86bdf5;
+  --s4: #4a9bee;
+  --ink: #0b1f5c;
+  --on-sky: #0b1f5c;
+  --bg: #fff;
+  --band: #eaf5ff;
+  --act: #1a57c2;
+  --on-act: #fff;
+  --far: #7db5f3;
+  --near: #1a57c2;
+  --deep: #0b1f5c;
+  --on-deep: #eaf5ff;
+  --wall: #fff;
+  --side: #a3cdfa;
+  --room: #d6e9fd;
+  --room2: #fff3c4;
+  --orb: #fff6cf;
+  --yard: #94d3a6;
+  --tet: #c4162c;
+  --walk: #e3ebf4;
+  --ox: 63%;
+  --oy: 12%;
+  --p2: 38%;
+  --p3: 70%;
+  color-scheme: light;
+}
+:root[data-theme='ocean'] {
+  --s1: #1546c8;
+  --s2: #2a67dc;
+  --p2: 62%;
+  --p3: 82%;
+  --s3: #c4daf0;
+  --s4: #ffc08a;
+  --ink: #0d2a78;
+  --on-sky: #fff;
+  --band: #dfebf8;
+  --act: #ff6b2c;
+  --on-act: #0a1d57;
+  --far: #8fb8ee;
+  --near: #1546c8;
+  --deep: #0d2a78;
+  --on-deep: #fff;
+  --side: #ffc08a;
+  --room: #c4daf0;
+  --room2: #ffe3cb;
+  --orb: #ffe9d3;
+  --yard: #84c997;
+  --tet: #ffdf6b;
+  --walk: #e9eff7;
+  --ox: 88%;
+  --oy: 13%;
+}
+:root[data-theme='sunset'] {
+  --s1: #fff3c4;
+  --s2: #ffcf5c;
+  --s3: #ff9a3d;
+  --s4: #e0567a;
+  --ink: #43206a;
+  --on-sky: #43206a;
+  --band: #fff3c4;
+  --act: #5b2a86;
+  --on-act: #fff3c4;
+  --far: #d4577f;
+  --near: #8a3c86;
+  --deep: #43206a;
+  --on-deep: #fff3c4;
+  --wall: #fffaf0;
+  --side: #e0567a;
+  --room: #ffd98a;
+  --room2: #fff0c9;
+  --floor: #8a3c86;
+  --yard: #d9b45c;
+  --tet: #a3122e;
+  --walk: #ffe6c4;
+  --orb: #fff3c4;
+  --ox: 47%;
+  --oy: 41%;
+}
+:root[data-theme='night'] {
+  --s1: #101b3a;
+  --s2: #35427f;
+  --s3: #7d5ba8;
+  --s4: #f09aa8;
+  --ink: #ffe9d8;
+  --on-sky: #ffe0c7;
+  --bg: #101b3a;
+  --band: #1c2954;
+  --act: #ffe0c7;
+  --on-act: #101b3a;
+  --far: #5c4f93;
+  --near: #27326a;
+  --deep: #0b1330;
+  --on-deep: #ffe0c7;
+  --wall: #4a5597;
+  --side: #2d3870;
+  --room: #fff0d6;
+  --room2: #ffe9e2;
+  --yard: #3a6a68;
+  --tet: #ffdf6b;
+  --walk: #777cab;
+  --orb: #ffe0c7;
+  --ox: 90%;
+  --oy: 9%;
+  --edge: #c9a9cf;
+  color-scheme: dark;
+}
+
+.sky {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(
+    var(--s1),
+    var(--s2) var(--p2),
+    var(--s3) var(--p3),
+    var(--s4)
+  );
+  color: var(--on-sky);
+}
+
+/* Two rows of houses along the bottom of a sky. */
+.roofs {
+  --size: 5rem;
+  position: absolute;
+  z-index: -2;
+  inset: auto 0 0;
+  height: var(--size);
+  background: var(--far);
+  -webkit-mask: var(--m) 0 100% / calc(var(--size) * 3) var(--size) repeat-x;
+  mask: var(--m) 0 100% / calc(var(--size) * 3) var(--size) repeat-x;
+  --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 300' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 300V150h70v-50h8v-14h40v14h10v50h22V60h12V40h50v20h10v240V190h96v-14h34v14h18V96h8l40-30 40 30h8v204V130h86v-26h44v26h22v60h70V84h14V66h54v18h12v106h60v-30h72V300zM22 176v30h22v-30zm70-46v34h20v-34zm84-40v34h24v-34zm0 62v34h24v-34zm84 68v26h26v-26zm124-90v36h26v-36zm0 64v36h26v-36zm96-26v30h24v-30zm56 0v30h24v-30zm160-46v32h22v-32zm0 60v32h22v-32zm84 40v28h22v-28z'/%3E%3C/svg%3E");
+}
+.roofs.n {
+  z-index: -1;
+  background: var(--near);
+  -webkit-mask-size: calc(var(--size) * 2.2) calc(var(--size) * 0.53);
+  mask-size: calc(var(--size) * 2.2) calc(var(--size) * 0.53);
+  -webkit-mask-position: -210px 100%;
+  mask-position: -210px 100%;
+}

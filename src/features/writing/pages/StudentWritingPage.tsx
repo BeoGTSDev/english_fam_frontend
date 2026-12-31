@@ -56,7 +56,7 @@ export function StudentWritingPage({
       ) : tasks.value === undefined ? (
         <Loading label={c.loading} />
       ) : tasks.value === null ? (
-        <EmptyState icon="pencil" title={s.early}>
+        <EmptyState title={s.early}>
           <Button
             className="mt-4"
             onClick={() => {
@@ -67,9 +67,7 @@ export function StudentWritingPage({
           </Button>
         </EmptyState>
       ) : tasks.value.tasks.length === 0 ? (
-        <EmptyState icon="pencil" title={s.none}>
-          {s.noneText}
-        </EmptyState>
+        <EmptyState title={s.none}>{s.noneText}</EmptyState>
       ) : (
         groups.map(
           ([title, items]) =>

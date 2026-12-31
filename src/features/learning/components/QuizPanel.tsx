@@ -60,8 +60,7 @@ export function QuizPanel({
       <LoadFailed message={c.failed} retry={c.retry} onRetry={quiz.reload} />
     )
   if (quiz.value === undefined) return <Loading label={c.loading} />
-  if (quiz.value === null)
-    return <EmptyState icon="clipboard" title={c.quiz.none} />
+  if (quiz.value === null) return <EmptyState title={c.quiz.none} />
   const { kind, questions, last } = quiz.value
   const left = questions.filter((item) => !answers[item.id]).length
 

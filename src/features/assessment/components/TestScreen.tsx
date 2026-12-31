@@ -300,7 +300,7 @@ export function TestScreen({
   return createPortal(
     <div
       lang={language}
-      className="fixed inset-0 z-50 flex flex-col bg-surface text-ink"
+      className="fixed inset-0 z-50 flex flex-col bg-surface text-ink [&_:is(h1,h2)]:font-sans"
     >
       <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line px-5 py-2">
         <h1 className="grow font-semibold">{paper.name}</h1>

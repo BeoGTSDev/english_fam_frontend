@@ -114,7 +114,7 @@ export function GuardianWritingPage({
               {rows(waiting, g.open)}
             </section>
           ) : (
-            <EmptyState icon="pencil" title={g.none} />
+            <EmptyState title={g.none} />
           )}
           {marked.length > 0 && (
             <section className="space-y-3">

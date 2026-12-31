@@ -50,7 +50,7 @@ export function buildPdf(pages: readonly PdfPage[], title: string): Uint8Array {
     3,
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
   )
-  object(4, `<< /Title <${name}> /Producer (EnglishFam) >>`)
+  object(4, `<< /Title <${name}> /Producer (The English Family) >>`)
   pages.forEach((page, index) => {
     const id = first + index * 3
     const scale = pageWidth / page.width

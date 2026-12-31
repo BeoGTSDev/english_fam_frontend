@@ -204,9 +204,7 @@ export function WordGamePage({
       ) : !load.value ? (
         <Loading label={c.loading} />
       ) : !load.value.length ? (
-        <EmptyState icon="letters" title={c.none}>
-          {c.noneText}
-        </EmptyState>
+        <EmptyState title={c.none}>{c.noneText}</EmptyState>
       ) : game === 'LISTEN' ? (
         <ListenAndChoose key={round} {...play} end={end} />
       ) : score ? (

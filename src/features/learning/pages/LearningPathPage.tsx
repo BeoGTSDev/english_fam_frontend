@@ -82,7 +82,7 @@ export function LearningPathPage({
       ) : path.value === undefined ? (
         <Loading label={c.loading} shape="start" heading={c.path.later} />
       ) : path.value === null ? (
-        <EmptyState icon="flag" title={c.path.empty}>
+        <EmptyState title={c.path.empty}>
           <p>{c.path.emptyText}</p>
           <Button
             className="mt-4"
@@ -103,10 +103,11 @@ export function LearningPathPage({
                 .join(' · ')}
               action={first.sessionId ? c.path.resume : c.path.start}
               disabled={lesson.busy || first.locked}
+              who={['an', 'wave']}
               onStart={() => open(first)}
             />
           ) : (
-            <EmptyState icon="star" title={c.path.allDone}>
+            <EmptyState happy title={c.path.allDone}>
               {c.path.allDoneText}
             </EmptyState>
           )}

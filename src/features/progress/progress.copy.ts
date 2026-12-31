@@ -42,11 +42,11 @@ const en = {
     timetable: '10 minutes before each English time',
     notHere: 'This device does not ring yet. Press here, then Save.',
     blocked:
-      'Notifications are turned off for EnglishFam. Allow them in the settings of this device, then try again.',
+      'Notifications are turned off for The English Family. Allow them in the settings of this device, then try again.',
     failed: 'This could not be saved. Please try again.',
     homeScreen:
-      'On an iPhone or iPad: tap Share, then “Add to Home Screen”. Open EnglishFam from there and turn the reminder on.',
-    none: 'This browser cannot show reminders. Open EnglishFam in Chrome or Edge.',
+      'On an iPhone or iPad: tap Share, then “Add to Home Screen”. Open The English Family from there and turn the reminder on.',
+    none: 'This browser cannot show reminders. Open The English Family in Chrome or Edge.',
   },
   goal: {
     title: 'Daily goal',
@@ -270,11 +270,11 @@ const vi: typeof en = {
     timetable: 'Trước mỗi giờ học tiếng Anh 10 phút',
     notHere: 'Máy này chưa reo. Bấm vào đây rồi bấm Lưu.',
     blocked:
-      'Thông báo của EnglishFam đang bị tắt. Bạn cho phép trong phần cài đặt của máy rồi thử lại nhé.',
+      'Thông báo của The English Family đang bị tắt. Bạn cho phép trong phần cài đặt của máy rồi thử lại nhé.',
     failed: 'Chưa lưu được. Vui lòng thử lại.',
     homeScreen:
-      'Trên iPhone, iPad: bấm nút Chia sẻ, chọn “Thêm vào MH chính”, mở EnglishFam từ đó rồi bật nhắc học.',
-    none: 'Trình duyệt này không hiện được nhắc học. Bạn mở EnglishFam bằng Chrome hoặc Edge nhé.',
+      'Trên iPhone, iPad: bấm nút Chia sẻ, chọn “Thêm vào MH chính”, mở The English Family từ đó rồi bật nhắc học.',
+    none: 'Trình duyệt này không hiện được nhắc học. Bạn mở The English Family bằng Chrome hoặc Edge nhé.',
   },
   goal: {
     title: 'Mục tiêu mỗi ngày',

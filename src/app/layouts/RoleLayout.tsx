@@ -177,29 +177,36 @@ export function RoleLayout({
           {menu}
         </Dialog>
       )}
-      <main
-        ref={main}
-        tabIndex={-1}
-        aria-label={route.label[language]}
-        className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 outline-none sm:px-8 sm:py-10"
-      >
-        {outdated && (
-          <div
-            role="status"
-            className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl bg-brand-subtle px-4 py-2 font-medium"
-          >
-            {c.newVersion}
-            <Button kind="soft" onClick={() => window.location.reload()}>
-              {c.reload}
-            </Button>
-          </div>
-        )}
-        {role === 'ADMIN' ? (
-          <ApprovalProvider locale={locale}>{page}</ApprovalProvider>
-        ) : (
-          page
-        )}
-      </main>
+      <div className="flex min-h-[calc(100dvh-3.8rem)] flex-col lg:min-h-dvh">
+        <main
+          ref={main}
+          tabIndex={-1}
+          aria-label={route.label[language]}
+          className="mx-auto w-full max-w-6xl min-w-0 grow px-4 py-6 outline-none sm:px-8 sm:py-10"
+        >
+          {outdated && (
+            <div
+              role="status"
+              className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl bg-brand-subtle px-4 py-2 font-medium"
+            >
+              {c.newVersion}
+              <Button kind="soft" onClick={() => window.location.reload()}>
+                {c.reload}
+              </Button>
+            </div>
+          )}
+          {role === 'ADMIN' ? (
+            <ApprovalProvider locale={locale}>{page}</ApprovalProvider>
+          ) : (
+            page
+          )}
+        </main>
+        {/* The houses of the public page, far away in the haze. */}
+        <div aria-hidden="true" className="relative isolate h-28 opacity-45">
+          <div className="roofs" />
+          <div className="roofs n" />
+        </div>
+      </div>
     </div>
   )
 }

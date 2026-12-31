@@ -109,3 +109,13 @@
     }
   }
 }
+
+/* A row of whole people, as high as the box it is given. */
+.people {
+  display: flex;
+  align-items: flex-end;
+}
+.people svg {
+  overflow: visible;
+  height: 100%;
+}

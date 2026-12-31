@@ -21,7 +21,7 @@ const signIn = (role: Role): GuideSection => ({
   pictures: [
     {
       name: role === 'STUDENT' ? 'student-sign-in' : 'guardian-sign-in',
-      mark: [37, 523, 316, 52],
+      mark: [36, 521, 318, 52],
       text: 'Nhập email và mật khẩu, rồi bấm Đăng nhập.',
     },
     role === 'STUDENT'
@@ -63,7 +63,7 @@ const changePassword = (role: Role): GuideSection => {
       },
       {
         name: `${own}-password`,
-        mark: role === 'STUDENT' ? [17, 551, 356, 64] : [17, 490, 356, 64],
+        mark: [17, 439, 356, 64],
         text: 'Bấm vào dòng Mật khẩu, nhập mật khẩu hiện tại và mật khẩu mới.',
       },
     ],
@@ -91,7 +91,7 @@ export const guideSections = (role: Role): GuideSection[] =>
           pictures: [
             {
               name: 'student-home',
-              mark: [33, 366, 324, 44],
+              mark: [33, 394, 324, 44],
               text: 'Đến giờ hẹn, mở Bài đầu vào ở trang chủ.',
             },
           ],
@@ -113,8 +113,8 @@ export const guideSections = (role: Role): GuideSection[] =>
             },
             {
               name: 'student-lesson',
-              mark: [16, 596, 358, 44],
-              text: 'Đọc xong thì bấm nút ở cuối trang để luyện tập.',
+              mark: [33, 580, 213, 44],
+              text: 'Đọc xong mỗi bước thì bấm Tiếp tục.',
             },
             {
               name: 'student-words',
@@ -141,7 +141,7 @@ export const guideSections = (role: Role): GuideSection[] =>
           pictures: [
             {
               name: 'guardian-students',
-              mark: [17, 348, 356, 88],
+              mark: [17, 490, 356, 88],
               text: 'Ở trang chủ, bấm vào tên con.',
             },
             {

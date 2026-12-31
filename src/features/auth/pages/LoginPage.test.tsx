@@ -27,7 +27,6 @@ describe('LoginPage', () => {
     expect(html).toContain('noValidate=""')
 
     // Theme & Accessible Toggle
-    expect(html).toContain('data-theme="ocean"')
     expect(html).toContain('aria-label="Switch to theme Sunset"')
     expect(html).toContain('title="Switch to theme Sunset"')
 
@@ -37,7 +36,7 @@ describe('LoginPage', () => {
 
     // Brand logo, which leads to the public page
     expect(html).toContain('<a href="/"')
-    expect(html).toContain('aria-label="EnglishFam"')
+    expect(html).toContain('aria-label="The English Family"')
     expect(html).toContain('englishfam-logo.png')
 
     // Submit button

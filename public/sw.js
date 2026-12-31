@@ -71,7 +71,7 @@ self.addEventListener('fetch', (event) => {
 // A reminder comes without content, so nothing about the student is sent.
 self.addEventListener('push', (event) => {
   event.waitUntil(
-    self.registration.showNotification('EnglishFam', {
+    self.registration.showNotification('The English Family', {
       body: 'Bạn có việc sắp tới, mở ra xem nhé!',
       icon: '/icons/icon-192.png',
       badge: '/icons/favicon-48.png',

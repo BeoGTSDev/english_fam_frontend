@@ -67,7 +67,7 @@ export function TestFormReview({
   const make = () => onStep('forms', { kept: [...kept] }, f.made)
   if (!session.forms.length)
     return (
-      <EmptyState icon="clipboard" title={f.none}>
+      <EmptyState title={f.none}>
         <p>{f.noneText}</p>
         {editable && (
           <Button className="mt-4" disabled={busy} onClick={make}>

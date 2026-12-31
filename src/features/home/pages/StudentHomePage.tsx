@@ -261,7 +261,7 @@ export function StudentHomePage({
                 )}
               </>
             ) : (
-              <EmptyState icon="star" title={c.done[0]!}>
+              <EmptyState happy title={c.done[0]!}>
                 {c.done[1]}
               </EmptyState>
             )}
@@ -282,7 +282,7 @@ export function StudentHomePage({
           <h3 className="text-lg font-semibold">{c.next}</h3>
           {value.nextStep === 'PLACEMENT_NOT_OPEN' ||
           value.nextStep === 'NO_LESSONS' ? (
-            <EmptyState icon="pause" title={c[value.nextStep][0]!}>
+            <EmptyState title={c[value.nextStep][0]!}>
               {c[value.nextStep][1]}
             </EmptyState>
           ) : (

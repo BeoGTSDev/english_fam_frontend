@@ -47,7 +47,7 @@ export function WordPracticePage({
       ) : !cards ? (
         <Loading label={c.loading} />
       ) : !cards.length ? (
-        <EmptyState icon="check" title={c.done}>
+        <EmptyState happy title={c.done}>
           {c.doneText}
         </EmptyState>
       ) : fresh.length > 0 && readRound !== round ? (

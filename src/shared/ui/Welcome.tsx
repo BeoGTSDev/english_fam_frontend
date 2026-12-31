@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useNow } from '../hooks/useNow'
 import { familyTimeZone as timeZone } from '../i18n/language'
-import { waves } from './waves'
+import { People } from '../people/People'
 
 function Clock({ locale }: { locale: string }) {
   const now = useNow()
@@ -24,7 +24,14 @@ function Clock({ locale }: { locale: string }) {
   )
 }
 
-/** The greeting repeats the sign-in page's waves, so the app feels like one place. */
+const family = [
+  ['be', 'cheer'],
+  ['an', 'wave'],
+  ['chi', 'stand'],
+  ['me', 'wave'],
+] as const
+
+/** The street of the public page, under the sky of the hour. */
 export function Welcome({
   hello,
   name,
@@ -37,31 +44,21 @@ export function Welcome({
   children?: ReactNode
 }) {
   return (
-    <div className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-hero-from to-hero-to px-5 pt-4 pb-10 text-white sm:px-8 sm:pt-5">
+    <div className="sky rounded-3xl px-5 pt-4 pb-24 sm:px-8 sm:pt-5">
       <div className="flex items-start justify-between gap-4">
-        <h2 className="min-w-0 text-xl font-bold tracking-tight break-words sm:text-2xl">
+        <h2 className="min-w-0 text-xl font-bold break-words sm:text-3xl">
           {hello}, <span className="inline-block">{name}!</span>
         </h2>
         <Clock locale={locale} />
       </div>
       {children && <p className="mt-1 max-w-xl">{children}</p>}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1440 120"
-        preserveAspectRatio="none"
-        className="absolute inset-x-0 bottom-0 -z-10 h-10 w-full"
-      >
-        <path
-          className="origin-center fill-wave-one motion-safe:animate-drift"
-          fillOpacity="0.35"
-          d={waves[0]}
-        />
-        <path
-          className="origin-center fill-wave-two [animation-direction:alternate-reverse]! motion-safe:animate-drift"
-          fillOpacity="0.5"
-          d={waves[1]}
-        />
-      </svg>
+      <div className="roofs" />
+      <div className="roofs n" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-4 bg-(--yard)" />
+      <People
+        who={family}
+        className="absolute right-4 bottom-1.5 h-18 sm:right-8"
+      />
     </div>
   )
 }

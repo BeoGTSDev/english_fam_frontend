@@ -82,7 +82,7 @@ export function AssessmentReviewPage({
       <ErrorNotice error={state.error} c={c} />
       {state.busy && <p role="status">{c.working}</p>}
       {!state.items.length && !state.busy && !state.error && (
-        <EmptyState icon="check" title={c.empty} />
+        <EmptyState happy title={c.empty} />
       )}
       {state.items.length > 0 && (
         <List>

@@ -80,9 +80,7 @@ export function GuardianStudentsPage({
         ) : !students.value ? (
           <Loading label={c.loading} shape="people" />
         ) : students.value.length === 0 ? (
-          <EmptyState icon="users" title={g.none}>
-            {g.noneText}
-          </EmptyState>
+          <EmptyState title={g.none}>{g.noneText}</EmptyState>
         ) : (
           <List>
             {students.value.map((student) => (

@@ -102,7 +102,7 @@ function DuePanel({
             </section>
           </>
         ) : (
-          <EmptyState icon="check" title={c.review.empty}>
+          <EmptyState happy title={c.review.empty}>
             {c.review.emptyText}
           </EmptyState>
         )

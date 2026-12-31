@@ -1,3 +1,4 @@
+import { themeAt } from '../../shared/theme/themes'
 import { figure, person } from '../../shared/people/people.js'
 import { elephant } from './elephant.js'
 
@@ -32,25 +33,20 @@ for (const e of document.querySelectorAll('[data-who]')) {
 }
 $('ella').innerHTML = elephant()
 
-// Sky: follows Vietnam time until the visitor picks one
+// Sky: follows the clock until the visitor picks one
 const skies = [
-  ['sang', 'Sáng', 5, '#eaf5ff'],
-  ['trua', 'Trưa', 11, '#1546c8'],
-  ['chieu', 'Chiều', 15, '#fff3c4'],
-  ['toi', 'Tối', 18, '#101b3a'],
+  ['sunrise', 'Sáng', '#eaf5ff'],
+  ['ocean', 'Trưa', '#1546c8'],
+  ['sunset', 'Chiều', '#fff3c4'],
+  ['night', 'Tối', '#101b3a'],
 ]
-const h = +new Intl.DateTimeFormat('en', {
-  hour: 'numeric',
-  hourCycle: 'h23',
-  timeZone: 'Asia/Ho_Chi_Minh',
-}).format()
-const now = (skies.findLast((s) => h >= s[2]) || skies[3])[0]
+const now = themeAt(new Date())
 // The strip around the clock on phones takes the colour of the sky
 const paint = (t) => {
-  document.body.dataset.t = t
+  document.documentElement.dataset.theme = t
   document
     .querySelector('meta[name="theme-color"]')
-    .setAttribute('content', skies.find((s) => s[0] === t)[3])
+    .setAttribute('content', skies.find((s) => s[0] === t)[2])
 }
 paint(now)
 $('sky').innerHTML = skies
@@ -525,8 +521,8 @@ const fireworks = async () => {
   }
 }
 const finale = async () => {
-  if (!document.body.matches('[data-t=toi]')) {
-    $('sky-toi').click()
+  if (document.documentElement.dataset.theme !== 'night') {
+    $('sky-night').click()
     await wait(calm ? 0 : 800)
   }
   await leave()
@@ -979,7 +975,7 @@ hero.addEventListener(
     e.preventDefault()
     e.stopPropagation()
     let [en, vi] = t.dataset.word.split('|')
-    if (en === 'sun' && document.body.dataset.t === 'toi')
+    if (en === 'sun' && document.documentElement.dataset.theme === 'night')
       [en, vi] = ['moon', 'mặt trăng']
     const o = hero.getBoundingClientRect(),
       w = document.createElement('span')

@@ -94,7 +94,7 @@ export function MistakesPanel({
   const { total, items } = mistakes.value
   if (items.length === 0)
     return (
-      <EmptyState icon="check" title={c.mistakes.empty}>
+      <EmptyState happy title={c.mistakes.empty}>
         {c.mistakes.emptyText}
       </EmptyState>
     )

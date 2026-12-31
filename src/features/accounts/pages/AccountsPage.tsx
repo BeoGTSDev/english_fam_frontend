@@ -298,13 +298,11 @@ export function AccountsPage({
               </Groups>
             </section>
           ) : showDeleted && !deletedCount ? (
-            <EmptyState icon="users" title={c.noDeleted} />
+            <EmptyState title={c.noDeleted} />
           ) : view === 'households' && !homes.length && !search.trim() ? (
-            <EmptyState icon="users" title={c.noHousehold} />
+            <EmptyState title={c.noHousehold} />
           ) : (
-            <EmptyState icon="search" title={c.noMatch}>
-              {c.noMatchHint}
-            </EmptyState>
+            <EmptyState title={c.noMatch}>{c.noMatchHint}</EmptyState>
           )}
         </>
       ) : accounts.failed ? (

@@ -101,7 +101,7 @@ export function WeeksPage({
       ) : !weeks.value ? (
         <Loading label={c.loading} shape="people" />
       ) : weeks.value.students.length === 0 ? (
-        <EmptyState icon="users" title={c.noStudents} />
+        <EmptyState title={c.noStudents} />
       ) : (
         <List>
           {weeks.value.students.map((student) => {

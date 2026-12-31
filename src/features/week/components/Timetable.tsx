@@ -97,7 +97,7 @@ export function Timetable({
       )}
       {later && <Alert tone="success">{c.fromNextWeek}</Alert>}
       {slots.length === 0 && (
-        <EmptyState icon="calendar" title={c.emptyWeek}>
+        <EmptyState title={c.emptyWeek}>
           {editable && c.emptyWeekText}
         </EmptyState>
       )}

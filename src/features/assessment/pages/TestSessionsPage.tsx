@@ -490,9 +490,7 @@ export function TestSessionsPage({
               )}
             </FirstFew>
           ) : (
-            <EmptyState icon="clipboard" title={c.none}>
-              {c.noneText}
-            </EmptyState>
+            <EmptyState title={c.none}>{c.noneText}</EmptyState>
           )}
           {all.value.space.used > 0 && (
             <p className="text-sm text-ink-soft">
