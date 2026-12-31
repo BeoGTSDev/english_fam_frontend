@@ -55,6 +55,7 @@ export function TestPlanForm({
   api,
   from,
   id,
+  timesOnly = false,
   busy,
   error,
   c,
@@ -68,6 +69,8 @@ export function TestPlanForm({
   from: SessionDetail | null
   /** The draft that is changed; null plans a new one. */
   id: string | null
+  /** The form is locked, so what it was made from stays. */
+  timesOnly?: boolean
   busy: boolean
   error: string
   c: TestAdminCopy
@@ -163,26 +166,30 @@ export function TestPlanForm({
       last_entry_at: new Date(opens + entry * 60_000).toISOString(),
       duration_minutes: length,
       rejoin_minutes: rejoin,
-      form_rules: {
-        kind,
-        counts: Object.fromEntries(
-          (kind === 'IELTS' ? Object.keys(skills) : [...chosenSkills]).map(
-            (s) => [s, each],
-          ),
-        ),
-        easier: mixes[mix][0],
-        harder: mixes[mix][1],
-        per_topic: old?.per_topic ?? 2,
-        skip_met: skipMet,
-        long,
-      },
+      form_rules:
+        timesOnly && old
+          ? old
+          : {
+              kind,
+              counts: Object.fromEntries(
+                (kind === 'IELTS'
+                  ? Object.keys(skills)
+                  : [...chosenSkills]
+                ).map((s) => [s, each]),
+              ),
+              easier: mixes[mix][0],
+              harder: mixes[mix][1],
+              per_topic: old?.per_topic ?? 2,
+              skip_met: skipMet,
+              long,
+            },
       student_ids: [...students],
     })
   }
   return (
     <Dialog
       wide
-      title={id ? p.change : p.new}
+      title={timesOnly ? c.move : id ? p.change : p.new}
       closeLabel={p.close}
       onClose={onClose}
       footer={
@@ -236,126 +243,136 @@ export function TestPlanForm({
           )}
           {pick(p.rejoin, rejoin, [5, 10, 15, 30], p.within, setRejoin)}
         </div>
-        <Segmented
-          label={p.kind}
-          value={kind}
-          options={(['GRADE', 'GENERAL', 'IELTS'] as const).map((value) => ({
-            value,
-            text: p.kinds[value],
-          }))}
-          onChange={(value) => {
-            setKind(value)
-            setEach(value === 'GRADE' ? 8 : 12)
-            // A whole set needs almost three hours.
-            setLength(value === 'IELTS' ? 170 : 75)
-          }}
-        />
-        {kind !== 'IELTS' && (
+        {!timesOnly && (
           <>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {pick(p.each, each, [4, 6, 8, 10, 12], String, setEach)}
-              <Segmented
-                label={p.mix}
-                value={mix}
-                options={(['easy', 'even', 'hard'] as const).map((value) => ({
+            <Segmented
+              label={p.kind}
+              value={kind}
+              options={(['GRADE', 'GENERAL', 'IELTS'] as const).map(
+                (value) => ({
                   value,
-                  text: p.mixes[value],
-                }))}
-                onChange={setMix}
-              />
-            </div>
-            <fieldset>
-              <legend className="mb-1.5 text-sm font-semibold">
-                {p.skills}
-              </legend>
-              <div className="flex flex-wrap gap-x-5 gap-y-1">
-                {Object.entries(skills).map(([key, text]) => (
-                  <label
-                    key={key}
-                    className="flex min-h-11 cursor-pointer items-center gap-2"
-                  >
-                    <input
-                      type="checkbox"
-                      className="tick"
-                      checked={chosenSkills.has(key)}
-                      onChange={(event) =>
-                        setSkills(
-                          toggle(chosenSkills, [key], event.target.checked),
-                        )
-                      }
-                    />
-                    {text}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+                  text: p.kinds[value],
+                }),
+              )}
+              onChange={(value) => {
+                setKind(value)
+                setEach(value === 'GRADE' ? 8 : 12)
+                // A whole set needs almost three hours.
+                setLength(value === 'IELTS' ? 170 : 75)
+              }}
+            />
+            {kind !== 'IELTS' && (
+              <>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {pick(p.each, each, [4, 6, 8, 10, 12], String, setEach)}
+                  <Segmented
+                    label={p.mix}
+                    value={mix}
+                    options={(['easy', 'even', 'hard'] as const).map(
+                      (value) => ({
+                        value,
+                        text: p.mixes[value],
+                      }),
+                    )}
+                    onChange={setMix}
+                  />
+                </div>
+                <fieldset>
+                  <legend className="mb-1.5 text-sm font-semibold">
+                    {p.skills}
+                  </legend>
+                  <div className="flex flex-wrap gap-x-5 gap-y-1">
+                    {Object.entries(skills).map(([key, text]) => (
+                      <label
+                        key={key}
+                        className="flex min-h-11 cursor-pointer items-center gap-2"
+                      >
+                        <input
+                          type="checkbox"
+                          className="tick"
+                          checked={chosenSkills.has(key)}
+                          onChange={(event) =>
+                            setSkills(
+                              toggle(chosenSkills, [key], event.target.checked),
+                            )
+                          }
+                        />
+                        {text}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              </>
+            )}
+            <List>
+              <CheckRow title={p.met} checked={skipMet} onChange={setSkipMet} />
+              {kind !== 'IELTS' && (
+                <CheckRow title={p.long} checked={long} onChange={setLong} />
+              )}
+            </List>
+            <section className="space-y-3" aria-label={p.students}>
+              <h4 className="font-bold">
+                {p.students} ({students.size})
+              </h4>
+              {people.value ? (
+                people.value.length ? (
+                  <>
+                    <Field label={p.find} hideLabel>
+                      <input
+                        type="search"
+                        className={fieldClass}
+                        placeholder={p.find}
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                      />
+                    </Field>
+                    <List>
+                      {free.length > 1 && (
+                        <CheckRow
+                          title={p.all}
+                          checked={free.every((person) =>
+                            students.has(person.id),
+                          )}
+                          onChange={(on) =>
+                            setStudents(
+                              toggle(
+                                students,
+                                free.map((person) => person.id),
+                                on,
+                              ),
+                            )
+                          }
+                        />
+                      )}
+                      {shown.map((person) => (
+                        <CheckRow
+                          key={person.id}
+                          title={person.name}
+                          note={person.planned ? p.planned : about(person)}
+                          disabled={person.planned}
+                          checked={students.has(person.id)}
+                          onChange={(on) =>
+                            setStudents(toggle(students, [person.id], on))
+                          }
+                        />
+                      ))}
+                    </List>
+                  </>
+                ) : (
+                  <p className="text-ink-soft">{p.nobody}</p>
+                )
+              ) : people.failed ? (
+                <LoadFailed
+                  message={c.failed}
+                  retry={c.retry}
+                  onRetry={people.reload}
+                />
+              ) : (
+                <Loading label={c.loading} />
+              )}
+            </section>
           </>
         )}
-        <List>
-          <CheckRow title={p.met} checked={skipMet} onChange={setSkipMet} />
-          {kind !== 'IELTS' && (
-            <CheckRow title={p.long} checked={long} onChange={setLong} />
-          )}
-        </List>
-        <section className="space-y-3" aria-label={p.students}>
-          <h4 className="font-bold">
-            {p.students} ({students.size})
-          </h4>
-          {people.value ? (
-            people.value.length ? (
-              <>
-                <Field label={p.find} hideLabel>
-                  <input
-                    type="search"
-                    className={fieldClass}
-                    placeholder={p.find}
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                  />
-                </Field>
-                <List>
-                  {free.length > 1 && (
-                    <CheckRow
-                      title={p.all}
-                      checked={free.every((person) => students.has(person.id))}
-                      onChange={(on) =>
-                        setStudents(
-                          toggle(
-                            students,
-                            free.map((person) => person.id),
-                            on,
-                          ),
-                        )
-                      }
-                    />
-                  )}
-                  {shown.map((person) => (
-                    <CheckRow
-                      key={person.id}
-                      title={person.name}
-                      note={person.planned ? p.planned : about(person)}
-                      disabled={person.planned}
-                      checked={students.has(person.id)}
-                      onChange={(on) =>
-                        setStudents(toggle(students, [person.id], on))
-                      }
-                    />
-                  ))}
-                </List>
-              </>
-            ) : (
-              <p className="text-ink-soft">{p.nobody}</p>
-            )
-          ) : people.failed ? (
-            <LoadFailed
-              message={c.failed}
-              retry={c.retry}
-              onRetry={people.reload}
-            />
-          ) : (
-            <Loading label={c.loading} />
-          )}
-        </section>
       </form>
     </Dialog>
   )
