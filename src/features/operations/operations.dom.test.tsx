@@ -169,6 +169,30 @@ it('shows how the system is, what waits and what was changed', async () => {
   expect(chart.getAttribute('aria-valuetext')).toContain('10:00, 60 ms')
 })
 
+it('changes the look of the whole site once the server agrees', async () => {
+  let refused = true
+  const answer = server({ health })
+  const request = vi.fn(async (path: string) => {
+    if (path !== 'admin/site') return answer(path)
+    if (refused) throw new AppError('forbidden', 'private', { status: 403 })
+    return { data: { concept: 'NONE' } }
+  }) as unknown as AuthorizedApiRequest
+  render(<OperationsPage request={request} locale="vi-VN" />)
+  const everyday = await screen.findByRole('radio', { name: 'Ngày thường' })
+  await userEvent.click(everyday)
+  await screen.findByText('Chưa đổi được concept. Hãy thử lại.')
+  expect((everyday as HTMLInputElement).checked).toBe(false)
+  refused = false
+  await userEvent.click(everyday)
+  await vi.waitFor(() =>
+    expect(document.documentElement.dataset.concept).toBe('NONE'),
+  )
+  expect(request).toHaveBeenLastCalledWith(
+    'admin/site',
+    expect.objectContaining({ body: '{"concept":"NONE"}' }),
+  )
+})
+
 it('says what is wrong, since when and what to do', async () => {
   show({
     health: () =>
