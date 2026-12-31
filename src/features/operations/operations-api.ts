@@ -8,6 +8,7 @@ import {
   text,
 } from '../../shared/api/parse'
 import type { Page } from '../../shared/hooks/usePages'
+import type { Concept } from '../../shared/theme/concept'
 
 export const warningKinds = [
   'DATABASE_DOWN',
@@ -139,6 +140,12 @@ export function createOperationsApi(
     }
   }
   return {
+    setConcept: (concept: Concept) =>
+      request('admin/site', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ concept }),
+      }),
     health: async (): Promise<Health> => {
       const row = record((await get('health')).data)
       const tests = record(row.assessments)

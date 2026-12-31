@@ -1,9 +1,23 @@
-import { useCallback, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react'
 import type { AuthorizedApiRequest } from '../../shared/api/api-client'
+import { useCommand } from '../../shared/hooks/useCommand'
 import { useLoad } from '../../shared/hooks/useLoad'
+import {
+  concepts,
+  currentConcept,
+  onConcept,
+  showConcept,
+  type Concept,
+} from '../../shared/theme/concept'
 import { List, Row } from '../../shared/ui/List'
 import { Segmented } from '../../shared/ui/Segmented'
 import {
+  Alert,
   Button,
   Card,
   buttonClass,
@@ -50,6 +64,52 @@ function Section({
       </div>
       {children}
     </Card>
+  )
+}
+
+/** The look of the whole site, which only an administrator changes. */
+function ConceptChoice({
+  request,
+  c,
+}: {
+  request: AuthorizedApiRequest
+  c: OperationsCopy
+}) {
+  const concept = useSyncExternalStore(onConcept, currentConcept)
+  const command = useCommand(() => c.conceptFailed)
+  const change = (next: Concept) =>
+    command.run(
+      'concept',
+      next,
+      async () => {
+        await createOperationsApi(request).setConcept(next)
+        showConcept(next)
+      },
+      '',
+    )
+  return (
+    <Section
+      title={c.concept}
+      action={
+        <Segmented
+          label={c.concept}
+          hideLabel
+          options={concepts.map((value) => ({
+            value,
+            text: c.concepts[value],
+          }))}
+          value={concept}
+          onChange={(next) => void change(next)}
+        />
+      }
+    >
+      <p className="text-sm text-ink-soft">{c.conceptText}</p>
+      {command.error && (
+        <div className="mt-3">
+          <Alert tone="danger">{command.error}</Alert>
+        </div>
+      )}
+    </Section>
   )
 }
 
@@ -148,6 +208,7 @@ function Details({
         )}
       </div>
       <div className="grid min-w-0 gap-4">
+        <ConceptChoice request={request} c={c} />
         <Section
           title={c.history}
           action={
