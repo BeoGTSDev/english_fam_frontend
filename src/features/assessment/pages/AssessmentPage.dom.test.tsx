@@ -335,52 +335,73 @@ it('locks a form only after asking, and sends the step once', async () => {
     cancelled_at: null,
     published_at: null,
   }
-  const request = vi.fn().mockImplementation(async (path: string) => {
-    const locked_at = isLocked ? inMinutes(0) : null
-    if (path === 'admin/test-sessions')
+  const request = vi
+    .fn()
+    .mockImplementation(async (path: string, init?: RequestInit) => {
+      const locked_at = isLocked ? inMinutes(0) : null
+      if (path === 'admin/test-sessions')
+        return envelope({
+          items: [{ ...times, locked_at, students: 1, begun: 0, running: 0 }],
+          space: { used: 0, all: 1000 },
+        })
+      if (path.endsWith('/lock')) {
+        isLocked = JSON.parse(String(init?.body)).locked
+        return envelope({})
+      }
+      if (init?.method === 'PUT') return envelope({ id: planId })
+      if (path.endsWith('/live')) return envelope({ students: [] })
       return envelope({
-        items: [{ ...times, locked_at, students: 1, begun: 0, running: 0 }],
-        space: { used: 0, all: 1000 },
-      })
-    if (path.endsWith('/lock')) {
-      isLocked = true
-      return envelope({})
-    }
-    if (path.endsWith('/live')) return envelope({ students: [] })
-    return envelope({
-      ...times,
-      locked_at,
-      form_rules: {
-        kind: 'GRADE',
-        counts: { VOCABULARY: 1 },
-        easier: 25,
-        harder: 25,
-        per_topic: 2,
-        skip_met: true,
-      },
-      forms: [
-        {
-          id,
-          base_level: 2,
-          minutes: 1,
-          shortages: [],
-          questions: [
-            {
-              version_id: itemId,
-              domain: 'VOCABULARY',
-              level: 2,
-              text: 'Form question',
-              script: null,
-              options: [],
-              right: ['cat'],
-            },
-          ],
+        ...times,
+        locked_at,
+        form_rules: {
+          kind: 'GRADE',
+          counts: { VOCABULARY: 1 },
+          easier: 25,
+          harder: 25,
+          per_topic: 2,
+          skip_met: true,
         },
-      ],
-      students: [],
-      log: [],
+        forms: [
+          {
+            id,
+            base_level: 2,
+            minutes: 1,
+            shortages: [],
+            questions: [
+              {
+                version_id: itemId,
+                domain: 'VOCABULARY',
+                level: 2,
+                text: 'Form question',
+                script: null,
+                options: [],
+                right: ['cat'],
+              },
+            ],
+          },
+        ],
+        students: [
+          {
+            student_id: id,
+            student_name: 'An',
+            form_id: id,
+            exam_session_id: null,
+            status: null,
+            expires_at: null,
+            answered: 0,
+            correct: 0,
+            asked: 1,
+            at_question: null,
+            warnings: 0,
+            decision: null,
+            decision_reason: null,
+            domains: [],
+            answers: [],
+          },
+        ],
+        log: [],
+      })
     })
-  })
   const user = userEvent.setup()
   render(<TestSessionsPage request={request} locale="en" />)
   await user.click(await screen.findByRole('button', { name: /January test/ }))
@@ -391,4 +412,19 @@ it('locks a form only after asking, and sends the step once', async () => {
   await screen.findByText('Ready')
   expect(callsTo(request, lock)).toHaveLength(1)
   expect(body(callsTo(request, lock)[0]!)).toEqual({ locked: true })
+
+  // Another time keeps the form, and leaves it locked.
+  await user.click(screen.getByRole('button', { name: 'More actions' }))
+  await user.click(screen.getByRole('button', { name: 'Change the time' }))
+  expect(screen.queryByText('Questions for each skill')).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  await screen.findByText(/still locked/)
+  expect(callsTo(request, lock).slice(1).map(body)).toEqual([
+    { locked: false },
+    { locked: true },
+  ])
+  const saved = callsTo(request, `admin/test-sessions/${planId}`).find(
+    ([, init]) => init?.method === 'PUT',
+  )
+  expect(body(saved!).form_rules).toMatchObject({ counts: { VOCABULARY: 1 } })
 })

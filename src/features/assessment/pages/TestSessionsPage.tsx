@@ -147,6 +147,7 @@ function Session({
       : []),
     ...(stage === 'ready'
       ? [
+          { icon: 'calendar' as const, text: c.move, onSelect: onEdit },
           {
             icon: 'lock' as const,
             text: c.unlock,
@@ -352,6 +353,7 @@ export function TestSessionsPage({
   const [plan, setPlan] = useState<{
     id: string | null
     from: SessionDetail | null
+    timesOnly?: boolean
   } | null>(null)
   const command = useCommand((error) =>
     error instanceof AppError && error.code
@@ -396,12 +398,15 @@ export function TestSessionsPage({
           'save',
           [plan.id, input],
           async (key) => {
-            const saved = await api.save(plan.id, input, key)
+            const saved =
+              plan.id && plan.timesOnly
+                ? await api.move(plan.id, input, key)
+                : await api.save(plan.id, input, key)
             setPlan(null)
             if (saved === id) one.reload()
             else setId(saved)
           },
-          '',
+          plan.timesOnly ? c.moved : '',
         )
       }
     />
@@ -428,7 +433,13 @@ export function TestSessionsPage({
             locale={locale}
             command={command}
             onChanged={one.reload}
-            onEdit={() => start({ id, from: one.value ?? null })}
+            onEdit={() =>
+              start({
+                id,
+                from: one.value ?? null,
+                timesOnly: Boolean(one.value?.locked_at),
+              })
+            }
             onCopy={() => start({ id: null, from: one.value ?? null })}
           />
         ) : one.failed ? (

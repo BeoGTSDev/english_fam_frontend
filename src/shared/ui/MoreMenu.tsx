@@ -24,6 +24,7 @@ export function MoreMenu({
   above?: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const [toRight, setToRight] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const list = useId()
   useEffect(() => {
@@ -55,7 +56,11 @@ export function MoreMenu({
         aria-expanded={open}
         aria-controls={open ? list : undefined}
         className={`grid size-11 place-items-center rounded-xl text-ink-soft hover:bg-hover hover:text-ink ${focusRing}`}
-        onClick={() => setOpen(!open)}
+        onClick={(event) => {
+          // Near the left edge of the screen the list opens to the right.
+          setToRight(event.currentTarget.getBoundingClientRect().right < 256)
+          setOpen(!open)
+        }}
       >
         <Icon name="more" />
       </button>
@@ -63,7 +68,7 @@ export function MoreMenu({
         <ul
           id={list}
           aria-label={label}
-          className={`absolute right-0 z-10 w-60 rounded-xl border border-line-soft bg-surface p-1.5 shadow-panel ${above ? 'bottom-full mb-2' : 'top-full mt-1'}`}
+          className={`absolute ${toRight ? 'left-0' : 'right-0'} z-10 w-60 rounded-xl border border-line-soft bg-surface p-1.5 shadow-panel ${above ? 'bottom-full mb-2' : 'top-full mt-1'}`}
         >
           {actions.map((action) => {
             const shared = {

@@ -241,6 +241,10 @@ export function createTestAdminApi(
       ).data,
     )
   const at = (id: string) => `/${encodeURIComponent(id)}`
+  const save = async (id: string | null, plan: TestPlan, key: string) =>
+    text((await send(id ? at(id) : '', plan, key, id ? 'PUT' : 'POST')).id)
+  const step = (id: string, name: string, body: unknown, key: string) =>
+    send(`${at(id)}/${name}`, body, key)
   return {
     sessions: async () => {
       const r = await send('')
@@ -255,11 +259,18 @@ export function createTestAdminApi(
         (await send(`/candidates${except ? `?except=${except}` : ''}`)).items,
       ).map(candidate),
     session: async (id: string) => detail(await send(at(id))),
-    save: async (id: string | null, plan: TestPlan, key: string) =>
-      text((await send(id ? at(id) : '', plan, key, id ? 'PUT' : 'POST')).id),
+    save,
+    /** New times for a locked session. It is locked again even when they are refused. */
+    move: async (id: string, plan: TestPlan, key: string) => {
+      await step(id, 'lock', { locked: false }, crypto.randomUUID())
+      try {
+        return await save(id, plan, key)
+      } finally {
+        await step(id, 'lock', { locked: true }, crypto.randomUUID())
+      }
+    },
     /** One step of the whole session, such as `lock` or `publish`. */
-    step: (id: string, step: string, body: unknown, key: string) =>
-      send(`${at(id)}/${step}`, body, key),
+    step,
     act: (id: string, student: string, body: StudentAction, key: string) =>
       send(`${at(id)}/students/${encodeURIComponent(student)}`, body, key),
     unlock: (code: string) => send('/unlock', { code }),
